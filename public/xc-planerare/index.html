@@ -6,11 +6,9 @@
 <title>XC-planerare</title>
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
-/* VOICE: lugn och saklig – ett säkerhetskort inför flygdagen.
-   IDEA: VFR-kartan på knäbrädan, nu med riktig terräng och kk7:s termiklager under banan.
-   PICTURE: kartan med bana, termik, luftrum, NOTAM-ytor och vindpilar längs rutten.
-   COLOUR and TYPE: djupblått band, magenta bana, termikorange; Barlow Condensed + Barlow.
-   LAYOUT: karta + säkerhetsstatus överst, vind, ben, rekord, kontrollkort, punkter, export. */
+/* Lager: proto = planerarens grundregler, system = flygare.nu-designsystemet, brief = briefingkortets layout. */
+@layer proto,system,brief;
+@layer proto{
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1820);--paper:light-dark(#ffffff,#10202a);--ink:light-dark(#13212b,#e7eef2);
 --muted:light-dark(#566872,#97aab4);--line:light-dark(#d9e1e5,#223746);--grid:light-dark(#c9dfee,#1d3a4e);
@@ -23,19 +21,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system
 .wrap{max-width:1400px;margin:0 auto}
 h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:21px;margin-bottom:6px}
-header{background:var(--band);color:#fff;padding:16px max(3vw,14px)}
-header .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
-header p{margin:0;color:#c9dbea}
 .top{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .mapcard{display:flex;flex-direction:column;overflow:hidden}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px 12px;border-bottom:1px solid var(--line)}
-.tools label{flex:1 1 150px;max-width:220px}
 .fig{position:relative;height:clamp(420px,70vh,700px);overflow:hidden;background:light-dark(#e8eef0,#0b151c);touch-action:none;user-select:none}
 .fig .tl{position:absolute;inset:0;pointer-events:none}.fig .tl img{position:absolute;max-width:none;user-select:none}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .fig svg.adding{cursor:crosshair}.fig svg.panning{cursor:grabbing}.fig svg [data-i]{cursor:pointer}.fig:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
-.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:3}
 .zoom button{width:44px;padding:0;font-size:22px;background:var(--paper)}
 .attr{position:absolute;right:0;bottom:0;font-size:11px;padding:2px 6px;background:color-mix(in srgb,var(--paper) 85%,transparent);color:var(--muted);z-index:3;max-width:100%}
 .attr a{color:inherit}
@@ -63,13 +55,8 @@ input,select{min-height:44px;padding:6px 10px;border:1px solid var(--line);borde
 input[type=range]{padding:0;border:0;accent-color:var(--sun)}
 textarea{width:100%;min-height:120px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.sum{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .big{font-size:clamp(46px,6vw,62px);color:var(--route);white-space:nowrap}.big small{font-size:.45em;color:var(--ink)}
 .type{font-weight:600}
-.safe{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.safe a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--soft);color:inherit;text-decoration:none;border-inline-start:5px solid var(--muted)}
-.safe b{font-weight:600}.safe span.d{grid-column:2;font-size:14px;color:var(--muted)}
-.safe .ok{border-color:var(--ok)}.safe .warn{border-color:var(--warn)}.safe .bad{border-color:var(--bad)}.safe .none{border-color:var(--bad);border-style:dashed}
 .chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap;color:#fff}
 .ok .chip{background:var(--ok)}.warn .chip{background:var(--warn)}.bad .chip,.none .chip{background:var(--bad)}
 dl{display:grid;grid-template-columns:auto auto;gap:5px 12px;margin:0}
@@ -113,30 +100,16 @@ footer{border-top:1px solid var(--line)}
 @media(max-width:1000px){.top,.two,.checks{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(380px,60vh,560px)}}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){#tmark{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
-
 /* app-layout: hela sidan ryms i fönstret */
 html,body{height:100%;overflow:hidden}
 .app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.hdr{background:var(--band);color:#fff;display:flex;align-items:center;gap:14px;padding:6px 14px;min-height:46px}
-.hdr h1{font-size:24px;white-space:nowrap}
-.hdr .alert{flex:1;padding:5px 10px;border-radius:8px;font-size:14px;line-height:1.3}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,30vw);min-height:0}
 .mapcol{display:flex;flex-direction:column;min-height:0;min-width:0}
-.mapcol .tools{gap:6px;padding:6px 8px;align-items:center}
-.tools .sm{display:flex!important;flex-direction:row;align-items:center;gap:6px;flex:0 1 auto;font-size:13px;max-width:none;color:var(--muted)}
-.tools .sm select{min-height:36px;font-size:14px;padding:2px 6px;width:auto}
-.tools .sm input[type=range]{width:90px}
-.tools button{min-height:36px;padding:0 10px;font-size:14px}
 .mapcol .fig{flex:1;height:auto;min-height:0}
 .legend{position:absolute;right:8px;bottom:22px;z-index:4;max-width:min(380px,70%);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 10px;border-top:0;font-size:13px}
 .legend summary{min-height:28px;line-height:28px}
 .legend>div{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0 6px}.legend p{margin:4px 0 0;flex-basis:100%}
 .side{display:flex;flex-direction:column;min-height:0;border-inline-start:1px solid var(--line);background:var(--paper)}
-.side .sum{padding:10px 14px 8px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
-.side .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.side .big{font-size:40px}.side .type{font-size:14px}
-.safe{gap:4px}.safe a{padding:4px 8px;grid-template-columns:auto auto minmax(0,1fr);gap:0 8px;font-size:14px}
-.safe span.d{grid-column:3;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs{display:flex;gap:2px;overflow-x:auto;padding:6px 8px 0;border-bottom:1px solid var(--line);flex:none;scrollbar-width:thin}
 .tabs button{flex:none;min-height:38px;padding:0 10px;font-size:14px;border-radius:8px 8px 0 0;border-bottom:0;background:transparent}
 .tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -145,12 +118,6 @@ html,body{height:100%;overflow:hidden}
 .pane{display:none;flex-direction:column;gap:10px}.pane.on{display:flex}
 .pane h2{font-size:21px;margin:8px 0 6px}
 .res{max-height:none}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax(0,54%)}.side{border-inline-start:0;border-top:1px solid var(--line)}
-  .hdr h1{font-size:20px}.hdr .alert{font-size:12.5px}.side .big{font-size:30px}.safe{display:flex;overflow-x:auto;gap:6px}.safe li{flex:none}.safe a{grid-template-columns:auto auto}.safe span.d{display:none}
-  .mapcol .tools{flex-wrap:nowrap;overflow-x:auto;padding:4px 6px}.mapcol .tools>*{flex:none}.tools .sm{flex:none}
-  .maperr{font-size:11.5px;line-height:1.35;max-height:calc(4.05em + 12px);bottom:24px;max-width:calc(100% - 70px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.maperr:empty{display:none}
-  .hdr{min-height:40px;padding:4px 10px}.side .sum{padding:6px 10px;gap:6px}.tabs{padding:4px 6px 0}.panes{padding:10px}}
-
 .dlwrap{position:relative;flex:none}.dlwrap>button{min-height:36px;font-size:14px;border:2px solid #fff}
 .dlmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0 / .25);padding:8px;display:grid;gap:6px;min-width:230px}
 .dlmenu[hidden]{display:none}.dlmenu button{text-align:left;min-height:40px;font-size:14px}
@@ -158,7 +125,8 @@ html,body{height:100%;overflow:hidden}
 .dlmenu .mhd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px 0}
 .modal{position:fixed;inset:0;z-index:50;background:rgb(0 0 0 / .6);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
 .mbox{background:var(--paper);border-radius:14px;padding:14px;width:min(520px,100%);display:grid;gap:10px}.mbox video{width:100%;max-height:60vh;border-radius:10px;background:#000;object-fit:cover}
-
+}
+@layer system{
 /* ── flygare.nu-designsystem ─────────────────────────────────────────────
    Samma typsnitt, färger och former som resten av sajten: Source Serif 4 för
    rubriker, Karla för all UI-text, JetBrains Mono bara för siffror, enheter,
@@ -185,8 +153,6 @@ h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.0
 button,a.btn{font-family:var(--sans);font-size:14px;font-weight:500;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 button:hover,a.btn:hover{border-color:var(--ink-2)}
 button.pri{font-weight:600;background:var(--paper);color:var(--ink);border-color:var(--ink-2)}
-.hdr #dlTop{background:light-dark(#000,#fff);color:light-dark(#fff,#000);border-color:transparent;border-radius:999px;padding:0 20px}
-.hdr #dlTop:hover{background:light-dark(#0f172b,#e7eef4)}
 .seg button[aria-pressed=true],#addMode[aria-pressed=true]{background:var(--badge);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
 label,.tools .sm,dt,th,.note,.legend,.meta,details summary{color:var(--muted)}
 label,.tools .sm,th{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
@@ -205,20 +171,14 @@ dd,td.n,.wx td,.wx th{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .warns li,.item.warn,.safe .warn,.maperr{border-inline-start-color:var(--warn-mark)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fig:focus-visible{outline:2px solid var(--accent)}
-.hdr{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);min-height:52px}
-.hdr h1{font-size:22px;color:var(--ink)}
-.hdr .alert{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line);border-inline-start:3px solid var(--bad);font-weight:600}
-.hdr .alert.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line);border-inline-start-color:var(--ok)}
 .tabs{gap:0;padding:0 8px}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font-family:var(--sans);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink);padding:0 8px}
 .tabs button:hover{color:var(--accent);border-color:transparent}
 .tabs button[aria-selected=true]{background:transparent;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
-.side .big{font-size:38px}
 .wx td.me{outline-color:var(--accent);border-radius:0}
 input[type=range]{accent-color:var(--accent)}.tg input,.check input,.menu label.tg input{accent-color:var(--ink-2)}
 label input,label select,label textarea,.tools .sm select{font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
 textarea{font-family:var(--mono)}
-@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:6px;padding-block:8px}.hdr .alert{order:3;flex-basis:100%}.hdr .dlwrap{margin-inline-start:auto}}
 /* Inbäddad på flygare.nu: sidans PageHero bär titeln */
 html.embedded .hdr h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html.embedded .panes{overscroll-behavior:auto}
@@ -229,9 +189,6 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
 /* Statusbrickor som mallens .badge, med ljus ton för ok/varning/stopp */
 .ok .chip{background:var(--ok-bg);color:var(--ok)}.warn .chip{background:var(--warn-bg);color:var(--warn)}.bad .chip,.none .chip{background:var(--bad-bg);color:var(--bad)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hdr .alert.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line);border-inline-start-color:var(--warn-mark)}
-.side .head .dateline{flex-basis:100%;justify-content:flex-start;min-height:30px;padding:0;border:0;background:none;font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.02em;color:var(--ink);text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.side .head .dateline:hover{text-decoration-color:var(--ink)}
 .datewarn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 8px;font-size:14px;color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-inline-start:3px solid var(--warn-mark)}
 .datewarn[hidden]{display:none}.datewarn button{min-height:32px}
 .menu:focus{outline:none}.menu:focus-visible{outline:2px solid var(--accent)}
@@ -246,37 +203,172 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
 .tabs.more-r{mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 .tabs.more-l{mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent)}
 .tabs.more-l.more-r{mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
-.intro ol{margin:4px 0 6px;padding-inline-start:20px}.intro[hidden]{display:none}
 @media(max-width:900px){.menu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:72dvh;overflow:auto;z-index:40;border-width:1px 0 0;padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 /* 16 px i fält hindrar iOS från att zooma in vid fokus */
 @media(pointer:coarse){label input,label select,label textarea,.tools .sm select,.wp td input{font-size:16px}
-  .tools button,.tools .sm select,.tabs button,.dlwrap>button,.dlmenu button,details summary,.safe a,.datewarn button,.side .head .dateline,.toast button{min-height:44px}
   .item button{min-height:44px!important}.menu label.tg{min-height:44px}}
+}
+/* ── Briefingkort ────────────────────────────────────────────────────────
+   En rad överst med beslutet (STOPP/KOLLA/KLART), flygdagen och export.
+   Kartan tar resten av ytan med flytande kontroller; sidopanelen är ett
+   briefingkort: distans, instrumentrad, säkerhetskontroll, sedan flikarna. */
+@layer brief{
+:root{--hdr-h:56px;--side-w:clamp(380px,30vw,460px);--hair:1px solid var(--line);--lift:0 1px 2px rgb(2 6 23 / .06)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Toppraden */
+.hdr{container:bar/inline-size;display:flex;align-items:center;gap:10px;min-height:var(--hdr-h);padding:8px 12px 8px 16px;background:var(--paper);color:var(--ink);border-bottom:var(--hair);
+  & h1{font-size:22px;white-space:nowrap;margin-inline-end:6px}
+  & .verdict{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+  & .alert{flex:1;min-width:0;padding:0;background:none;border:0;color:var(--ink);font:500 14px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap}
+  & .dateline{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:38px;padding:0 12px;background:var(--paper);border:var(--hair);font:500 13px/1 var(--mono);letter-spacing:0;color:var(--ink);white-space:nowrap;
+    &::before{content:"";flex:none;width:14px;height:14px;background:var(--muted);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.5'%3E%3Crect x='1' y='2.5' width='12' height='10.5'/%3E%3Cpath d='M1 6h12M4 1v3M10 1v3'/%3E%3C/svg%3E") center/contain no-repeat}
+    &:hover{border-color:var(--ink-2)}}
+  & .help{flex:none;width:38px;min-height:38px;padding:0;font:italic 600 19px/1 var(--serif);color:var(--ink-2)}
+  & .dlwrap>#dlTop{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 18px;border:0}
+}
+.vbadge{flex:none;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 11px 0 10px;border:1px solid var(--line);background:var(--badge);color:var(--muted);font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  &::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  &.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+  &.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line);&::before{background:var(--warn-mark)}}
+  &.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
+  &:hover{border-color:currentColor}
+}
+@container bar (max-width:760px){.hdr h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@container bar (max-width:600px){
+  .hdr .alert,.hdr #dlTop .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hdr .verdict{flex:none}.hdr .dateline{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-inline-start:auto;padding:0 8px;font-size:11px;&::before{display:none}}
+  .hdr .dlwrap>#dlTop{width:44px;padding:0;justify-content:center}.hdr #dlTop svg{margin:0!important}
+}
+
+/* Kartan */
+.main{grid-template-columns:minmax(0,1fr) var(--side-w)}
+.mapcol{position:relative}
+.mapctl{position:absolute;z-index:8;top:10px;display:flex;gap:8px;align-items:flex-start;color-scheme:light;
+  &.lt{left:10px}&.rt{right:10px}
+  & button{min-height:40px;background:var(--paper);box-shadow:var(--lift)}
+  & .seg{background:var(--paper);box-shadow:var(--lift);& button{box-shadow:none;padding:0 14px}}
+  & .zoom{position:static;gap:0;& button{width:40px;font-size:20px;line-height:1}& button+button{border-top:0}}
+  & svg{position:static;flex:none;width:18px;height:18px;cursor:auto}
+  & .lyr{display:inline-flex;align-items:center;gap:8px;padding:0 12px;&[aria-expanded=true]{background:var(--badge)}}
+}
+.mapcol:has(#windyFrame:not([hidden])) :is(.mapctl.rt,.routewrap,.legend,.maperr){display:none}
+.fig .legend,.fig .attr,.fig .maperr{color-scheme:light}
+.windynote{top:60px;left:10px}
+.toast{top:60px}
+.maperr{bottom:64px;max-width:min(360px,45%)}
+.legend{bottom:26px}
+
+/* Banverktyg: flyter längst ned på kartan, blir en egen rad på smal skärm */
+.routewrap{position:absolute;inset-inline:0;bottom:30px;z-index:8;display:flex;justify-content:center;pointer-events:none;container:route/inline-size;color-scheme:light}
+.routebar svg{position:static;cursor:auto}
+.routebar{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:3px;background:var(--paper);border:var(--hair);box-shadow:0 2px 10px rgb(2 6 23 / .08);
+  & button{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--ink);white-space:nowrap;
+    & svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    &:hover:not(:disabled){background:var(--badge)}}
+  & .seg{border:0;flex-wrap:nowrap;& button[aria-pressed=true]{background:var(--badge);box-shadow:inset 0 -2px 0 var(--ink)}}
+  & #addMode[aria-pressed=true]{background:var(--ink-2);color:#fff;box-shadow:none}
+  & .sep{flex:none;width:1px;height:24px;background:var(--line);margin-inline:3px}
+}
+@media(min-width:901px){@container route (max-width:700px){.routebar .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.routebar button{padding:0 11px}}}
+
+/* Lagerpanel och hjälp som popover */
+.pop{position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow:auto;padding:16px;background:var(--paper);color:var(--ink);border:var(--hair);box-shadow:0 8px 24px rgb(2 6 23 / .1);
+  opacity:0;translate:0 -4px;transition:opacity .16s ease,translate .16s ease,overlay .16s allow-discrete,display .16s allow-discrete;
+  &:popover-open{display:grid;gap:12px;opacity:1;translate:0 0;@starting-style{opacity:0;translate:0 -4px}}
+  & h2{font-size:18px;margin:0}
+  & label{gap:6px}
+  & .note{margin:0}
+}
+.layers{color-scheme:light;& output{font:500 13px var(--mono);color:var(--ink)}& .rng{display:flex;gap:10px;align-items:center}}
+.intro{width:min(380px,calc(100vw - 16px));& ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:15px;line-height:1.45}& .meta{font-size:13.5px;color:var(--muted)}& .row{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.pop{transition:none}}
+
+/* Briefingkortet */
+.side{display:block;overflow-y:auto;overscroll-behavior:contain;container:side/inline-size;scrollbar-width:thin}
+html.embedded .side{overscroll-behavior:auto}
+.brief{display:grid;gap:18px;padding:20px 20px 22px}
+.hero{display:grid;gap:4px;
+  & .eyebrow{margin:0 0 6px;font:italic 400 17px/1 var(--serif);color:var(--muted)}
+  & .big{font-size:clamp(44px,13cqi,56px);line-height:1;font-weight:500;letter-spacing:-.045em;color:var(--ink);white-space:nowrap;& small{margin-inline-start:6px;font:500 17px var(--sans);letter-spacing:0;color:var(--muted)}}
+  & .type{font:400 14px/1.4 var(--sans);color:var(--muted);text-wrap:pretty}
+}
+.inst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;border-top:var(--hair);border-inline-start:var(--hair);
+  & > div{display:grid;align-content:start;gap:5px;padding:10px 12px 12px;border-inline-end:var(--hair);border-bottom:var(--hair)}
+  & dt{font:400 12.5px/1.25 var(--sans);color:var(--muted)}
+  & dd{margin:0;text-align:start;font:500 19px/1.1 var(--mono);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  & dd small{display:block;margin-top:5px;font:400 12px/1.3 var(--sans);letter-spacing:0;color:var(--muted);white-space:normal}
+  & .neg{color:var(--bad)}& .pos{color:var(--ok)}
+}
+@container side (max-width:330px){.inst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.safety{display:grid;gap:8px;
+  & h2{margin:0;font-size:19px}
+}
+#safety{scroll-margin-top:12px}
+.safe{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:var(--hair);
+  & a{display:grid;grid-template-columns:62px minmax(0,1fr) 12px;column-gap:10px;row-gap:3px;align-items:start;min-height:44px;padding:10px 2px 11px;border:0;border-bottom:var(--hair);background:none;color:inherit;text-decoration:none;
+    & .chip{grid-row:1/3;justify-self:start;margin-top:1px}
+    & b{grid-column:2;font:600 14px/1.3 var(--sans);color:var(--ink)}
+    & span.d{grid-column:2;font-size:13px;line-height:1.45;color:var(--muted);white-space:normal;overflow:visible;text-wrap:pretty}
+    &::after{content:"›";grid-column:3;grid-row:1/3;align-self:center;font:400 18px/1 var(--sans);color:var(--muted)}
+    &:hover{background:var(--soft);& b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}}
+  }
+}
+.datewarn{margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--paper);border-top:var(--hair)}
+.panes{overflow:visible;flex:none;min-height:0;padding:14px 20px 24px}
+#stats:empty{display:none}
+
+/* Pekskärm: minst 44 px */
+@media(pointer:coarse){
+  .mapctl button,.routebar button,.hdr .dateline,.hdr .help,.hdr .dlwrap>#dlTop,.tabs button{min-height:44px}
+  .hdr .help{width:44px}.mapctl .zoom button{width:44px}
+}
+
+/* Mobil: kartan först och hög, sedan briefingen som ett ark under */
+@media(max-width:900px){
+  html,body{height:auto;overflow:visible}
+  .app{display:block;height:auto}
+  .hdr{position:sticky;top:0;z-index:30;gap:8px;padding:6px 8px 6px 10px;min-height:56px}
+  .main{display:block}
+  .mapcol{display:block}
+  .mapcol .fig{height:58dvh;min-height:320px;flex:none}
+  .routewrap{position:static;display:block;color-scheme:inherit;background:var(--paper);border-bottom:var(--hair)}
+  .routebar{overflow-x:auto;overscroll-behavior-x:contain;border:0;box-shadow:none;padding:6px 8px;gap:4px;scrollbar-width:none;
+    & button{min-height:48px;padding:0 14px;border:var(--hair)}& .seg{border:var(--hair);& button{border:0}}& .sep{display:none}}
+  .maperr{font-size:11.5px;line-height:1.35;max-height:calc(4.05em + 12px);bottom:24px;max-width:calc(100% - 70px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .fig .attr{max-width:62%;font-size:10.5px;line-height:1.35}
+  .fig .legend{bottom:36px}
+  .side{overflow:visible;border:0;container:side/inline-size}
+  .brief{padding:18px 14px 18px;gap:16px}
+  .tabs{top:56px;padding:0 6px;scroll-margin-top:56px}
+  #safety{scroll-margin-top:68px}
+  .panes{padding:12px 14px 28px}
+}
+}
 </style>
 <script src="stack.js"></script>
 </head>
 <body>
 <div class="app">
-<header class="hdr" aria-label="XC-planerare"><h1>XC-planerare</h1><div class="alert" id="banner" role="status"></div><div class="dlwrap"><button type="button" id="dlTop" class="pri" aria-haspopup="true" aria-expanded="false" aria-controls="dlMenu"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:6px"><path d="M5 10V1M2 4l3-3 3 3M13 1v9m-3-3 3 3 3-3M1 14h16" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>Ladda upp / ner</button><input type="file" id="upAny" hidden><input type="file" id="qrFile" accept="image/*" capture="environment" hidden><div class="dlmenu" id="dlMenu" hidden></div></div></header>
+<header class="hdr" aria-label="XC-planerare">
+  <h1>XC-planerare</h1>
+  <div class="verdict"><a class="vbadge" id="verdict" href="#safety">Kolla</a><div class="alert" id="banner" role="status"></div></div>
+  <button type="button" class="dateline" id="dateLine" title="Ändra flygdatum och tider"></button>
+  <button type="button" class="help" id="helpBtn" popovertarget="intro" aria-label="Så fungerar planeraren" title="Så fungerar planeraren">?</button>
+  <div class="dlwrap"><button type="button" id="dlTop" class="pri" aria-haspopup="true" aria-expanded="false" aria-controls="dlMenu"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M5 10V1M2 4l3-3 3 3M13 1v9m-3-3 3 3 3-3M1 14h16" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg><span class="lbl">Exportera</span></button><input type="file" id="upAny" hidden><input type="file" id="qrFile" accept="image/*" capture="environment" hidden><div class="dlmenu" id="dlMenu" hidden></div></div>
+</header>
 <main class="main" aria-label="Planerare">
   <section class="mapcol" aria-label="Karta">
-    <div class="tools">
-      <div class="seg" role="group" aria-label="Bantyp"><button id="mOpen" type="button">Öppen</button><button id="mClosed" type="button">Tillbaka till start</button></div>
-      <div class="seg" role="group" aria-label="Kartläge"><button id="mPlan" type="button">Planerare</button><button id="mWindy" type="button">Windy</button></div>
-      <button id="undo" type="button">Ångra</button>
-      <button id="addMode" type="button" aria-pressed="false">+ Lägg till punkt</button>
-      <button id="fit" type="button">Hela banan</button>
-      <button id="newRoute" type="button">Ny bana</button>
-      <label class="sm">Karta <select id="base"></select></label>
-      <label class="sm">kk7 <select id="kk7"><option value="thermals_all_all">Termik</option><option value="skyways_all_all">Skyways</option><option value="">Av</option></select></label>
-      <label class="sm" title="kk7 genomskinlighet">Täckning <input type="range" id="kk7op" min="0.2" max="1" step="0.1"></label>
-      <label class="sm">Vindpilar <select id="wxHour"></select></label>
-    </div>
     <div class="fig" id="fig" tabindex="0" aria-label="Karta. Dra för att flytta, piltangenter flyttar, plus och minus zoomar.">
       <div class="tl" id="tBase"></div><div class="tl" id="tKk7"></div>
       <svg id="map" role="img" aria-label="Karta över banan"></svg>
       <iframe id="windyFrame" class="windy" hidden title="Windy vindprognos" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <div class="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button></div>
+      <div class="mapctl lt"><div class="seg" role="group" aria-label="Kartläge"><button id="mPlan" type="button">Karta</button><button id="mWindy" type="button">Windy</button></div></div>
+      <div class="mapctl rt">
+        <button type="button" class="lyr" id="layersBtn" popovertarget="layers"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round"><path d="M9 2 16 6 9 10 2 6Z"/><path d="M2 9.5 9 13.5 16 9.5"/><path d="M2 13 9 17 16 13" style="opacity:.55"/></svg>Lager</button>
+        <div class="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button></div>
+      </div>
       <div class="maperr" id="mapErr"></div>
       <div class="toast" id="toast" role="status" hidden><span></span><button type="button">Ångra</button></div>
       <div class="maphint" id="mapHint" hidden></div>
@@ -287,18 +379,45 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
       <div class="attr" id="attr"></div>
       <div class="menu" id="menu" hidden role="dialog" aria-label="Brytpunkt" tabindex="-1"></div>
     </div>
+    <div class="routewrap">
+      <div class="routebar" role="group" aria-label="Bana">
+        <button id="addMode" type="button" aria-pressed="false" title="Lägg till punkt genom att trycka på kartan"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 5.5v7M5.5 9h7"/></svg><span class="lbl">Punkt</span></button>
+        <span class="sep" aria-hidden="true"></span>
+        <div class="seg" role="group" aria-label="Bantyp"><button id="mOpen" type="button" title="Öppen bana"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 7 5l4 6 5-8"/></svg><span class="lbl">Öppen</span></button><button id="mClosed" type="button" title="Sluten bana – tillbaka till start"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3 16 15H2Z"/></svg><span class="lbl">Sluten</span></button></div>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="undo" type="button" title="Ångra"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3.5 3 7l3.5 3.5"/><path d="M3 7h8a4.5 4.5 0 0 1 0 9H8"/></svg><span class="lbl">Ångra</span></button>
+        <button id="fit" type="button" title="Visa hela banan"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6.5V2h4.5M11.5 2H16v4.5M16 11.5V16h-4.5M6.5 16H2v-4.5"/></svg><span class="lbl">Hela banan</span></button>
+        <button id="newRoute" type="button" title="Rensa och börja om"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15.5 9A6.5 6.5 0 1 1 13.6 4.4"/><path d="M15 1.8v3.6h-3.6"/></svg><span class="lbl">Ny bana</span></button>
+      </div>
+    </div>
+    <div class="pop layers" id="layers" popover aria-label="Kartlager">
+      <h2>Kartlager</h2>
+      <label>Bakgrundskarta<select id="base"></select></label>
+      <label>kk7-lager<select id="kk7"><option value="thermals_all_all">Termik</option><option value="skyways_all_all">Skyways</option><option value="">Av</option></select></label>
+      <label>Täckning för kk7-lagret<input type="range" id="kk7op" min="0.2" max="1" step="0.1"></label>
+      <label>Vindpilar<select id="wxHour"></select></label>
+      <p class="note">Teckenförklaringen ligger nere till höger på kartan.</p>
+    </div>
   </section>
-  <aside class="side" aria-label="Sammanfattning och flikar">
-    <div class="sum">
-      <div class="head"><div class="big" id="dist">0 <small>km</small></div><div class="type" id="type"></div><button type="button" class="dateline" id="dateLine" title="Ändra flygdatum och tider"></button></div>
+  <aside class="side" aria-label="Briefing">
+    <div class="brief">
+      <div class="hero">
+        <p class="eyebrow">Briefing</p>
+        <div class="big" id="dist">0 <small>km</small></div>
+        <div class="type" id="type"></div>
+      </div>
       <div class="datewarn" id="dateWarn" role="alert" hidden></div>
-      <ul class="safe" id="safe"></ul>
+      <dl class="inst" id="inst" aria-label="Nyckeltal"></dl>
+      <section class="safety" id="safety" aria-labelledby="safeH">
+        <h2 id="safeH">Säkerhetskontroll</h2>
+        <ul class="safe" id="safe"></ul>
+      </section>
     </div>
     <nav class="tabs" role="tablist" id="tabs">
       <button type="button" data-tab="oversikt">Översikt</button><button type="button" data-tab="vind">Vind</button><button type="button" data-tab="ben">Ben</button><button type="button" data-tab="termik">Termik</button><button type="button" data-tab="luftrum">Luftrum</button><button type="button" data-tab="notam">NOTAM</button><button type="button" data-tab="uas">Drönare</button><button type="button" data-tab="rekord">Rekord</button><button type="button" data-tab="punkter">Punkter</button><button type="button" data-tab="spar">Spår</button><button type="button" data-tab="villkor">Väder &amp; tid</button><button type="button" data-tab="export">Export</button><button type="button" data-tab="check">Checklista</button>
     </nav>
     <div class="panes" tabindex="0" role="region" aria-label="Flikinnehåll">
-      <div class="pane" id="p-oversikt"><div class="item info intro" id="intro" hidden><b>Så fungerar planeraren</b><ol><li>Tryck på <b>+ Lägg till punkt</b> och sedan på kartan för varje brytpunkt. Dubbeltryck zoomar.</li><li>Tryck på en punkt för meny: namn, radie, FAI-triangel, flytta i ordningen eller ta bort. Dra i ett ben för att lägga in en punkt.</li><li>Kolla statusraden (Väder, Luftrum, NOTAM …) och exportera banan till instrumentet.</li></ol><div class="meta">Banan och inställningarna sparas i den här webbläsaren. Exempelbanan börjar på Åreskutan – <b>Ny bana</b> rensar den.</div><div class="row"><button type="button" id="introX">Uppfattat</button></div></div>
+      <div class="pane" id="p-oversikt">
         <dl id="stats"></dl><ul class="warns" id="warns"></ul>
         <p class="note">Planeraren är ett hjälpmedel och ersätter inte din egen briefing. Den kontrollerar bara inläst underlag, vid den tidpunkt det lästes in. Kontrollera alltid gällande AIP, NOTAM och väder via LFV AROWeb samma dag som du flyger. Höjdgränser i AGL jämförs som om marken låg på havsnivå. Kartor: Esri, OpenTopoMap, OpenStreetMap; termik: thermal.kk7.ch; väder och höjd: Open-Meteo.</p></div>
       <div class="pane" id="p-vind">
@@ -359,6 +478,12 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
     </div>
   </aside>
 </main>
+</div>
+<div class="pop intro" id="intro" popover aria-labelledby="introH">
+  <h2 id="introH">Så fungerar planeraren</h2>
+  <ol><li>Tryck på <b>Punkt</b> under kartan och sedan på kartan för varje brytpunkt. Dubbeltryck zoomar.</li><li>Tryck på en punkt för meny: namn, radie, FAI-triangel, flytta i ordningen eller ta bort. Dra i ett ben för att lägga in en punkt.</li><li>Läs säkerhetskontrollen (Väder, Luftrum, NOTAM …) och exportera banan till instrumentet.</li></ol>
+  <p class="meta">Banan och inställningarna sparas i den här webbläsaren. Exempelbanan börjar på Åreskutan – <b>Ny bana</b> rensar den. Lager som termik och bakgrundskarta finns under <b>Lager</b> på kartan.</p>
+  <div class="row"><button type="button" id="introX">Uppfattat</button></div>
 </div>
 <div class="modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-label="Skanna QR-kod"><div class="mbox"><video id="qrVideo" playsinline muted></video><p id="qrMsg" class="note"></p><div class="row"><button type="button" id="qrPhoto">Ta foto i stället</button><button type="button" id="qrClose">Stäng</button></div></div></div>
 <script src="app.js"></script>
