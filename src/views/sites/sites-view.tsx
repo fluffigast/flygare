@@ -65,7 +65,7 @@ const SitesView: React.FC = () => {
             sites={sites}
             highlightedSlug={highlightedSlug}
             selected={selected}
-            className="relative bg-muted w-full h-full overflow-hidden border border-border"
+            className="relative bg-[#fafbfc] w-full h-full overflow-hidden border border-border"
           />
         </Suspense>
       </section>
@@ -74,7 +74,7 @@ const SitesView: React.FC = () => {
 
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 flex flex-col gap-10">
         <section className="max-w-[720px] flex flex-col gap-4">
-          <div className="flex flex-col gap-3 text-base leading-relaxed pl-5 border-l-2 border-[var(--accent,#3774a3)]" style={{ color: "var(--slate-3, #45556c)" }}>
+          <div className="flex flex-col gap-3 text-base leading-relaxed pl-5 border-l border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
             {sitesIntro.rules.map((rule, i) => (
               <p key={i}>{rule}</p>
             ))}

@@ -3,13 +3,11 @@ import { sv } from "date-fns/locale";
 import React from "react";
 import { Link, useParams } from "react-router";
 
-import HeroBanner from "../../../blocks/hero-banner/hero-banner";
 import SEO from "../../../components/seo";
 import PageHero from "../../../components/page-hero";
 import { WindCompassWedge } from "../../../components/wind-compass-wedge";
 import { hasPosition, sites as localSites, type Site } from "../../../data/sites";
 import { formatSweref99, formatWgs84 } from "../../../utils/coordinates";
-import { getPlaceholderImage } from "../../../utils/placeholder";
 import {
   isAllDirections,
   windDirectionCaption,
@@ -28,23 +26,23 @@ const UNVERIFIED_POSITION_TEXT =
 const PositionWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p
     role="note"
-    className="border-l-[3px] border-[var(--signal-safety,#b45309)] bg-[rgba(180,83,9,0.06)] px-4 py-2.5 font-sans text-[15px] font-semibold leading-snug text-[var(--ink-2,#0f172b)]"
+    className="danger-card font-sans text-[15px] font-semibold leading-snug text-[var(--ink-2,#0f172b)]"
   >
     {children}
   </p>
 );
 
 const CoordinateBox: React.FC<{ position: Site["overview"]["position"] }> = ({ position }) => (
-  <div className="flex flex-col sm:flex-row font-sans border border-[var(--border,#e2e8f0)] bg-[#f6f9fb]">
+  <div className="flex flex-col sm:flex-row font-sans border border-[var(--border,#e2e8f0)] bg-[#fafbfc]">
     <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3">
-      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">WGS84</div>
+      <div className="text-sm text-[var(--slate-3)]">WGS84</div>
       <div className="data-num text-[15px] text-[var(--ink-2)] select-all">
         {formatWgs84(position.wgs84)}
       </div>
     </div>
     {hasPosition(position.sweref99) && (
       <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3 border-t sm:border-t-0 sm:border-l border-[var(--border,#e2e8f0)]">
-        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">Sweref99</div>
+        <div className="text-sm text-[var(--slate-3)]">Sweref99</div>
         <div className="data-num text-[15px] text-[var(--ink-2)]">
           {formatSweref99(position.sweref99)}
         </div>
@@ -84,7 +82,6 @@ const SitesSingleView: React.FC = () => {
   }
   const { overview, description, risks, emergency } = sitesItem;
   const isLanding = sitesItem.kind === "landningsplats";
-  const kindLabel = sitesItem.category.toLowerCase();
   return (
     <div className="w-full">
       <SEO
@@ -96,39 +93,22 @@ const SitesSingleView: React.FC = () => {
           `${sitesItem.category} ${sitesItem.title} i Åre — höjd, väderstreck, risker och åtkomst.`
         }
       />
-      <div className="relative">
-        <HeroBanner
-          imageUrl={
-            getPlaceholderImage(slug ?? "fallback") ??
-            `https://placehold.co/1920x1080?text=${sitesItem?.slug}`
-          }
-          alt={`${sitesItem.title} — ${kindLabel} i Åre`}
-        />
-        <div
-          className="topo pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f172b]/75 via-[#0f172b]/15 to-transparent"
-          style={{ "--topo-color": "#fff", "--topo-opacity": 0.28, "--topo-position": "right center" } as React.CSSProperties}
-          aria-hidden="true"
-        >
-          {hasPosition(overview.position.wgs84) && (
-            <span className="absolute left-4 md:left-8 bottom-3 md:bottom-5 font-mono text-[11px] md:text-xs tracking-[0.12em] tabular-nums text-white/90">
-              {formatWgs84(overview.position.wgs84)} · {overview.altitude.takeoffMetersAboveSea.toLocaleString("sv-SE")} m ö.h.
-              {!sitesItem.positionVerified && " · position ej verifierad"}
-            </span>
-          )}
-        </div>
+      <div className="flex h-40 md:h-60 w-full flex-col items-center justify-center gap-1 border-b border-[var(--border,#e2e8f0)] bg-[#fafbfc] px-4 text-center">
+        <span className="font-serif italic text-xl text-[var(--slate-3,#45556c)]">{sitesItem.title}</span>
+        <span className="text-sm text-[var(--slate-2,#64758c)]">Foto saknas</span>
       </div>
       <PageHero eyebrow={sitesItem.category} title={sitesItem.title} />
       <article className="mx-auto flex w-full max-w-[1200px] flex-col px-4 md:px-10 gap-8">
         <div className="flex flex-col gap-3">
           <Link
             to="/flyga-i-are/startplatser"
-            className="self-start font-mono text-xs uppercase tracking-[0.12em] text-[var(--accent-strong,#2a5c82)] hover:text-[var(--ink-2,#0f172b)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent,#3774a3)]"
+            className="self-start text-sm text-[var(--ink-2,#0f172b)] hover:text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent,#3774a3)]"
           >
             <span aria-hidden="true">← </span>Alla startplatser
           </Link>
           <aside
             aria-label="Nödläge"
-            className="flex flex-col gap-2 border-l-[3px] border-[var(--signal-safety,#b45309)] bg-[#f6f9fb] px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+            className="danger-card flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
           >
             <p className="font-sans text-base text-[var(--ink-2,#0f172b)]">
               Vid olycka ring{" "}
@@ -144,7 +124,7 @@ const SitesSingleView: React.FC = () => {
             </p>
             <a
               href="#nodinformation"
-              className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--accent-strong,#2a5c82)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
+              className="text-sm text-[var(--ink-2,#0f172b)] underline underline-offset-4 hover:text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
             >
               Position och larminstruktion <span aria-hidden="true">↓</span>
             </a>
@@ -195,7 +175,7 @@ const SitesSingleView: React.FC = () => {
                     {isLanding ? "Vindriktningar" : "Optimala vindförhållanden"}
                   </h3>
                   <div className="flex flex-row items-center gap-4">
-                    <span className="shrink-0 rounded-full border border-[var(--border,#e2e8f0)] bg-[#f6f9fb] p-1.5 [&_svg]:size-[104px]">
+                    <span className="shrink-0 rounded-full border border-[var(--border,#e2e8f0)] bg-[#fafbfc] p-1.5 [&_svg]:size-[104px]">
                       <WindCompassWedge
                         minDeg={overview.wind.directionRange.min}
                         maxDeg={overview.wind.directionRange.max}
@@ -214,7 +194,7 @@ const SitesSingleView: React.FC = () => {
                             overview.wind.directionRange.max
                           )})`}
                       {!isAllDirections(overview.wind.directionRange.min, overview.wind.directionRange.max) && (
-                        <span className="block font-mono text-xs text-[var(--slate-3)]">
+                        <span className="block text-sm text-[var(--slate-3)]">
                           Sektorn visar varifrån vinden kommer, pilen vart den blåser.
                         </span>
                       )}
@@ -260,7 +240,7 @@ const SitesSingleView: React.FC = () => {
                     <li key={i} className="flex gap-2 items-start">
                       <span
                         aria-hidden="true"
-                        className="w-3 h-0.5 shrink-0 mt-[0.65em] bg-[var(--signal-safety,#b45309)]"
+                        className="w-3 h-px shrink-0 mt-[0.75em] bg-[var(--slate-2,#64758c)]"
                       />
                       {risk}
                     </li>
@@ -271,7 +251,7 @@ const SitesSingleView: React.FC = () => {
               <section
                 id="nodinformation"
                 aria-labelledby="nodinformation-rubrik"
-                className="flex scroll-mt-24 flex-col gap-4 border-l-[3px] border-[var(--signal-safety,#b45309)] pl-5 md:pl-6"
+                className="flex scroll-mt-24 flex-col gap-4 border-l border-[var(--border,#e2e8f0)] pl-5 md:pl-6"
               >
                 <h2 id="nodinformation-rubrik" className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Nödinformation</h2>
                 <div className="flex flex-col gap-4 font-sans text-base text-[var(--slate)]">
@@ -289,7 +269,7 @@ const SitesSingleView: React.FC = () => {
                     {emergency.contactNote}{" "}
                     <Link
                       to="/kontakt"
-                      className="underline underline-offset-4 text-[var(--accent-strong,#2a5c82)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
+                      className="underline underline-offset-4 text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
                     >
                       Till Kontakt
                     </Link>

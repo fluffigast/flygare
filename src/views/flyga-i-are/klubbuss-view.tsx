@@ -21,8 +21,8 @@ const KlubbussView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {busRules.intro && (
           <p
-            className="text-base md:text-lg leading-relaxed mb-10 pl-5 border-l-2 border-[var(--accent,#3774a3)]"
-            style={{ color: "var(--slate-3, #45556c)" }}
+            className="font-serif italic text-xl md:text-2xl leading-[1.3] mb-10 max-w-[720px]"
+            style={{ color: "var(--ink-2, #0f172b)" }}
           >
             {typeof busRules.intro === "string"
               ? busRules.intro
@@ -33,15 +33,10 @@ const KlubbussView: React.FC = () => {
           {busRules.rules.map((rule: any, i: number) => (
             <li
               key={i}
-              className="grid grid-cols-[2.5rem_1fr] gap-3 items-baseline py-4 md:py-5 text-base leading-relaxed border-b border-[var(--border,#e2e8f0)]"
+              className="grid grid-cols-[1.25rem_1fr] gap-3 items-baseline py-4 md:py-5 text-base leading-relaxed border-b border-[var(--border,#e2e8f0)]"
               style={{ color: "var(--slate-3, #45556c)" }}
             >
-              <span
-                aria-hidden="true"
-                className="font-mono text-xs tracking-[0.14em] tabular-nums text-[var(--slate-2,#64758c)]"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
+              <span aria-hidden="true" className="block w-3 h-px self-start mt-[0.8em] bg-[var(--slate-2,#64758c)]" />
               <span>{rule.text}</span>
             </li>
           ))}

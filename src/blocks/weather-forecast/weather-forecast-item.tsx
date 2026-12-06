@@ -34,7 +34,7 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
         <h3 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
           {day}
         </h3>
-        <p className="font-mono text-xs uppercase tracking-[0.1em] tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
+        <p className="font-mono text-xs tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
           {format(date, "d MMMM", { locale: sv })}
         </p>
       </div>
@@ -42,7 +42,7 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
       {/* Primary: wind strength with threshold color, direction dial */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1.5 min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)" }}>
+          <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
             Medelvind
           </p>
           <p className="data-num text-3xl md:text-[34px] leading-none" style={{ color }}>
@@ -89,7 +89,7 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
         style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
       >
         <div className="flex flex-col gap-1">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)" }}>
+          <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
             Temp
           </p>
           <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>
@@ -97,7 +97,7 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
           </p>
         </div>
         <div className="flex flex-col gap-1 pl-4" style={{ borderLeft: "1px solid var(--border, #e2e8f0)" }}>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)" }}>
+          <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
             Nederbörd
           </p>
           <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>

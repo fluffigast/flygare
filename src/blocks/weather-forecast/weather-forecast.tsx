@@ -68,7 +68,7 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
           Väderprognos nära {location}
         </h2>
         {meta && !error && (
-          <p className="font-mono text-xs leading-relaxed tabular-nums text-[var(--slate-3)]">
+          <p className="text-sm leading-relaxed tabular-nums text-[var(--slate-3)]">
             SMHI punktprognos · utfärdad {format(meta.issued, "d MMMM 'kl.' HH:mm", { locale: sv })}
             {meta.gridPoint && (
               <> · gridpunkt {formatCoordNum(meta.gridPoint.lat)}° N, {formatCoordNum(meta.gridPoint.lon)}° Ö</>
@@ -92,12 +92,12 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
               }}
               aria-hidden="true"
             >
-              <div className="h-5 w-24 rounded" style={{ background: "var(--border, #e2e8f0)" }} />
-              <div className="h-8 w-32 rounded mt-2" style={{ background: "var(--border, #e2e8f0)" }} />
-              <div className="h-4 w-40 rounded" style={{ background: "var(--border, #e2e8f0)" }} />
+              <div className="h-5 w-24" style={{ background: "var(--border, #e2e8f0)" }} />
+              <div className="h-8 w-32 mt-2" style={{ background: "var(--border, #e2e8f0)" }} />
+              <div className="h-4 w-40" style={{ background: "var(--border, #e2e8f0)" }} />
               <div className="mt-auto grid grid-cols-2 gap-4 pt-4" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-                <div className="h-4 w-full rounded" style={{ background: "var(--border, #e2e8f0)" }} />
-                <div className="h-4 w-full rounded" style={{ background: "var(--border, #e2e8f0)" }} />
+                <div className="h-4 w-full" style={{ background: "var(--border, #e2e8f0)" }} />
+                <div className="h-4 w-full" style={{ background: "var(--border, #e2e8f0)" }} />
               </div>
             </div>
           ))}

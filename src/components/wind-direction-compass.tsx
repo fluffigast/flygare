@@ -115,7 +115,7 @@ export const WindDirectionCompass = ({
               dominantBaseline="middle"
               fontSize={7}
               fontWeight={700}
-              fontFamily="var(--font-sans)"
+              fontFamily="var(--font-mono)"
               fill="var(--ink-2, #0f172b)"
             >
               {t}
