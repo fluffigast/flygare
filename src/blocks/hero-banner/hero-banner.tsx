@@ -19,7 +19,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
   subtitleField,
 }) => {
   return (
-    <section className="bg-primary text-primary-foreground aspect-[3/1] md:aspect-[4/1] overflow-hidden relative">
+    <section className="bg-[var(--hero-ring)] text-white aspect-[3/1] md:aspect-[4/1] overflow-hidden relative">
       <img
         src={imageUrl}
         alt={alt ?? title ?? ""}

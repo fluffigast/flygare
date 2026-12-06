@@ -34,7 +34,7 @@ const NewsGridItem: React.FC<NewsGridItemProps> = ({
               {category}
             </p>
             <h3>{title}</h3>
-            <p className="text-muted-foreground">
+            <p className="font-mono text-sm text-muted-foreground">
               {format(new Date(publishedAt), "d MMMM yyyy", { locale: sv })}
             </p>
           </div>

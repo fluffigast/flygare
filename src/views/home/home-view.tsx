@@ -99,15 +99,10 @@ const HomeView: React.FC = () => {
               "linear-gradient(to top, rgba(2,6,24,.92) 0%, rgba(2,6,24,.62) 34%, rgba(2,6,24,.16) 72%, rgba(2,6,24,.24) 100%), linear-gradient(to right, rgba(2,6,24,.38) 0%, rgba(2,6,24,0) 60%)",
           }}
         />
-        <div
-          className="topo absolute inset-0"
-          style={{ "--topo-color": "#ffffff", "--topo-opacity": 0.3, "--topo-position": "right 30%" } as React.CSSProperties}
-          aria-hidden="true"
-        />
         <div className="absolute left-0 right-0 bottom-0 p-5 sm:p-8 md:p-14 lg:px-20 max-w-[1480px] mx-auto">
           <p
-            className="font-mono uppercase tracking-[0.2em] text-white/80 mb-4 md:mb-5"
-            style={{ fontSize: "clamp(11px, 0.85vw, 12px)", fontWeight: 500 }}
+            className="font-serif italic text-white/85 mb-3 md:mb-4"
+            style={{ fontSize: "clamp(18px, 1.6vw, 24px)", lineHeight: 1.2 }}
             data-payload-field="heroTagline"
             data-reveal="1"
           >
@@ -129,13 +124,13 @@ const HomeView: React.FC = () => {
           </h1>
           <div
             data-reveal="3"
-            className="flex justify-between items-center gap-4 mt-6 md:mt-9 pt-4 border-t border-white/25 font-mono uppercase text-white/80 text-[11px] sm:text-xs tracking-[0.14em]"
+            className="flex justify-between items-center gap-4 mt-6 md:mt-9 pt-4 border-t border-white/25 text-white/85 text-[13px] tracking-[0.02em]"
           >
             <span className="inline-flex items-center gap-2 sm:gap-3">
-              <span className="w-1.5 h-1.5 bg-[var(--signal-safety,#b45309)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-white/60" />
               Åreskutan, Jämtland
               {/* Koordinater från ARESKUTAN_LAT/LON i weather-forecast.tsx (63.4314, 13.0933) */}
-              <span className="hidden md:inline text-white/60" aria-hidden="true">
+              <span className="hidden md:inline font-mono text-[12px] text-white/70" aria-hidden="true">
                 · 63°26′N 13°06′E · 1 420 m ö.h.
               </span>
             </span>
@@ -152,12 +147,11 @@ const HomeView: React.FC = () => {
           (Berg-silhuetten kommer från global PageBackdrop.) */}
       <section className="relative max-w-[1480px] mx-auto px-4 md:px-14 mt-8 md:mt-12">
         <div className="mb-8 md:mb-10">
-          <p className="section-index mb-2" aria-hidden="true">01</p>
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
               Vind nu
             </h2>
-            <Link to="/flyga-i-are/vader" className="link-sweep pb-0.5 font-mono text-[11px] md:text-xs uppercase tracking-[0.14em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
+            <Link to="/flyga-i-are/vader" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
               Full prognos →
             </Link>
           </div>
@@ -168,24 +162,24 @@ const HomeView: React.FC = () => {
           <div className="flex flex-col gap-4 h-full">
             <Link
               to="/flyga-i-are/flygregler"
-              className="group flex flex-1 items-start justify-between p-5 md:p-6 border border-[var(--border)] border-l-2 border-l-[var(--signal-safety,#b45309)] transition-colors duration-200 hover:border-[var(--ink-2)] hover:border-l-[var(--signal-safety,#b45309)] hover:bg-[var(--sky)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
+              className="group flex flex-1 items-start justify-between p-5 md:p-6 border border-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
             >
               <div className="flex-1">
-                <p className="font-mono uppercase text-[11px] tracking-[0.16em] mb-2" style={{ color: "var(--signal-safety, #b45309)" }}>Viktigt</p>
-                <p className="font-serif font-bold text-lg leading-tight" style={{ color: "var(--ink, #020618)" }}>Flygregler</p>
+                <p className="font-serif italic text-base mb-1" style={{ color: "var(--slate, #62748e)" }}>Viktigt</p>
+                <p className="font-serif font-bold text-[22px] leading-tight text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]">Flygregler</p>
                 <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>Läs innan du flyger i Åre.</p>
               </div>
-              <span className="text-base ml-3 shrink-0 transition-transform duration-200 group-hover:translate-x-1.5" style={{ color: "var(--ink-2, #0f172b)" }}>&rarr;</span>
+              <span className="text-base ml-3 shrink-0 motion-safe:transition-transform duration-200 group-hover:translate-x-1.5" style={{ color: "var(--ink-2, #0f172b)" }} aria-hidden="true">&rarr;</span>
             </Link>
             <Link
               to="/bli-medlem"
-              className="group flex flex-1 items-start justify-between p-5 md:p-6 border border-[var(--border)] transition-colors duration-200 hover:border-[var(--ink-2)] hover:bg-[var(--sky)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
+              className="group flex flex-1 items-start justify-between p-5 md:p-6 border border-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
             >
               <div className="flex-1">
-                <p className="font-serif font-bold text-lg leading-tight" style={{ color: "var(--ink, #020618)" }}>Bli medlem</p>
+                <p className="font-serif font-bold text-[22px] leading-tight text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]">Bli medlem</p>
                 <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>Startplatser, Draklanda, klubbussen.</p>
               </div>
-              <span className="text-base ml-3 shrink-0 transition-transform duration-200 group-hover:translate-x-1.5" style={{ color: "var(--ink-2, #0f172b)" }}>&rarr;</span>
+              <span className="text-base ml-3 shrink-0 motion-safe:transition-transform duration-200 group-hover:translate-x-1.5" style={{ color: "var(--ink-2, #0f172b)" }} aria-hidden="true">&rarr;</span>
             </Link>
           </div>
         </div>
@@ -193,12 +187,11 @@ const HomeView: React.FC = () => {
 
       {/* ═══ NEWS ═══ */}
       <section data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-14 md:mt-20">
-        <p className="section-index mb-2" aria-hidden="true">02</p>
         <div className="flex justify-between items-end mb-3">
           <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
             Senaste nytt
           </h2>
-          <Link to="/nyheter" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent-strong)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
+          <Link to="/nyheter" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
             Alla nyheter
           </Link>
         </div>
@@ -218,12 +211,11 @@ const HomeView: React.FC = () => {
             }}
           />
           <div className="flex flex-col justify-center py-6 sm:py-8 lg:py-10 lg:px-14">
-            <p className="section-index mb-4" aria-hidden="true">03</p>
-            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-[24px]" style={{ color: "var(--ink-2, #0f172b)", textWrap: "balance" as React.CSSProperties["textWrap"] }} data-payload-field="aboutTitle">
+            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-[24px]" style={{ color: "var(--ink, #020618)", textWrap: "balance" as React.CSSProperties["textWrap"] }} data-payload-field="aboutTitle">
               {liveSite.aboutTitle}
             </h2>
             {aboutText && aboutText.split("\n\n").map((p: string, i: number) => (
-              <p key={i} className="text-[17px] leading-[1.65] mb-[16px] last:mb-0 max-w-[52ch]" style={{ color: "var(--slate-3, #45556c)" }} {...(i === 0 ? { "data-payload-field": "aboutText" } : {})}>
+              <p key={i} className="text-base leading-[24px] mb-[16px] last:mb-0 max-w-[52ch]" style={{ color: "var(--slate-3, #45556c)" }} {...(i === 0 ? { "data-payload-field": "aboutText" } : {})}>
                 {p}
               </p>
             ))}
@@ -246,7 +238,7 @@ const HomeView: React.FC = () => {
               <p className="data-num text-[26px] sm:text-4xl md:text-[56px] leading-none" style={{ color: "var(--ink-2, #0f172b)" }}>
                 <CountUp value={stat.value} />
               </p>
-              <p className="font-mono uppercase text-[10px] sm:text-[11px] tracking-[0.16em]" style={{ color: "var(--slate-3, #45556c)" }}>{stat.label}</p>
+              <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>{stat.label}</p>
             </div>
           ))}
         </div>
@@ -254,12 +246,11 @@ const HomeView: React.FC = () => {
 
       {/* ═══ INFO CARDS ═══ */}
       <section data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-14 md:mt-20">
-        <p className="section-index mb-2" aria-hidden="true">04</p>
         <div className="flex justify-between items-end mb-6">
           <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
             Flyga i Åre
           </h2>
-          <Link to="/flyga-i-are" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent-strong)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
+          <Link to="/flyga-i-are" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
             Se all information
           </Link>
         </div>
@@ -269,11 +260,11 @@ const HomeView: React.FC = () => {
               <div className="overflow-hidden">
                 <div
                   className="info-card-img w-full bg-cover bg-center"
-                  style={{ backgroundImage: `url(${card.img})`, aspectRatio: "480 / 260", backgroundColor: "#e9eef3" }}
+                  style={{ backgroundImage: `url(${card.img})`, aspectRatio: "480 / 260", backgroundColor: "#f1f4f8" }}
                 />
               </div>
-              <div className="pt-5 pb-2 md:pr-5 flex flex-col gap-[12px] border-t-2 border-[var(--ink-2)]">
-                <h3 className="link-sweep self-start font-serif font-bold text-[28px] md:text-[32px] leading-[1.1] tracking-[-0.01em]" style={{ color: "var(--ink, #020618)" }}>{card.title}</h3>
+              <div className="pt-5 pb-2 md:pr-5 flex flex-col gap-[12px]">
+                <h3 className="self-start font-serif font-bold text-[22px] md:text-[26px] leading-[1.1] tracking-[-0.01em] text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]">{card.title}</h3>
                 <p className="text-[16px] leading-[24px]" style={{ color: "var(--slate-3, #45556c)" }}>{card.desc}</p>
                 <div className="info-card-arrow w-6 h-6 grid place-items-center" style={{ color: "var(--ink, #020618)" }}>
                   <ArrowRightIcon size={18} strokeWidth={1.4} />
