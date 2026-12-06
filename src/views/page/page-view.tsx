@@ -32,7 +32,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
   const body = livePage.body || (fallback as any).body;
   const lede = (livePage as any).lede || (fallback as any).lede;
   const groups = (livePage as any).groups || (livePage as any).sections || (fallback as any).groups || (fallback as any).sections;
-  const section = navigation.sections.find((s) => location.pathname.startsWith(s.path))?.label ?? "Åre Skärm- och Drakflygklubb";
+  const section = navigation.sections.find((s) => s.path !== "/" && (location.pathname === s.path || location.pathname.startsWith(`${s.path}/`)))?.label ?? "Åre Skärm- och Drakflygklubb";
 
   // Grouped sections mode (flygregler etc.)
   if (groups?.length) {
