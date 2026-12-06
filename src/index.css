@@ -12,8 +12,8 @@
   --ink: #020618;
   --ink-2: #0f172b;
   --slate: #62748e;
-  /* Mörkare — 4.6:1 kontrast mot vit (var #90a1b9 → 2.6:1, otillräckligt för body text) */
-  --slate-2: #6b7d95;
+  /* Mörkare än mallens #90a1b9 (2.6:1): 4.7:1 mot vit, 4.54:1 mot #fafbfc */
+  --slate-2: #64758c;
   --slate-3: #45556c;
 
   /* Accent-par: använd --accent för fill med vit text, --accent-strong för text-länkar */
@@ -25,10 +25,11 @@
   --signal-danger: #dc2626;
   --signal-ok: #16a34a;
 
-  --shadow-card: 0 1px 3px rgb(2 6 23 / 0.06), 0 8px 24px rgb(2 6 23 / 0.07);
+  /* Mallen: inga skuggor och skarpa hörn på kort */
+  --shadow-card: none;
   --shadow-pop: 0 12px 40px rgb(2 6 23 / 0.14);
 
-  --radius: 0.625rem;
+  --radius: 0px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -41,8 +42,7 @@
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
   --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --accent-foreground: #ffffff;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.929 0.013 255.508);
@@ -63,7 +63,7 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 
   font-family: var(--font-sans);
-  font-size: 1.125rem;
+  font-size: 100%;
 }
 
 .dark {
@@ -79,8 +79,6 @@
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
   --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
@@ -178,14 +176,17 @@
   transform-origin: left;
   transition: transform 0.2s ease;
 }
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link[aria-current]::after {
   transform: scaleX(1);
 }
-.nav-link:focus-visible::after {
-  transform: scaleX(1);
+.nav-link[aria-current] {
+  font-weight: 500;
 }
 .nav-link:focus-visible {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 /* Visible focus ring for card links */
@@ -275,10 +276,7 @@
 
 /* Header-höjd som CSS-variabel så sub-nav + mobil-meny kan ligga under */
 :root {
-  --header-height: 64px;
-}
-@media (min-width: 768px) {
-  :root { --header-height: 72px; }
+  --header-height: 60px;
 }
 
 /* Dölj scrollbar på sub-nav */

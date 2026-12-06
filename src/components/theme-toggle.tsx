@@ -5,15 +5,14 @@ type Theme = "light" | "dark";
 const KEY = "flygare-theme";
 
 /**
- * Toggle mellan light/dark. Persisteras i localStorage. Default följer
- * prefers-color-scheme.
+ * Toggle mellan light/dark. Persisteras i localStorage. Default är ljust
+ * oavsett prefers-color-scheme: mörkt tema är inte färdigdesignat.
  */
 const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === "undefined") return "light";
     const stored = window.localStorage.getItem(KEY) as Theme | null;
-    if (stored === "light" || stored === "dark") return stored;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return stored === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {

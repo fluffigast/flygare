@@ -7,11 +7,11 @@ export interface MainLayoutProps {}
 
 const MainLayout: React.FC<MainLayoutProps> = ({}) => {
   return (
-    <div className="w-full flex flex-col overflow-x-hidden">
+    <div className="w-full flex flex-col overflow-x-clip">
       <Header />
-      <div className="@container flex flex-col items-center w-full">
+      <main className="@container flex flex-col items-center w-full">
         <Outlet />
-      </div>
+      </main>
       <Footer />
     </div>
   );
