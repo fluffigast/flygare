@@ -490,14 +490,14 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
     const drawn=[];for(const a of extra.wxArrows){const q=P(a);if(!inView(q)||drawn.some(d=>Math.hypot(d[0]-q[0],d[1]-q[1])<44))continue;drawn.push(q);o+=arrow(q[0],q[1],a.dir,a.spd);const t=String(Math.round(a.spd)),w=t.length*7.5;
       const spot=[[q[0]+10,q[1]-8,'start'],[q[0]-10,q[1]-8,'end'],[q[0]+10,q[1]+18,'start'],[q[0]-10,q[1]+18,'end']].find(([x,y,an])=>{const r=[an==='end'?x-w:x,y-13,w,16];if(hit(r))return false;busy.push(r);return true});
       if(spot)o+=`<text x="${spot[0]}" y="${spot[1]}" text-anchor="${spot[2]}" class="lbl num" style="font-size:12px;font-weight:700;fill:var(--wind-strong)">${t}</text>`}
-    const rows=W<600?[20]:[10,20,30];o+=`<g transform="translate(12 34)"><rect x="-4" y="-4" width="${Math.max(arrowLen(rows.at(-1))+64,236)}" height="${rows.length*18+22}" style="fill:var(--paper);opacity:.9"/>`+rows.map((s,k)=>`<g transform="translate(0 ${k*18+6})"><line x1="0" x2="${arrowLen(s)}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${arrowLen(s)} 0l-7 -5v10z" style="fill:${WGREEN}"/><text x="${arrowLen(s)+8}" y="4" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${s} km/h</text></g>`).join('')+`<text y="${rows.length*18+10}" style="font:12px 'Karla Variable',sans-serif;fill:var(--ink)">Pilen visar vart vinden blåser</text></g>`}
+    const rows=W<600?[20]:[10,20,30];o+=`<g transform="translate(12 90)"><rect x="-4" y="-4" width="${Math.max(arrowLen(rows.at(-1))+64,236)}" height="${rows.length*18+22}" style="fill:var(--paper);opacity:.9"/>`+rows.map((s,k)=>`<g transform="translate(0 ${k*18+6})"><line x1="0" x2="${arrowLen(s)}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${arrowLen(s)} 0l-7 -5v10z" style="fill:${WGREEN}"/><text x="${arrowLen(s)+8}" y="4" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${s} km/h</text></g>`).join('')+`<text y="${rows.length*18+10}" style="font:12px 'Karla Variable',sans-serif;fill:var(--ink)">Pilen visar vart vinden blåser</text></g>`}
   if(c.tm)o+=`<g id="tmark"><circle cx="${c.tm[0]}" cy="${c.tm[1]}" r="13" style="fill:none;stroke:var(--sun);stroke-width:4"/></g><text x="${c.tm[0]+18}" y="${c.tm[1]+22}" class="lbl" style="fill:var(--warn);font-weight:700">termiken slut</text>`;
   S.pts.forEach((p,i)=>{const [x,y]=P(p),sel=menuIdx===i,fill=i?'#fff':'var(--band)',tc=i?'var(--ink)':'#fff';
     const shape=p.tri?`<rect x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" style="fill:${fill};stroke:var(--route);stroke-width:3"/>`:`<circle cx="${x}" cy="${y}" r="${i?10:12}" style="fill:${fill};stroke:var(--band);stroke-width:3"/>`;
     o+=`<g data-i="${i}" style="cursor:pointer">${sel?`<circle cx="${x}" cy="${y}" r="19" style="fill:none;stroke:var(--sun);stroke-width:4"/>`:''}<circle cx="${x}" cy="${y}" r="20" style="fill:transparent"/>${shape}<text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 12px 'JetBrains Mono Variable',monospace;fill:${tc};pointer-events:none">${i?i:'S'}</text></g><text x="${x+16}" y="${y-13}" class="lbl" style="pointer-events:none">${esc(p.n)}${p.lock?' · låst':''}</text>`});
   const nice=x=>{const e=10**Math.floor(Math.log10(x)),m=x/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e},sk=nice(pr.mpp*110/1000),sl=sk*1000/pr.mpp;
   o+=`<g transform="translate(14 ${H-22})"><rect x="-6" y="-24" width="${sl+40}" height="32" rx="6" style="fill:var(--paper);opacity:.85"/><line x2="${sl}" style="stroke:var(--ink);stroke-width:3"/><line y1="-6" style="stroke:var(--ink);stroke-width:2"/><line x1="${sl}" x2="${sl}" y1="-6" style="stroke:var(--ink);stroke-width:2"/><text y="-9" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${km(sk,sk<1?1:0)} km</text></g>`;
-  if(extra.wxLabel)o+=`<text x="12" y="22" class="lbl" style="font-size:13px;font-weight:600">${esc(extra.wxLabel)}</text>`;
+  if(extra.wxLabel)o+=`<text x="12" y="78" class="lbl" style="font-size:13px;font-weight:600">${esc(extra.wxLabel)}</text>`;
   o+=`<style>.lbl{font:600 13px 'Karla Variable',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.lbl.num{font-family:'JetBrains Mono Variable',monospace}.s1{color:var(--ok)}.s2{color:var(--warn)}.s3{color:var(--bad)}</style>`;
   svg.innerHTML=o;svg.classList.toggle('adding',!!S.addMode)}
 function redraw(){drawTiles();if(lastC)drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}
@@ -611,11 +611,15 @@ function render(){
   const sts=status(c,hc,ac,nc),done=sts.every(s=>s[0]!=='none'),anyBad=sts.some(s=>s[0]==='bad');
   $('safe').innerHTML=sts.map(([k,t,d,h])=>`<li><a class="${k}" href="${h}" title="${esc(d)}"><span class="chip">${{none:'SAKNAS',ok:'OK',warn:'KOLLA',bad:'STOPP'}[k]}</span><b>${t}</b><span class="d">${esc(d)}</span></a></li>`).join('');
   const dotc={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',none:'var(--bad)'},tmap={Termik:'termik',Väder:'vind',Luftrum:'luftrum',NOTAM:'notam',Drönarzoner:'uas'};document.querySelectorAll('#tabs .dot').forEach(d=>d.remove());sts.forEach(([k,t])=>{const b=document.querySelector(`#tabs [data-tab="${tmap[t]}"]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot" style="background:${dotc[k]}"><span class="sr-only">${{none:'saknas',ok:'ok',warn:'kolla',bad:'stopp'}[k]}</span></span>`)});
-  const nWarn=sts.filter(s=>s[0]==='warn').length,bn=$('banner');bn.className='alert'+(!done||anyBad?'':nWarn?' warn':' ok');const bt=!done?`Säkerhetskontrollen är inte klar: ${sts.filter(s=>s[0]==='none').map(s=>s[1].toLowerCase()).join(', ')} saknas.`:anyBad?'Säkerhetskontrollen har stopp-punkter – se röda rader innan du flyger rutten.':nWarn?`Inga stopp – ${nWarn} ${nWarn===1?'punkt':'punkter'} att kolla innan du flyger rutten.`:'Inläst underlag ger inga stopp-punkter. Kontrollera ändå NOTAM och väder igen före start.';if(bn.textContent!==bt)bn.textContent=bt;
+  const nWarn=sts.filter(s=>s[0]==='warn').length,bn=$('banner');bn.className='alert'+(!done||anyBad?'':nWarn?' warn':' ok');const bt=!done?`Säkerhetskontrollen är inte klar: ${sts.filter(s=>s[0]==='none').map(s=>s[1].toLowerCase()).join(', ')} saknas.`:anyBad?'Säkerhetskontrollen har stopp-punkter – se röda rader innan du flyger rutten.':nWarn?`Inga stopp – ${nWarn} ${nWarn===1?'punkt':'punkter'} att kolla innan du flyger rutten.`:'Inläst underlag ger inga stopp-punkter. Kontrollera ändå NOTAM och väder igen före start.';if(bn.textContent!==bt)bn.textContent=bt;const vd=$('verdict'),vk=anyBad?'bad':!done||nWarn?'warn':'ok';vd.className='vbadge '+vk;vd.textContent={bad:'Stopp',warn:'Kolla',ok:'Klart'}[vk];vd.title=bt;
   const need=(c.tri?c.D:c.D)/avail;
-  $('stats').innerHTML=[['Flygdatum',/^\d{4}-\d{2}-\d{2}$/.test(S.date||'')?esc(dayTxt(S.date)):'–'],['Flygtid',c.bad?'–':dur(c.T)],['Landning (beräknad)',c.bad?'–':hhmm(land)],['Termiken slutar',hhmm(en)],
-    ['Marginal',c.bad||!c.legs.length?'–':`<span class="${marg>=0?'pos':'neg'}">${marg>=0?'+':'−'}${dur(Math.abs(marg)/60)}</span>`],
-    ['Snittfart som krävs',isFinite(need)&&avail>0?`${km(need)} km/h`:'–'],['Solnedgång vid start',ss.none||hhmm(ss.min)],['Vind i beräkningen',c.src==='prognos'?'prognos':'manuell'],...(c.opt?[['Optimerad distans (cylindrar)',`${km(c.opt.d)} km`]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const noLeg=c.bad||!c.legs.length,durS=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')},wMax=c.legs.reduce((a,l)=>isFinite(l.ws)&&l.ws>(a?a.ws:-1)?l:a,null);
+  $('inst').innerHTML=[['Flygtid',noLeg?'–':durS(c.T),c.bad?'ett ben går inte mot vinden':c.legs.length?'landning '+hhmm(land):''],
+    ['Krävd snittfart',isFinite(need)&&avail>0?`<span class="${need>+S.v?'neg':''}">${km(need)}</span> km/h`:'–',`skärm ${esc(S.v)} km/h`],
+    ['Termiken slutar',hhmm(en),`start ${esc(S.start||'–')}`],['Solnedgång',ss.none||hhmm(ss.min),'vid startplatsen'],
+    ['Vind (max)',wMax?`${Math.round(wMax.ws)} km/h`:'–',wMax?`från ${compass(wMax.wd)} · ${c.src==='prognos'?'prognos':'manuell'}`:''],
+    ['Marginal',noLeg?'–':`<span class="${marg>=0?'pos':'neg'}">${marg>=0?'+':'−'}${durS(Math.abs(marg)/60)}</span>`,'mot termikslut']].map(([a,b,d])=>`<div><dt>${a}</dt><dd>${b}${d?`<small>${d}</small>`:''}</dd></div>`).join('');
+  $('stats').innerHTML=[['Landning (beräknad)',c.bad?'–':hhmm(land)],['Vind i beräkningen',c.src==='prognos'?'prognos':'manuell'],...(c.opt?[['Optimerad distans (cylindrar)',`${km(c.opt.d)} km`]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const w=[];
   if(c.bad)w.push(['bad','Minst ett ben går inte att flyga mot vinden med vald snittfart.']);
   else if(c.legs.length&&marg<0)w.push(['bad',`Banan räcker inte på dagen: termiken tar slut efter ca ${km(tmKm??0)} km.`]);
@@ -767,8 +771,13 @@ $('undo').onclick=undo;$('toast').querySelector('button').onclick=undo;
 $('newRoute').onclick=()=>{if(!S.pts.length&&!S.via.length)return;if(!confirm('Rensa banan och börja om? Du kan ångra direkt efteråt.'))return;snap();S.pts=[];S.via=[];if(menuIdx!=null)closeMenu();S.addMode=true;render();toast('Banan är rensad. Tryck på kartan för att lägga till startplatsen.',true)};
 $('dateLine').onclick=()=>{showTab('villkor');$('fDate').focus()};
 $('dateWarn').addEventListener('click',e=>{if(!e.target.closest('[data-today]'))return;S.date=today;$('fDate').value=today;render()});
-try{if(!localStorage.getItem('xcplan-intro-1'))$('intro').hidden=false}catch(e){}
-$('introX').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem('xcplan-intro-1','1')}catch(e){}};
+// Popovers (hjälp, kartlager) läggs under sin knapp, högerjusterade mot den.
+const anchorPop=(pop,btn)=>pop.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=btn.getBoundingClientRect();pop.style.top=Math.round(r.bottom+6)+'px';pop.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-r.right))+'px'});
+// Smal skärm: flytta in panelen om den sticker ut till vänster.
+const popFit=pop=>pop.addEventListener('toggle',e=>{if(e.newState!=='open')return;const b=pop.getBoundingClientRect();if(b.left<8)pop.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-b.width-8))+'px'});
+anchorPop($('intro'),$('helpBtn'));anchorPop($('layers'),$('layersBtn'));popFit($('intro'));popFit($('layers'));
+try{if(!localStorage.getItem('xcplan-intro-1'))$('intro').showPopover()}catch(e){}
+$('introX').onclick=()=>{$('intro').hidePopover();try{localStorage.setItem('xcplan-intro-1','1')}catch(e){}};
 $('fit').onclick=()=>{fitRoute();render()};
 $('zin').onclick=()=>zoomAt(1);$('zout').onclick=()=>zoomAt(-1);
 $('wps').addEventListener('change',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!k)return;snap();
@@ -865,7 +874,7 @@ const tabEdges=()=>{const T=$('tabs');T.classList.toggle('more-l',T.scrollLeft>2
 $('tabs').addEventListener('scroll',tabEdges,{passive:true});
 TABS.forEach(b=>{const id=b.dataset.tab;b.setAttribute('role','tab');b.id='tab-'+id;b.setAttribute('aria-controls','p-'+id);const p=$('p-'+id);if(p){p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','tab-'+id)}b.onclick=()=>showTab(id)});
 $('tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(e.target);if(i<0)return;const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:TABS.length-1}[e.key];if(j==null)return;e.preventDefault();const n=TABS[(j+TABS.length)%TABS.length];showTab(n.dataset.tab);n.focus()});
-$('safe').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();showTab({vind:'vind',termik:'termik',luftrum:'luftrum',notam:'notam',uas:'uas'}[a.getAttribute('href').slice(1)]||'oversikt')});
+$('safe').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();showTab({vind:'vind',termik:'termik',luftrum:'luftrum',notam:'notam',uas:'uas'}[a.getAttribute('href').slice(1)]||'oversikt');$('tabs').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 showTab(S.tab||'oversikt');setWindy();
 let roT=null;const ro=new ResizeObserver(()=>{if(V.fit&&fig.clientWidth){fitRoute()}if(!g){clearTimeout(roT);roT=setTimeout(()=>{render();tabEdges()},30)}});ro.observe(fig);
 fillAlt();
