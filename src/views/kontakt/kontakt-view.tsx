@@ -4,6 +4,7 @@ import { contactInfo as localContact } from "../../data/contact";
 import PageHero from "../../components/page-hero";
 import DataTable from "../../components/data-table";
 import ContactForm from "../../components/contact-form";
+import { EmergencyContactGrid } from "./emergency-contacts";
 import { useContactInfo, useGlobalLivePreview } from "../../hooks/useCMS";
 import SEO from "../../components/seo";
 
@@ -63,6 +64,11 @@ const KontaktView: React.FC = () => {
               Klubbens stadgar
             </Link>
           </p>
+          <p className="text-base">
+            <a href="#nodkontakter" className="underline underline-offset-4 decoration-1 transition-opacity hover:opacity-70" style={{ color: "var(--signal-danger, #dc2626)" }}>
+              Nödkontakter <span aria-hidden="true">↓</span>
+            </a>
+          </p>
         </div>
 
         {/* Contact form */}
@@ -82,10 +88,10 @@ const KontaktView: React.FC = () => {
           </h2>
           <div className="flex flex-col gap-3">
             <a data-payload-field="facebookUrl" href={contactInfo.facebook.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-              {contactInfo.facebook.label}
+              {contactInfo.facebook.label} <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
             </a>
             <a data-payload-field="youtubeUrl" href={contactInfo.youtube.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-              {contactInfo.youtube.label}
+              {contactInfo.youtube.label} <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
             </a>
           </div>
         </section>
@@ -109,35 +115,12 @@ const KontaktView: React.FC = () => {
         </section>
 
         {/* Emergency contacts */}
-        <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
+        <section id="nodkontakter" className="scroll-mt-24" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
           <span className="section-index mt-6" aria-hidden="true">04</span>
           <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-6" style={{ color: "var(--ink-2, #0f172b)" }}>
             Nödkontakter
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-            {contactInfo.emergencyContacts.map((contact: any) => (
-              <div
-                key={contact.label}
-                className="flex flex-col gap-2 p-4 md:p-5 transition-colors hover:bg-[rgba(220,38,38,0.07)]"
-                style={{
-                  background: "rgba(220, 38, 38, 0.04)",
-                  borderLeft: "3px solid var(--signal-danger, #dc2626)",
-                }}
-              >
-                <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>{contact.label}</p>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>{contact.description}</p>
-                {"phone" in contact && contact.phone && (
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="self-start data-num text-lg font-semibold underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal-danger,#dc2626)] focus-visible:ring-offset-2 rounded-sm"
-                    style={{ color: "var(--signal-danger, #dc2626)" }}
-                  >
-                    {contact.phone}
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
+          <EmergencyContactGrid contacts={contactInfo.emergencyContacts} />
         </section>
       </div>
     </div>
