@@ -92,7 +92,7 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
         )}
         {!loading && (activities as any[]).length === 0 && (
           <p className="flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
-          <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--accent,#3774a3)]" aria-hidden="true" />
+          <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--slate-2,#64758c)]" aria-hidden="true" />
           {h.empty}
           <Link to={h.onward.to} className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>{h.onward.label} &rarr;</Link>
           </p>

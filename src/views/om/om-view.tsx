@@ -91,8 +91,8 @@ const OmView: React.FC = () => {
                 <span
                   className="absolute left-[calc(-1.75rem-5px)] md:left-[calc(-2.5rem-5px)] top-[0.45rem] w-[9px] h-[9px] rotate-45"
                   style={{
-                    background: i === milestones.length - 1 ? "var(--accent, #3774a3)" : "#fff",
-                    border: "2px solid var(--accent, #3774a3)",
+                    background: i === milestones.length - 1 ? "var(--ink-2, #0f172b)" : "#fff",
+                    border: "2px solid var(--ink-2, #0f172b)",
                   }}
                   aria-hidden="true"
                 />
