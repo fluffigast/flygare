@@ -69,7 +69,7 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
         )}
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+        <p className="text-sm font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
           {a.date ? format(new Date(a.date), "d MMMM yyyy", { locale: sv }) : ""}
         </p>
       </div>
@@ -85,13 +85,13 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
       />
       <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
         <p
-          className="font-serif italic text-lg"
-          style={{ color: "var(--slate, #62748e)" }}
+          className="font-serif italic leading-none mb-3.5"
+          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
         >
           {h.eyebrow}
         </p>
         <h1
-          className="font-serif font-bold leading-[0.96] tracking-tight mt-1"
+          className="font-serif font-bold leading-[0.96] tracking-tight"
           style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
         >
           {h.title}

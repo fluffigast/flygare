@@ -2,7 +2,7 @@ export const contactInfo = {
   email: "info@flygare.nu",
   // Fylls i via CMS (contact-info global). Tomma fallbacks renderar inget på /kontakt.
   besoksadress: "",
-  organisationsnummer: "",
+  organisationsnummer: "893203-0847",
   stadgarUrl: "/om/stadgar",
   facebook: {
     label: "Facebook",

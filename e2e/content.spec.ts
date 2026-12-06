@@ -122,6 +122,50 @@ test.describe("Startplatser", () => {
       }
     }
   });
+
+  test("unknown site renders the Swedish not-found view with an h1", async ({ page }) => {
+    await page.goto("/flyga-i-are/startplatser/finns-inte");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1, name: "Sidan hittades inte" })).toBeVisible();
+  });
+});
+
+test.describe("Väderprognos", () => {
+  test("SMHI failure shows an unavailable state, never a fallback forecast", async ({ page }) => {
+    await page.route("**/api/smhi**", (route) => route.fulfill({ status: 503, body: "" }));
+    await page.goto("/flyga-i-are/vader");
+
+    const forecast = page.locator("section", {
+      has: page.getByRole("heading", { level: 2, name: /^Väderprognos för/ }),
+    }).last();
+    await expect(forecast.getByRole("status")).toBeVisible();
+    await expect(forecast.getByRole("link", { name: /smhi\.se/ })).toHaveAttribute("href", /^https:\/\/www\.smhi\.se\//);
+    await expect(forecast.getByRole("heading", { level: 3 })).toHaveCount(0);
+    await expect(forecast.getByText(/m\/s/)).toHaveCount(0);
+  });
+
+  test("SMHI success renders one card per forecast day", async ({ page }) => {
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    const timeSeries = Array.from({ length: 5 * 24 }, (_, h) => ({
+      time: new Date(start.getTime() + h * 3_600_000).toISOString(),
+      data: { air_temperature: 1, wind_speed: 4, wind_from_direction: 270, mean_precipitation_intensity: 0 },
+    }));
+    await page.route("**/api/smhi**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ createdTime: "", referenceTime: "", geometry: { type: "Point", coordinates: [13.1, 63.4] }, timeSeries }),
+      })
+    );
+    await page.goto("/flyga-i-are/vader");
+
+    const forecast = page.locator("section", {
+      has: page.getByRole("heading", { level: 2, name: /^Väderprognos för/ }),
+    }).last();
+    await expect(forecast.getByRole("heading", { level: 3 })).toHaveCount(3);
+    await expect(forecast.getByRole("status")).toHaveCount(0);
+  });
 });
 
 test.describe("Aktiviteter", () => {

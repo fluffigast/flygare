@@ -65,7 +65,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.4089, lon: 13.0782 },
-        sweref99: { lat: 7038210, lon: 692480 },
+        sweref99: { lat: 7032588, lon: 404031 },
       },
       altitude: {
         takeoffMetersAboveSea: 1200,
@@ -99,7 +99,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Åreskutan, 1000-meter syd startplats."',
       position: {
         wgs84: { lat: 63.4089, lon: 13.0782 },
-        sweref99: { lat: 7038210, lon: 692480 },
+        sweref99: { lat: 7032588, lon: 404031 },
       },
     },
   },
@@ -115,7 +115,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.4142, lon: 13.071 },
-        sweref99: { lat: 7038780, lon: 691920 },
+        sweref99: { lat: 7033190, lon: 403689 },
       },
       altitude: {
         takeoffMetersAboveSea: 1180,
@@ -148,7 +148,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Åreskutan, Västerskutan nord startplats."',
       position: {
         wgs84: { lat: 63.4142, lon: 13.071 },
-        sweref99: { lat: 7038780, lon: 691920 },
+        sweref99: { lat: 7033190, lon: 403689 },
       },
     },
   },
@@ -163,8 +163,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-08",
     overview: {
       position: {
-        wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7036950, lon: 694050 },
+        // OpenStreetMap node 14185049841 (free_flying:site=takeoff, "Hummeln") vid Mörvikshummeln.
+        wgs84: { lat: 63.4105, lon: 13.0837 },
+        sweref99: { lat: 7032758, lon: 404311 },
       },
       altitude: {
         takeoffMetersAboveSea: 920,
@@ -197,8 +198,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction:
         'Ange "Mörvikshummeln, startplats för skärmflyg, Åre."',
       position: {
-        wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7036950, lon: 694050 },
+        wgs84: { lat: 63.4105, lon: 13.0837 },
+        sweref99: { lat: 7032758, lon: 404311 },
       },
     },
   },
@@ -213,8 +214,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-20",
     overview: {
       position: {
-        wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7038450, lon: 692200 },
+        // OpenStreetMap way 1299143569 (free_flying:site=takeoff), 40 m från kabinbanans toppstation (1275 m).
+        wgs84: { lat: 63.4274, lon: 13.0818 },
+        sweref99: { lat: 7034644, lon: 404272 },
       },
       altitude: {
         takeoffMetersAboveSea: 1270,
@@ -243,8 +245,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Åre kabinbana toppstation, skärmflygstart."',
       position: {
-        wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7038450, lon: 692200 },
+        wgs84: { lat: 63.4274, lon: 13.0818 },
+        sweref99: { lat: 7034644, lon: 404272 },
       },
     },
   },
@@ -260,7 +262,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.387, lon: 13.054 },
-        sweref99: { lat: 7035800, lon: 690600 },
+        sweref99: { lat: 7030186, lon: 402748 },
       },
       altitude: {
         takeoffMetersAboveSea: 780,
@@ -292,7 +294,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Tegefjäll, startplats skärmflyg, Jämtland."',
       position: {
         wgs84: { lat: 63.387, lon: 13.054 },
-        sweref99: { lat: 7035800, lon: 690600 },
+        sweref99: { lat: 7030186, lon: 402748 },
       },
     },
   },
@@ -307,7 +309,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.43, lon: 13.0825 },
-        sweref99: { lat: 7040550, lon: 692700 },
+        sweref99: { lat: 7034932, lon: 404316 },
       },
       altitude: {
         takeoffMetersAboveSea: 1050,
@@ -337,7 +339,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Tväråvalvet, Åreskutan."',
       position: {
         wgs84: { lat: 63.43, lon: 13.0825 },
-        sweref99: { lat: 7040550, lon: 692700 },
+        sweref99: { lat: 7034932, lon: 404316 },
       },
     },
   },
@@ -352,8 +354,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-10",
     overview: {
       position: {
-        wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7040100, lon: 691900 },
+        // OpenStreetMap node 14192262372 (free_flying:site=takeoff, "Röda rappet").
+        wgs84: { lat: 63.426, lon: 13.0681 },
+        sweref99: { lat: 7034508, lon: 403584 },
       },
       altitude: {
         takeoffMetersAboveSea: 950,
@@ -378,8 +381,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Röda Rappet Väst, Åreskutan."',
       position: {
-        wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7040100, lon: 691900 },
+        wgs84: { lat: 63.426, lon: 13.0681 },
+        sweref99: { lat: 7034508, lon: 403584 },
       },
     },
   },
@@ -395,7 +398,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.405, lon: 13.08 },
-        sweref99: { lat: 7037800, lon: 692500 },
+        sweref99: { lat: 7032151, lon: 404108 },
       },
       altitude: {
         takeoffMetersAboveSea: 900,
@@ -426,7 +429,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
         'Ange "Långspannet, mellan stötta 3 och 4, Åreskutan."',
       position: {
         wgs84: { lat: 63.405, lon: 13.08 },
-        sweref99: { lat: 7037800, lon: 692500 },
+        sweref99: { lat: 7032151, lon: 404108 },
       },
     },
   },
@@ -441,11 +444,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-10",
     overview: {
       position: {
-        // Draklanda — södra stranden av Åresjön, väster om Åre torg.
-        // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
-        // TODO: verifieras av styrelsen (issue #10).
-        wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7036990, lon: 691810 },
+        // OpenStreetMap way 692182065 (free_flying:site=landing, "Draklanda"), 1,2 km väster om Åre torg.
+        wgs84: { lat: 63.4025, lon: 13.0543 },
+        sweref99: { lat: 7031912, lon: 402816 },
       },
       altitude: {
         takeoffMetersAboveSea: 380,
@@ -474,11 +475,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Draklanda, landningsplats, Åre."',
       position: {
-        // Draklanda — södra stranden av Åresjön, väster om Åre torg.
-        // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
-        // TODO: verifieras av styrelsen (issue #10).
-        wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7036990, lon: 691810 },
+        // OpenStreetMap way 692182065 (free_flying:site=landing, "Draklanda"), 1,2 km väster om Åre torg.
+        wgs84: { lat: 63.4025, lon: 13.0543 },
+        sweref99: { lat: 7031912, lon: 402816 },
       },
     },
   },

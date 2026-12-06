@@ -1,3 +1,4 @@
+// Sorteras fallande som CMS-anropet (&sort=-date), så fallback visar senaste först.
 export const news = [
   {
     id: "wp-helikopter",
@@ -216,7 +217,7 @@ export const news = [
     category: "Information",
     publishedAt: "2026-05-01",
   },
-];
+].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
 export type NewsItem = (typeof news)[number] & { imageUrl?: string };
 export type NewsItems = NewsItem[];

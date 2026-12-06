@@ -22,6 +22,12 @@ function richTextToString(value: any): string {
   return "";
 }
 
+const formatDate = (value?: string) => {
+  if (!value) return "";
+  const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM, yyyy", { locale: sv });
+};
+
 const NewsSingleView: React.FC = () => {
   const { slug } = useParams();
   const { data: cmsNews } = useNews(localNews);
@@ -55,6 +61,7 @@ const NewsSingleView: React.FC = () => {
   const bodyParagraphs = rawContent && rawContent.trim() !== description.trim()
     ? rawContent.split("\n").filter((p: string) => p.trim())
     : [];
+  const publishedLabel = formatDate((newsItem as any).publishedAt ?? (newsItem as any).date);
 
   return (
     <div className="w-full">
@@ -89,7 +96,7 @@ const NewsSingleView: React.FC = () => {
         {/* Header */}
         <header className="mb-10 md:mb-12">
           <span
-            className="font-serif italic text-xl md:text-[32px] block mb-3"
+            className="font-serif italic text-xl md:text-[32px] leading-none block mb-[14px]"
             style={{ color: "var(--slate, #62748e)" }}
           >
             {(newsItem as any).category ?? "Nyheter"}
@@ -104,32 +111,29 @@ const NewsSingleView: React.FC = () => {
           >
             {newsItem.title}
           </h1>
-          <p className="mt-5 text-base" style={{ color: "var(--slate-2, #90a1b9)" }}>
-            Publicerad{" "}
-            {format(
-              new Date((newsItem as any).publishedAt ?? (newsItem as any).date ?? new Date()),
-              "d MMMM, yyyy",
-              { locale: sv }
-            )}
-          </p>
+          {publishedLabel && (
+            <p className="mt-[24px] text-[16px]" style={{ color: "var(--slate, #62748e)" }}>
+              Publicerad {publishedLabel}
+            </p>
+          )}
         </header>
 
         {/* Two-column body */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12 lg:gap-24">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-12 lg:gap-[100px]">
           {/* Article body */}
           <div>
             <p
-              className="font-serif italic text-lg md:text-2xl leading-snug mb-8"
+              className="font-serif italic text-lg md:text-[24px] leading-[1.3] mb-[32px]"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {description}
             </p>
             {bodyParagraphs.length > 0 && (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-[16px]">
                 {bodyParagraphs.map((p: string, i: number) => (
                   <p
                     key={i}
-                    className="text-base leading-relaxed"
+                    className="text-[16px] leading-[24px]"
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {p}
@@ -141,29 +145,29 @@ const NewsSingleView: React.FC = () => {
 
           {/* Aside */}
           <aside className="flex flex-col gap-8">
-            <h3
+            <h2
               className="font-serif font-bold text-xl md:text-[32px] leading-none"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Relaterad information
-            </h3>
+            </h2>
             {articles.slice(0, 2).map((a) => (
               <div key={a.id} className="flex flex-col gap-2">
-                <h4
-                  className="font-serif font-bold text-base"
+                <h3
+                  className="font-serif font-bold text-[16px] leading-[24px]"
                   style={{ color: "var(--ink-2, #0f172b)" }}
                 >
                   {a.title}
-                </h4>
+                </h3>
                 <p
-                  className="text-base leading-relaxed"
+                  className="text-[16px] leading-[24px]"
                   style={{ color: "var(--slate, #62748e)" }}
                 >
                   {a.excerpt}
                 </p>
                 <Link
                   to={`/flyga-i-are/${a.slug}`}
-                  className="text-sm mt-1 hover:underline"
+                  className="text-[14px] mt-1 hover:underline"
                   style={{ color: "var(--hero-accent, #3774a3)" }}
                 >
                   Läs mer &rarr;
@@ -176,7 +180,10 @@ const NewsSingleView: React.FC = () => {
 
       {/* Related news */}
       <div className="max-w-[1480px] mx-auto px-4 md:px-14 mt-16 md:mt-24">
-        <NewsSlider />
+        <h2 className="font-serif font-bold text-xl md:text-[26px] leading-none mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
+          Fler nyheter
+        </h2>
+        <NewsSlider excludeSlug={newsItem.slug} />
       </div>
     </div>
   );

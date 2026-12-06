@@ -26,9 +26,9 @@ const NewsSliderItem: React.FC<NewsSliderItemProps> = ({
   };
 
   const content = (
-    <article className="flex gap-4 flex-1 min-w-0">
+    <article className="group flex flex-1 min-w-0">
       {imageUrl && (
-        <div className="w-24 md:w-32 h-20 md:h-28 shrink-0 overflow-hidden rounded">
+        <div className="w-[120px] h-[100px] shrink-0 overflow-hidden">
           <img
             src={imageUrl}
             alt={title}
@@ -37,9 +37,9 @@ const NewsSliderItem: React.FC<NewsSliderItemProps> = ({
         </div>
       )}
 
-      <div className="flex flex-col justify-start flex-1 min-w-0 text-ellipsis pt-4">
-        <h4 className="line-clamp-2">{title}</h4>
-        <p className="text-muted-foreground">{formatDate(publishedAt)}</p>
+      <div className="flex flex-col justify-center gap-2 flex-1 min-w-0 text-ellipsis px-5 py-3">
+        <h3 className="line-clamp-2 font-serif font-bold text-[18px] leading-[1.2] text-[var(--ink)] transition-colors group-hover:text-[var(--hero-accent)]">{title}</h3>
+        <p className="text-[14px] text-[var(--slate)]">{formatDate(publishedAt)}</p>
       </div>
     </article>
   );

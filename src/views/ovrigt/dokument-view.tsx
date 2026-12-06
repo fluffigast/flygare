@@ -89,7 +89,7 @@ const DokumentView: React.FC = () => {
                       {doc.title}
                     </p>
                     {doc.year && (
-                      <p className="text-xs" style={{ color: "var(--slate, #62748e)" }}>
+                      <p className="text-xs font-mono tabular-nums" style={{ color: "var(--slate, #62748e)" }}>
                         {doc.year}
                       </p>
                     )}

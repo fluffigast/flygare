@@ -37,8 +37,6 @@ const BliMedlemView: React.FC = () => {
           className="mt-8 md:mt-12 p-8 md:p-12 flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-16"
           style={{
             background: "var(--ink, #020618)",
-            borderRadius: "var(--radius, 10px)",
-            boxShadow: "var(--shadow-card, 0 1px 3px rgba(2,6,23,0.06), 0 8px 24px rgba(2,6,23,0.07))",
           }}
         >
           <div className="flex flex-col gap-2 text-center md:text-left">

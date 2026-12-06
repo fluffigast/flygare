@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router";
 import { useCompetitions } from "../../hooks/useCMS";
 import PageView from "../page/page-view";
+import SEO from "../../components/seo";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -38,14 +39,15 @@ const TavlingSingleView: React.FC = () => {
 
   return (
     <div className="w-full">
+      <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
       <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
         <p
-          className="font-serif italic text-lg"
-          style={{ color: "var(--slate, #62748e)" }}
+          className="font-serif italic leading-none mb-3.5"
+          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
         >
           Tävling
         </p>
-        <div className="flex items-baseline gap-3 mt-1">
+        <div className="flex items-baseline gap-3">
           <h1
             className="font-serif font-bold leading-[0.96] tracking-tight"
             style={{
@@ -58,8 +60,8 @@ const TavlingSingleView: React.FC = () => {
             {comp.name}
           </h1>
           <span
-            className="text-xs px-2 py-0.5"
-            style={{ background: "var(--paper, #fafbfc)", color: "var(--hero-accent, #3774a3)" }}
+            className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]"
+            style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}
           >
             {comp.status}
           </span>
@@ -124,21 +126,27 @@ const TavlingSingleView: React.FC = () => {
             >
               Tävlingsresultat
             </h2>
-            <div className="flex flex-col">
-              <div className="grid grid-cols-3 gap-4 py-3" style={{ borderBottom: "1px solid var(--border, #e2e8f0)" }}>
-                <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>År</p>
-                <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>Vinnare</p>
-                <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>Resultat</p>
-              </div>
-              {[...comp.winners]
-                .sort((a: any, b: any) => (b.year ?? 0) - (a.year ?? 0))
-                .map((w: any) => (
-                  <div key={`${w.year}-${w.name}`} className="grid grid-cols-3 gap-4 py-3" style={{ borderBottom: "1px solid var(--border, #e2e8f0)" }}>
-                    <p className="text-sm" style={{ color: "var(--ink, #020618)" }}>{w.year}</p>
-                    <p className="text-sm" style={{ color: "var(--ink, #020618)" }}>{w.name}</p>
-                    <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>{w.result}</p>
-                  </div>
-                ))}
+            <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)" }}>
+              <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
+                <thead>
+                  <tr className="text-left uppercase text-[0.72rem] tracking-[0.1em]" style={{ color: "var(--slate, #62748e)", background: "#fafbfc", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
+                    <th scope="col" className="py-3 px-4 font-semibold">År</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">Vinnare</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">Resultat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...comp.winners]
+                    .sort((a: any, b: any) => (b.year ?? 0) - (a.year ?? 0))
+                    .map((w: any, wi: number) => (
+                      <tr key={`${w.year}-${w.name}`} style={{ background: wi % 2 === 1 ? "#fafbfc" : undefined, borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
+                        <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>{w.year}</td>
+                        <td className="py-3 px-4" style={{ color: "var(--ink-2, #0f172b)" }}>{w.name}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{w.result}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}

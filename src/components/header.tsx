@@ -35,15 +35,15 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-white transition-[border-color] duration-150"
+      className="sticky top-0 z-50 h-[var(--header-height)] bg-white transition-[border-color] duration-150"
       style={{
         borderBottom: `1px solid ${scrolled ? "var(--border, #e2e8f0)" : "transparent"}`,
       }}
     >
-      <div className="max-w-[1480px] mx-auto px-4 md:px-10 py-4 md:py-5 flex items-center justify-between gap-6">
+      <div className="h-full max-w-[1480px] mx-auto px-4 md:px-10 flex items-center justify-between gap-6">
         <Link
           to="/"
-          className="font-serif font-bold text-sm md:text-base tracking-tight whitespace-nowrap"
+          className="font-serif font-bold text-sm whitespace-nowrap"
           style={{ color: "var(--ink, #020618)", letterSpacing: "-0.005em" }}
           onClick={closeMenu}
         >
@@ -55,23 +55,8 @@ const Header: React.FC = () => {
             <Link
               key={section.label}
               to={section.path}
-              className="pb-1 transition-colors"
-              style={{
-                color: "var(--ink, #020618)",
-                fontFamily: "var(--font-sans)",
-                fontWeight: isActive(section.path) ? 600 : 400,
-                borderBottom: `2px solid ${isActive(section.path) ? "var(--ink, #020618)" : "transparent"}`,
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive(section.path)) {
-                  (e.currentTarget as HTMLElement).style.borderBottomColor = "var(--slate-2, #90a1b9)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive(section.path)) {
-                  (e.currentTarget as HTMLElement).style.borderBottomColor = "transparent";
-                }
-              }}
+              className="nav-link relative py-1 font-sans text-[var(--ink)]"
+              aria-current={location.pathname === section.path ? "page" : isActive(section.path) ? "true" : undefined}
               onClick={closeMenu}
             >
               {section.label}
@@ -81,12 +66,7 @@ const Header: React.FC = () => {
 
         <Link
           to="/bli-medlem"
-          className="hidden md:inline-flex items-center font-semibold text-sm text-white rounded-full whitespace-nowrap transition-all hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
-          style={{
-            background: "var(--accent, #3774a3)",
-            padding: "9px 22px",
-            boxShadow: "var(--shadow-card, 0 1px 3px rgba(2,6,23,0.06), 0 8px 24px rgba(2,6,23,0.07))",
-          }}
+          className="hidden md:inline-flex items-center px-[22px] py-[7px] font-serif text-sm text-white bg-black rounded-full whitespace-nowrap transition-[transform,background-color] hover:bg-[var(--ink-2)] hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           onClick={closeMenu}
         >
           Bli medlem
@@ -125,6 +105,7 @@ const Header: React.FC = () => {
               <div key={section.label} className="border-b" style={{ borderColor: "var(--border, #e2e8f0)" }}>
                 <Link
                   to={section.path}
+                  aria-current={location.pathname === section.path ? "page" : undefined}
                   className="flex items-center min-h-[48px] py-3 text-base font-serif font-bold"
                   style={{ color: "var(--ink, #020618)" }}
                   onClick={closeMenu}
@@ -150,8 +131,9 @@ const Header: React.FC = () => {
                         <Link
                           key={child.label}
                           to={child.path}
-                          className="flex items-center min-h-[44px] pl-4 py-2 text-sm"
-                          style={{ color: "var(--slate-3, #45556c)" }}
+                          aria-current={location.pathname === child.path ? "page" : undefined}
+                          className="flex items-center min-h-[44px] pl-4 py-2 text-sm aria-[current=page]:font-semibold"
+                          style={{ color: location.pathname === child.path ? "var(--ink, #020618)" : "var(--slate-3, #45556c)" }}
                           onClick={closeMenu}
                         >
                           {child.label}
@@ -173,11 +155,7 @@ const Header: React.FC = () => {
           >
             <Link
               to="/bli-medlem"
-              className="flex items-center justify-center min-h-[52px] font-semibold text-base text-white rounded-full w-full"
-              style={{
-                background: "var(--accent, #3774a3)",
-                boxShadow: "var(--shadow-card, 0 1px 3px rgba(2,6,23,0.06), 0 8px 24px rgba(2,6,23,0.07))",
-              }}
+              className="flex items-center justify-center min-h-[52px] font-serif text-base text-white bg-black rounded-full w-full transition-colors hover:bg-[var(--ink-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               onClick={closeMenu}
             >
               Bli medlem →

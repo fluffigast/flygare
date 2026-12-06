@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavigationIcon } from "lucide-react";
+import { ArrowDownIcon } from "lucide-react";
 
 type HolfuyReading = {
   stationName: string;
@@ -141,7 +141,6 @@ const HolfuyWidget: React.FC = () => {
             style={{
               background: "#fafbfc",
               border: "1px solid var(--border, #e2e8f0)",
-              borderRadius: "var(--radius, 10px)",
               minHeight: 140,
             }}
             aria-hidden="true"
@@ -172,7 +171,6 @@ const HolfuyWidget: React.FC = () => {
               style={{
                 background: "#fafbfc",
                 border: "1px solid var(--border, #e2e8f0)",
-                borderRadius: "var(--radius, 10px)",
                 color: "inherit",
                 textDecoration: "none",
               }}
@@ -181,7 +179,7 @@ const HolfuyWidget: React.FC = () => {
                 <p className="text-xs uppercase tracking-wider font-semibold" style={{ color: "var(--slate, #62748e)" }}>
                   {r.stationName}
                 </p>
-                <span className="text-xs" style={{ color: "var(--slate-2, #6b7d95)" }}>Holfuy ↗</span>
+                <span className="text-xs" style={{ color: "var(--slate-3, #45556c)" }}>Holfuy ↗</span>
               </div>
               {ms != null ? (
                 <>
@@ -211,7 +209,7 @@ const HolfuyWidget: React.FC = () => {
                           }}
                           aria-hidden="true"
                         >
-                          <NavigationIcon size={12} strokeWidth={1.8} />
+                          <ArrowDownIcon size={14} strokeWidth={1.8} />
                         </span>
                         {compass(r.directionDeg)}
                       </span>
