@@ -63,9 +63,10 @@ export const WindCompassWedge = ({
       <path d={wedgePath} fill="var(--hero-accent, #3774a3)" fillOpacity={0.25} />
       <path d={wedgePath} fill="none" stroke="var(--hero-accent, #3774a3)" strokeWidth={0.8} opacity={0.7} />
 
-      {/* 4 cardinal tick-marks */}
-      {[0, 90, 180, 270].map((deg) => {
-        const p1 = pt(cx, cy, outerR - 3, deg);
+      {/* Gradering var 30:e grad, kardinalstrecken längre */}
+      {Array.from({ length: 12 }, (_, i) => i * 30).map((deg) => {
+        const major = deg % 90 === 0;
+        const p1 = pt(cx, cy, outerR - (major ? 5 : 2.5), deg);
         const p2 = pt(cx, cy, outerR, deg);
         return (
           <line
@@ -75,8 +76,8 @@ export const WindCompassWedge = ({
             x2={p2.x}
             y2={p2.y}
             stroke="var(--ink-2, #0f172b)"
-            strokeWidth={0.8}
-            opacity={0.7}
+            strokeWidth={major ? 1 : 0.6}
+            opacity={major ? 0.8 : 0.45}
           />
         );
       })}
@@ -96,8 +97,8 @@ export const WindCompassWedge = ({
               textAnchor="middle"
               dominantBaseline="middle"
               fontSize={7}
-              fontWeight={700}
-              fontFamily="var(--font-sans)"
+              fontWeight={600}
+              fontFamily="var(--font-mono)"
               fill="var(--ink-2, #0f172b)"
             >
               {t}

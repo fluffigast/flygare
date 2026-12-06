@@ -284,7 +284,7 @@ function siteHoverPopupHtml(props: {
     `<p class="text-xs leading-snug text-muted-foreground">${escapeHtml(
       props.excerpt
     )}</p>`,
-    `<p class="text-xs tabular-nums text-muted-foreground">${escapeHtml(
+    `<p class="font-mono text-[11px] tabular-nums text-muted-foreground">${escapeHtml(
       altLabel
     )}</p>`,
     "</div>",
@@ -534,7 +534,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
       }
     >
       <RadioGroup.Root
-        className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1 rounded-lg border border-border bg-card p-1 shadow-sm"
+        className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-px border border-[#0f172b]/15 bg-white/95 p-0.5 backdrop-blur-sm"
         orientation="horizontal"
         value={basemap}
         onValueChange={(v) => setBasemap(v as BasemapId)}
@@ -545,10 +545,10 @@ const SitesMap: React.FC<SitesMapProps> = ({
             key={opt.id}
             value={opt.id}
             className={cn(
-              "rounded-md px-2.5 py-1 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
               basemap === opt.id
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-[#0f172b] text-white"
+                : "text-[var(--slate-3,#45556c)] hover:bg-[#eef4f8] hover:text-[var(--ink-2,#0f172b)]"
             )}
           >
             {opt.label}
@@ -562,18 +562,25 @@ const SitesMap: React.FC<SitesMapProps> = ({
             onClick={() => setShowAirspace((v) => !v)}
             aria-pressed={showAirspace}
             className={cn(
-              "rounded-lg border border-border px-2.5 py-1 text-sm shadow-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] backdrop-blur-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
               showAirspace
-                ? "bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:text-foreground"
+                ? "border-[#0f172b] bg-[#0f172b] text-white"
+                : "border-[#0f172b]/15 bg-white/95 text-[var(--slate-3,#45556c)] hover:text-[var(--ink-2,#0f172b)]"
             )}
           >
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 rounded-full transition-colors",
+                showAirspace ? "bg-[#f59e0b]" : "bg-[var(--slate-2,#64758c)]"
+              )}
+            />
             Luftrum
           </button>
 
           {showAirspace ? (
-            <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-2.5 shadow-sm">
-              <ul className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2.5 border border-[#0f172b]/15 bg-white/95 p-3 backdrop-blur-sm" data-reveal="1">
+              <ul className="flex flex-wrap gap-1.5">
                 {AIRSPACE_LEGEND.filter((entry) =>
                   airspace.features.some(
                     (feature) =>
@@ -583,18 +590,18 @@ const SitesMap: React.FC<SitesMapProps> = ({
                 ).map((entry) => (
                   <li
                     key={entry.kind}
-                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 border border-[#0f172b]/12 px-2 py-0.5 font-mono text-[11px] text-[var(--slate-3,#45556c)]"
                   >
                     <span
                       aria-hidden
-                      className="size-2.5 shrink-0 rounded-xs"
+                      className="size-2 shrink-0"
                       style={{ backgroundColor: AIRSPACE_COLOR[entry.kind] }}
                     />
                     {entry.label}
                   </li>
                 ))}
               </ul>
-              <p className="max-w-[14rem] text-xs leading-snug text-muted-foreground">
+              <p className="max-w-[15rem] text-xs leading-snug text-[var(--slate-3,#45556c)]">
                 {airspace.features.length} områden i Jämtland.{" "}
                 {airspace.coverageNote ??
                   "Kontrollera NOTAM före flygning."}

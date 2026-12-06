@@ -44,19 +44,32 @@ const SitesSingleView: React.FC = () => {
           `Startplats ${sitesItem.title} i Åre — höjd, väderstreck, risker och åtkomst.`
         }
       />
-      <HeroBanner
-        imageUrl={
-          getPlaceholderImage(slug ?? "fallback") ??
-          `https://placehold.co/1920x1080?text=${sitesItem?.slug}`
-        }
-        alt={`${sitesItem.title} — startplats i Åre`}
-      />
+      <div className="relative">
+        <HeroBanner
+          imageUrl={
+            getPlaceholderImage(slug ?? "fallback") ??
+            `https://placehold.co/1920x1080?text=${sitesItem?.slug}`
+          }
+          alt={`${sitesItem.title} — startplats i Åre`}
+        />
+        <div
+          className="topo pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f172b]/75 via-[#0f172b]/15 to-transparent"
+          style={{ "--topo-color": "#fff", "--topo-opacity": 0.28, "--topo-position": "right center" } as React.CSSProperties}
+          aria-hidden="true"
+        >
+          {overview.position.wgs84.lat !== 0 && (
+            <span className="absolute left-4 md:left-8 bottom-3 md:bottom-5 font-mono text-[11px] md:text-xs tracking-[0.12em] tabular-nums text-white/90">
+              {formatWgs84(overview.position.wgs84)} · {overview.altitude.takeoffMetersAboveSea.toLocaleString("sv-SE")} m ö.h.
+            </span>
+          )}
+        </div>
+      </div>
       <article className="mx-auto flex w-full max-w-6xl flex-col px-4 gap-8 pt-12 md:pt-[100px]">
         <header className="flex flex-col gap-3.5">
-          <p className="font-serif text-2xl md:text-[32px] leading-none italic text-[var(--slate)]">
+          <p className="section-index" data-reveal="1">
             {sitesItem.category}
           </p>
-          <h1 className="font-serif font-bold text-[40px] md:text-[64px] leading-none tracking-[-0.02em] text-[var(--ink-2)]">
+          <h1 className="font-serif font-bold text-[40px] md:text-[64px] leading-none tracking-[-0.02em] text-[var(--ink-2)]" data-reveal="2">
             {sitesItem.title}
           </h1>
         </header>
@@ -67,16 +80,16 @@ const SitesSingleView: React.FC = () => {
               <div className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Position</h3>
-                  <div className="flex flex-wrap gap-4 font-sans">
-                    <div className="flex flex-col flex-1">
-                      <div className="italic font-serif text-[var(--ink-2)]">WGS84</div>
-                      <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
+                  <div className="flex flex-col sm:flex-row font-sans border border-[var(--border,#e2e8f0)] bg-[#f6f9fb]">
+                    <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">WGS84</div>
+                      <div className="data-num text-[15px] text-[var(--ink-2)]">
                         {formatWgs84(overview.position.wgs84)}
                       </div>
                     </div>
-                    <div className="flex flex-col flex-1">
-                      <div className="italic font-serif text-[var(--ink-2)]">Sweref99</div>
-                      <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
+                    <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3 border-t sm:border-t-0 sm:border-l border-[var(--border,#e2e8f0)]">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">Sweref99</div>
+                      <div className="data-num text-[15px] text-[var(--ink-2)]">
                         {formatSweref99(overview.position.sweref99)}
                       </div>
                     </div>
@@ -85,11 +98,11 @@ const SitesSingleView: React.FC = () => {
 
                 <div className="flex flex-col gap-2">
                   <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Höjd</h3>
-                  <div className="flex flex-col gap-1 font-sans text-base text-[var(--slate)]">
+                  <div className="flex flex-col gap-1 font-sans text-base text-[var(--slate-3)]">
                     <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                       <div>
                         Start ca{" "}
-                        <span className="tabular-nums">
+                        <span className="data-num text-2xl text-[var(--ink-2)]">
                           {overview.altitude.takeoffMetersAboveSea.toLocaleString(
                             "sv-SE"
                           )}{" "}
@@ -100,7 +113,7 @@ const SitesSingleView: React.FC = () => {
                     <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                       <div>
                         Höjd över landning ca{" "}
-                        <span className="tabular-nums">
+                        <span className="data-num text-2xl text-[var(--ink-2)]">
                           {overview.altitude.heightAboveLandingApproxMeters.toLocaleString(
                             "sv-SE"
                           )}{" "}
@@ -113,13 +126,15 @@ const SitesSingleView: React.FC = () => {
 
                 <div className="flex flex-col gap-2">
                   <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Optimala vindförhållanden</h3>
-                  <div className="flex flex-row items-center gap-3">
-                    <WindCompassWedge
-                      minDeg={overview.wind.directionRange.min}
-                      maxDeg={overview.wind.directionRange.max}
-                      size="md"
-                      useLabels
-                    />
+                  <div className="flex flex-row items-center gap-4">
+                    <span className="shrink-0 rounded-full border border-[var(--border,#e2e8f0)] bg-[#f6f9fb] p-1.5 [&_svg]:size-[104px]">
+                      <WindCompassWedge
+                        minDeg={overview.wind.directionRange.min}
+                        maxDeg={overview.wind.directionRange.max}
+                        size="md"
+                        useLabels
+                      />
+                    </span>
                     <p className="font-sans text-base text-[var(--slate)] min-w-0">
                       {windDirectionCaption(
                         overview.wind.directionRange.min,
@@ -167,7 +182,7 @@ const SitesSingleView: React.FC = () => {
                     <li key={i} className="flex gap-2 items-start">
                       <span
                         aria-hidden="true"
-                        className="w-3 h-px shrink-0 mt-[0.7em] bg-[var(--slate-2)]"
+                        className="w-3 h-0.5 shrink-0 mt-[0.65em] bg-[var(--signal-safety,#b45309)]"
                       />
                       {risk}
                     </li>
@@ -175,12 +190,12 @@ const SitesSingleView: React.FC = () => {
                 </ul>
               </section>
 
-              <section className="flex flex-col gap-4">
+              <section className="flex flex-col gap-4 border-l-[3px] border-[var(--signal-safety,#b45309)] pl-5 md:pl-6">
                 <h2 className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Nödinformation</h2>
                 <div className="flex flex-col gap-4 font-sans text-base text-[var(--slate)]">
                   <p>
                     Vid olycka ring{" "}
-                    <span className="tabular-nums">
+                    <span className="data-num font-semibold text-[var(--ink-2)]">
                       {emergency.phoneNumber}
                     </span>
                     . <br />
@@ -190,16 +205,16 @@ const SitesSingleView: React.FC = () => {
                   </p>
                   <div className="flex flex-col gap-2">
                     <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Position</h3>
-                    <div className="flex flex-wrap gap-4 font-sans">
-                      <div className="flex flex-col flex-1">
-                        <div className="italic font-serif text-[var(--ink-2)]">WGS84</div>
-                        <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
+                    <div className="flex flex-col sm:flex-row font-sans border border-[var(--border,#e2e8f0)] bg-[#f6f9fb]">
+                      <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3">
+                        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">WGS84</div>
+                        <div className="data-num text-[15px] text-[var(--ink-2)]">
                           {formatWgs84(emergency.position.wgs84)}
                         </div>
                       </div>
-                      <div className="flex flex-col flex-1">
-                        <div className="italic font-serif text-[var(--ink-2)]">Sweref99</div>
-                        <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
+                      <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3 border-t sm:border-t-0 sm:border-l border-[var(--border,#e2e8f0)]">
+                        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--slate-3)]">Sweref99</div>
+                        <div className="data-num text-[15px] text-[var(--ink-2)]">
                           {formatSweref99(emergency.position.sweref99)}
                         </div>
                       </div>
