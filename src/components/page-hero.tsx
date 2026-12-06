@@ -24,7 +24,7 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
   });
 
   return (
-    <section className="relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-20 pb-8 md:pb-10">
+    <section className="relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10">
       <div className="flex items-center gap-3" style={easeStyle(0)}>
         <span
           className="inline-block w-6 h-px"
@@ -32,16 +32,16 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
           aria-hidden="true"
         />
         <p
-          className="font-sans uppercase tracking-[0.18em] text-[11px] md:text-xs font-semibold"
-          style={{ color: "var(--hero-accent, #3774a3)" }}
+          className="font-serif italic font-normal leading-none"
+          style={{ fontSize: "clamp(24px, 2.5vw, 40px)", color: "var(--ink-2, #0f172b)" }}
         >
           {eyebrow}
         </p>
       </div>
       <h1
-        className="font-serif font-bold mt-4 leading-[1.04] tracking-tight"
+        className="font-serif font-bold mt-4 leading-[0.96]"
         style={{
-          fontSize: "clamp(36px, 5vw, 60px)",
+          fontSize: "clamp(40px, 6vw, 96px)",
           color: "var(--ink-2, #0f172b)",
           letterSpacing: "-0.02em",
           paddingBottom: "0.08em",

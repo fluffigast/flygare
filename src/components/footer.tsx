@@ -24,10 +24,10 @@ const Footer: React.FC = () => {
 
   return (
     <footer
-      className="w-full mt-20"
-      style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
+      className="w-full mt-20 md:mt-[100px]"
+      style={{ borderTop: "1px solid var(--border, #e2e8f0)", borderBottom: "1px solid var(--border, #e2e8f0)" }}
     >
-      <div className="max-w-[1480px] mx-auto px-4 md:px-14 py-12 md:py-16">
+      <div className="max-w-[1480px] mx-auto px-4 md:px-14 py-12 md:py-[100px]">
         {/* Top row: logomark + back-to-top + theme */}
         <div className="flex items-center justify-between mb-10 md:mb-12">
           <Link
@@ -37,7 +37,7 @@ const Footer: React.FC = () => {
           >
             <img src="/favicon.svg" alt="" className="w-8 h-8" />
             <span
-              className="font-serif font-bold text-sm md:text-base"
+              className="font-serif font-bold text-sm"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Åre Skärm- och Drakflygklubb
@@ -61,18 +61,14 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1.5fr] gap-10 md:gap-8">
           {/* Column 1 */}
           <div className="flex flex-col gap-3">
-            <p
-              className="text-[11px] uppercase tracking-[0.14em] font-semibold mb-1"
-              style={{ color: "var(--slate, #62748e)" }}
-            >
+            <p className="font-serif font-bold text-sm mb-1 text-[var(--ink)]">
               Flyga i Åre
             </p>
             {LINKS_1.map((l) => (
               <Link
                 key={l.label}
                 to={l.to}
-                className="text-sm transition-colors hover:opacity-70"
-                style={{ color: "var(--ink-2, #0f172b)" }}
+                className="text-sm text-[var(--ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {l.label}
               </Link>
@@ -81,18 +77,14 @@ const Footer: React.FC = () => {
 
           {/* Column 2 */}
           <div className="flex flex-col gap-3">
-            <p
-              className="text-[11px] uppercase tracking-[0.14em] font-semibold mb-1"
-              style={{ color: "var(--slate, #62748e)" }}
-            >
+            <p className="font-serif font-bold text-sm mb-1 text-[var(--ink)]">
               Klubben
             </p>
             {LINKS_2.map((l) => (
               <Link
                 key={l.label}
                 to={l.to}
-                className="text-sm transition-colors hover:opacity-70"
-                style={{ color: "var(--ink-2, #0f172b)" }}
+                className="text-sm text-[var(--ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {l.label}
               </Link>
@@ -101,15 +93,11 @@ const Footer: React.FC = () => {
 
           {/* Column 3 — about + social */}
           <div className="flex flex-col gap-4">
-            <p
-              className="text-[11px] uppercase tracking-[0.14em] font-semibold"
-              style={{ color: "var(--slate, #62748e)" }}
-            >
+            <p className="font-serif font-bold text-sm text-[var(--ink)]">
               Om klubben
             </p>
             <p
-              className="text-sm leading-relaxed max-w-md"
-              style={{ color: "var(--slate-3, #45556c)" }}
+              className="text-sm leading-normal max-w-[520px] text-[var(--ink)]"
             >
               Ideell förening för skärm- och drakflyg i Åreområdet sedan 1976.
               Arbetar aktivt med säkerhet, utbildning och samarbete med markägare.
@@ -149,7 +137,7 @@ const Footer: React.FC = () => {
 
         {/* Fine print */}
         <div
-          className="mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2 text-xs"
+          className="mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2 text-[13px]"
           style={{
             color: "var(--slate, #62748e)",
             borderTop: "1px solid var(--border, #e2e8f0)",
