@@ -13,6 +13,7 @@ import {
   WindIcon,
 } from "lucide-react";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type Topic = {
   title: string;
@@ -94,34 +95,11 @@ const FlyingGuideIndex: React.FC = () => {
         path="/flyga-i-are"
         description="Allt du behöver veta innan du flyger i Åreområdet: säkerhet, cross country, flygregler, Skistar-avtalet, väder, startplatser och räddningsbåt."
       />
-      <section
-        className="topo relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10"
-        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-      >
-        <p className="section-index" data-reveal="1">
-          Flyga i Åre
-        </p>
-        <h1
-          className="font-serif font-bold mt-4 leading-[0.96] text-balance"
-          style={{ fontSize: "clamp(40px, 6vw, 96px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em", paddingBottom: "0.08em" }}
-          data-reveal="2"
-        >
-          Allt du behöver veta innan du startar
-        </h1>
-        <p
-          className="max-w-2xl mt-5 text-base md:text-lg leading-relaxed"
-          style={{ color: "var(--slate-3, #45556c)" }}
-          data-reveal="3"
-        >
-          Säkerhet, regler, luftrum, startplatser, väder och lokala rutiner — samlat på ett ställe.
-        </p>
-        <div
-          className="mt-10 md:mt-12 h-px w-full"
-          style={{ background: "var(--border, #e2e8f0)" }}
-          data-reveal="4"
-          aria-hidden="true"
-        />
-      </section>
+      <PageHero
+        eyebrow="Flyga i Åre"
+        title="Allt du behöver veta innan du startar"
+        lead="Säkerhet, regler, luftrum, startplatser, väder och lokala rutiner — samlat på ett ställe."
+      />
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 md:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px">
@@ -167,7 +145,7 @@ const FlyingGuideIndex: React.FC = () => {
                   </span>
                 </div>
                 <h2
-                  className="font-serif font-bold text-xl md:text-[26px] leading-[1.05] mt-2"
+                  className="font-serif font-bold text-[22px] md:text-[26px] leading-tight mt-2"
                   style={{ color: isSafety ? "#fff" : "var(--ink-2, #0f172b)" }}
                 >
                   {topic.title}

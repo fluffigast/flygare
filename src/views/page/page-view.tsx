@@ -50,7 +50,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             <div key={gi} className={gi > 0 ? "mt-16 pt-6" : ""} style={gi > 0 ? { borderTop: "1px solid var(--border, #e2e8f0)" } : undefined}>
               <span className="section-index" aria-hidden="true">{String(gi + 1).padStart(2, "0")}</span>
               <h2
-                className="font-serif font-bold text-xl md:text-[32px] leading-none tracking-tight mt-3 mb-8"
+                className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8"
                 style={{ color: "var(--ink-2, #0f172b)" }}
               >
                 {group.heading}
@@ -84,7 +84,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
         {livePage.links?.length > 0 && (
           <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
             <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
-              <h2 className="font-mono text-xs uppercase tracking-[0.14em] mb-5" style={{ color: "var(--accent-strong, #2a5c82)" }}>Länkar</h2>
+              <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
               <div className="flex flex-col gap-3">
                 {livePage.links.map((link: any) => (
                   <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
@@ -191,7 +191,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
       {livePage.links?.length > 0 && (
         <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
           <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
-            <h2 className="font-mono text-xs uppercase tracking-[0.14em] mb-5" style={{ color: "var(--accent-strong, #2a5c82)" }}>Länkar</h2>
+            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
             <div className="flex flex-col gap-3">
               {livePage.links.map((link: any) => (
                 <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">

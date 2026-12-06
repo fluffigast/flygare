@@ -155,7 +155,7 @@ const HomeView: React.FC = () => {
         <div className="mb-8 md:mb-10">
           <p className="section-index mb-2" aria-hidden="true">01</p>
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-serif font-bold text-2xl md:text-[30px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
+            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
               Vind nu
             </h2>
             <Link to="/flyga-i-are/vader" className="link-sweep pb-0.5 font-mono text-[11px] md:text-xs uppercase tracking-[0.14em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
@@ -196,7 +196,7 @@ const HomeView: React.FC = () => {
       <section data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-14 md:mt-20">
         <p className="section-index mb-2" aria-hidden="true">02</p>
         <div className="flex justify-between items-end mb-3">
-          <h2 className="font-serif font-bold text-2xl md:text-[30px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
             Senaste nytt
           </h2>
           <Link to="/nyheter" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent-strong)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
@@ -220,7 +220,7 @@ const HomeView: React.FC = () => {
           />
           <div className="flex flex-col justify-center py-6 sm:py-8 lg:py-10 lg:px-14">
             <p className="section-index mb-4" aria-hidden="true">03</p>
-            <h2 className="font-serif font-bold text-2xl sm:text-[28px] md:text-[36px] leading-[1.08] tracking-[-0.015em] mb-[24px]" style={{ color: "var(--ink, #020618)", textWrap: "balance" as React.CSSProperties["textWrap"] }} data-payload-field="aboutTitle">
+            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-[24px]" style={{ color: "var(--ink-2, #0f172b)", textWrap: "balance" as React.CSSProperties["textWrap"] }} data-payload-field="aboutTitle">
               {liveSite.aboutTitle}
             </h2>
             {aboutText && aboutText.split("\n\n").map((p: string, i: number) => (
@@ -257,7 +257,7 @@ const HomeView: React.FC = () => {
       <section data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-14 md:mt-20">
         <p className="section-index mb-2" aria-hidden="true">04</p>
         <div className="flex justify-between items-end mb-6">
-          <h2 className="font-serif font-bold text-2xl md:text-[30px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
             Flyga i Åre
           </h2>
           <Link to="/flyga-i-are" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent-strong)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>

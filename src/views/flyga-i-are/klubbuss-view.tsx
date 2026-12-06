@@ -2,6 +2,7 @@ import React from "react";
 import { useBusRules, useGlobalLivePreview } from "../../hooks/useCMS";
 import { busRules as localBusRules } from "../../data/bus-rules";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 const KlubbussView: React.FC = () => {
   const { data: cmsBusRules } = useBusRules(localBusRules);
@@ -15,21 +16,9 @@ const KlubbussView: React.FC = () => {
         path="/flyga-i-are/klubbuss"
         description="Regler, avgifter och behörighet för Åre Skärm- och Drakflygklubbs klubbuss och räddningsbåt."
       />
-      <section
-        className="topo max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8"
-        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-      >
-        <p className="section-index" data-reveal="1">Flyga i Åre</p>
-        <h1
-          className="font-serif font-bold leading-none mt-4 text-balance"
-          style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-          data-reveal="2"
-        >
-          Klubbuss & räddningsbåt
-        </h1>
-      </section>
+      <PageHero eyebrow="Flyga i Åre" title="Klubbuss & räddningsbåt" />
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {busRules.intro && (
           <p
             className="text-base md:text-lg leading-relaxed mb-10 pl-5 border-l-2 border-[var(--accent,#3774a3)]"

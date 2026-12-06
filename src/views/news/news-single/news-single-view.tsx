@@ -131,7 +131,7 @@ const NewsSingleView: React.FC = () => {
           {/* Aside */}
           <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+32px)] lg:self-start">
             <h2
-              className="font-serif font-bold text-2xl md:text-[28px] leading-none mb-1"
+              className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-1"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Relaterad information
@@ -169,7 +169,7 @@ const NewsSingleView: React.FC = () => {
 
       {/* Related news */}
       <div data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-20 md:mt-28">
-        <h2 className="font-serif font-bold text-2xl md:text-[30px] leading-none tracking-[-0.01em] mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
           Fler nyheter
         </h2>
         <NewsSlider excludeSlug={newsItem.slug} />

@@ -43,7 +43,7 @@ const OvrigtView: React.FC = () => (
           const content = (
             <>
               <span className="section-index mb-4" aria-hidden="true">{String(ti + 1).padStart(2, "0")}</span>
-              <h2 className="font-serif font-bold text-lg md:text-xl mb-3 flex items-baseline gap-2" style={{ color: "var(--ink-2, #0f172b)" }}>
+              <h2 className="font-serif font-bold text-[22px] md:text-[26px] leading-tight mb-3 flex items-baseline gap-2" style={{ color: "var(--ink-2, #0f172b)" }}>
                 {topic.title}
                 {topic.href ? " ↗" : <span className="info-card-arrow" aria-hidden="true">→</span>}
               </h2>

@@ -8,6 +8,7 @@ import { sites as localSites, sitesIntro } from "../../data/sites";
 import { useLaunches, useOtherSites } from "../../hooks/useCMS";
 import { mapLaunchToSite } from "../../lib/map-launch";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type OtherSiteDoc = {
   name: string;
@@ -54,12 +55,10 @@ const SitesView: React.FC = () => {
         </Suspense>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-10 md:pt-12 pb-16 flex flex-col gap-10">
+      <PageHero eyebrow="Flyga i Åre" title={sitesIntro.title} />
+
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 flex flex-col gap-10">
         <section className="max-w-[720px] flex flex-col gap-4">
-          <p className="section-index">Startplatser</p>
-          <h1 className="font-serif font-bold text-[32px] md:text-[48px] leading-[1.02] tracking-[-0.02em] text-balance" style={{ color: "var(--ink-2, #0f172b)" }}>
-            {sitesIntro.title}
-          </h1>
           <div className="flex flex-col gap-3 text-base leading-relaxed pl-5 border-l-2 border-[var(--accent,#3774a3)]" style={{ color: "var(--slate-3, #45556c)" }}>
             {sitesIntro.rules.map((rule, i) => (
               <p key={i}>{rule}</p>

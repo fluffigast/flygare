@@ -117,7 +117,7 @@ const WindWidget: React.FC = () => {
       <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">MEAC</a>
       <a href="https://www.windguru.cz/" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">Windguru</a>
       <a href="https://www.yr.no/nb/detaljer/tabell/2-2720396" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">Yr.no</a>
-      <a href="https://www.smhi.se/vader/prognoser/fjallvader" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">SMHI</a>
+      <a href="https://www.smhi.se/vader/prognoser-och-varningar" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">SMHI</a>
       <a href="https://xcmeteo.com/" target="_blank" rel="noopener noreferrer" className="link-sweep font-mono hover:text-[var(--accent-strong,#2a5c82)] transition-colors">XCMeteo</a>
     </div>
   );
@@ -125,7 +125,7 @@ const WindWidget: React.FC = () => {
   if (error) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif font-bold text-xl md:text-2xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
         <p className="text-muted-foreground text-sm">
           Vinddata kunde inte hämtas.{" "}
           <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
@@ -142,7 +142,7 @@ const WindWidget: React.FC = () => {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex justify-between items-end">
-        <h2 className="font-serif font-bold text-xl md:text-2xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
         <Link to="/flyga-i-are/vader" className="group text-xs uppercase tracking-wider font-semibold transition-colors" style={{ color: "var(--accent-strong, #2a5c82)" }}>
           <span className="link-sweep">Alla vädertjänster</span> <span className="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
         </Link>

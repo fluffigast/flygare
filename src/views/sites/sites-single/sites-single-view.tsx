@@ -5,6 +5,7 @@ import { useParams } from "react-router";
 
 import HeroBanner from "../../../blocks/hero-banner/hero-banner";
 import SEO from "../../../components/seo";
+import PageHero from "../../../components/page-hero";
 import { WindCompassWedge } from "../../../components/wind-compass-wedge";
 import { sites as localSites, type Site } from "../../../data/sites";
 import { formatSweref99, formatWgs84 } from "../../../utils/coordinates";
@@ -34,7 +35,7 @@ const SitesSingleView: React.FC = () => {
   }
   const { overview, description, risks, emergency } = sitesItem;
   return (
-    <>
+    <div className="w-full">
       <SEO
         title={sitesItem.title}
         path={`/flyga-i-are/startplatser/${sitesItem.slug}`}
@@ -64,16 +65,9 @@ const SitesSingleView: React.FC = () => {
           )}
         </div>
       </div>
-      <article className="mx-auto flex w-full max-w-6xl flex-col px-4 gap-8 pt-12 md:pt-[100px]">
-        <header className="flex flex-col gap-3.5">
-          <p className="section-index" data-reveal="1">
-            {sitesItem.category}
-          </p>
-          <h1 className="font-serif font-bold text-[40px] md:text-[64px] leading-none tracking-[-0.02em] text-[var(--ink-2)]" data-reveal="2">
-            {sitesItem.title}
-          </h1>
-        </header>
-        <div className="pt-4 md:pt-10 pl-0 md:pl-10">
+      <PageHero eyebrow={sitesItem.category} title={sitesItem.title} />
+      <article className="mx-auto flex w-full max-w-[1200px] flex-col px-4 md:px-10 gap-8">
+        <div>
           <div className="flex w-full flex-col gap-12 lg:flex-row lg:gap-16 lg:items-start">
             <section className="flex flex-1 flex-col gap-8 lg:max-w-md">
               <h2 className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Översikt</h2>
@@ -228,7 +222,7 @@ const SitesSingleView: React.FC = () => {
         <Separator />
         <WeatherForecast location={sitesItem.title} />
       </article>
-    </>
+    </div>
   );
 };
 
