@@ -7,6 +7,7 @@ export const navigation = {
       children: [
         { label: 'Säkerhet / Nödsituation', path: '/flyga-i-are/sakerhet' },
         { label: 'Cross country flygning', path: '/flyga-i-are/xc' },
+        { label: 'XC-planerare', path: '/flyga-i-are/xc-planerare' },
         { label: 'Flygregler', path: '/flyga-i-are/flygregler' },
         { label: 'Samarbetsavtalet Skistar', path: '/flyga-i-are/skistar', hidden: true },
         { label: 'Acro flygning', path: '/flyga-i-are/acro' },

@@ -26,6 +26,7 @@ import VaderView from "./views/vader/vader-view.tsx";
 import NotFoundView from "./views/not-found-view.tsx";
 import FlyingGuideIndex from "./views/flyga-i-are/flyga-i-are-index.tsx";
 import KlubbussView from "./views/flyga-i-are/klubbuss-view.tsx";
+import XcPlanerareView from "./views/flyga-i-are/xc-planerare-view.tsx";
 import PageView from "./views/page/page-view.tsx";
 import SectionLayout from "./layouts/section-layout.tsx";
 import AktiviteterView from "./views/aktiviteter/aktiviteter-view.tsx";
@@ -53,6 +54,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="startplatser/:slug" element={<SitesSingleView />} />
             <Route path="vader" element={<VaderView />} />
             <Route path="klubbuss" element={<KlubbussView />} />
+            <Route path="xc-planerare" element={<XcPlanerareView />} />
             <Route path=":slug" element={<PageView />} />
           </Route>
           {/* Nyheter */}
