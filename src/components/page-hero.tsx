@@ -24,7 +24,10 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
   });
 
   return (
-    <section className="relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10">
+    <section
+      className="topo max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10"
+      style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
+    >
       <div className="flex items-center gap-3" style={easeStyle(0)}>
         <span
           className="inline-block w-6 h-px"
