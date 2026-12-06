@@ -346,6 +346,10 @@ html.embedded .side{overscroll-behavior:auto}
   .panes{padding:12px 14px 28px}
 }
 }
+/* Enda primära åtgärden: mallens svarta pill. Utanför lagren så att den neutrala .pri-regeln inte vinner. */
+#dlTop.pri{background:light-dark(#000,#fff);color:light-dark(#fff,#000);border-radius:999px;font-family:var(--serif);font-weight:600}
+#dlTop.pri:hover{background:light-dark(#0f172b,#e7eef4)}
+#dlTop.pri svg{color:currentColor}
 </style>
 <script src="stack.js"></script>
 </head>

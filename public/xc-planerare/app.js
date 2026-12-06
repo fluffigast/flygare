@@ -776,7 +776,6 @@ const anchorPop=(pop,btn)=>pop.addEventListener('beforetoggle',e=>{if(e.newState
 // Smal skärm: flytta in panelen om den sticker ut till vänster.
 const popFit=pop=>pop.addEventListener('toggle',e=>{if(e.newState!=='open')return;const b=pop.getBoundingClientRect();if(b.left<8)pop.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-b.width-8))+'px'});
 anchorPop($('intro'),$('helpBtn'));anchorPop($('layers'),$('layersBtn'));popFit($('intro'));popFit($('layers'));
-try{if(!localStorage.getItem('xcplan-intro-1'))$('intro').showPopover()}catch(e){}
 $('introX').onclick=()=>{$('intro').hidePopover();try{localStorage.setItem('xcplan-intro-1','1')}catch(e){}};
 $('fit').onclick=()=>{fitRoute();render()};
 $('zin').onclick=()=>zoomAt(1);$('zout').onclick=()=>zoomAt(-1);
