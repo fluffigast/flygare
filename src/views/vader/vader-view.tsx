@@ -18,13 +18,13 @@ const VaderView: React.FC = () => {
       <PageHero
         eyebrow="Väder"
         title="Väder i Åre"
-        lead="Aktuell SMHI-prognos för Åreskutan och länkar till vädertjänster relevanta för flygning i området."
+        lead="SMHI-prognos nära Åreskutan och länkar till vädertjänster relevanta för flygning i området."
       />
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 mt-8 md:mt-12">
         <div>
           <h2 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em] mb-6" style={{ color: "var(--ink-2, #0f172b)" }}>
-            Vind nu — Holfuy live
+            Vind nu — Holfuy
           </h2>
           <HolfuyWidget />
         </div>

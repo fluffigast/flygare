@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import SitesGrid from "../../blocks/sites-grid/sites-grid";
 import Separator from "../../components/separator";
 
@@ -28,12 +28,22 @@ const otherSiteSummary = (site: OtherSiteDoc): string => {
 
 const SitesView: React.FC = () => {
   const { data: cmsLaunches } = useLaunches([]);
-  const bySlug = new Map(localSites.map((s) => [s.slug, s]));
-  for (const launch of cmsLaunches) {
-    const mapped = mapLaunchToSite(launch);
-    bySlug.set(mapped.slug, mapped);
-  }
-  const sites = Array.from(bySlug.values());
+  // Stabil referens: kartan byggs om när `sites` byter identitet.
+  const sites = useMemo(() => {
+    const bySlug = new Map(localSites.map((s) => [s.slug, s]));
+    for (const launch of cmsLaunches) {
+      const mapped = mapLaunchToSite(launch);
+      bySlug.set(mapped.slug, mapped);
+    }
+    return Array.from(bySlug.values());
+  }, [cmsLaunches]);
+  const [highlightedSlug, setHighlightedSlug] = useState<string | null>(null);
+  const [selected, setSelected] = useState<{ slug: string; at: number } | null>(null);
+  const mapSectionRef = useRef<HTMLElement>(null);
+  const showOnMap = useCallback((slug: string) => {
+    mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelected({ slug, at: Date.now() });
+  }, []);
 
   const generalAreas = sitesIntro.areas.slice(0, 2);
   const otherSitesFallback: OtherSiteDoc[] = sitesIntro.areas.slice(2).map((a) => ({
@@ -49,9 +59,14 @@ const SitesView: React.FC = () => {
         path="/flyga-i-are/startplatser"
         description="Startplatser i Åre — Åreskutan, Mörvikshummeln, Tegefjäll och närliggande områden. Karta, koordinater, väderstreck och risker."
       />
-      <section className="w-full h-[clamp(340px,52vh,560px)]">
+      <section ref={mapSectionRef} className="w-full h-[clamp(340px,52vh,560px)] scroll-mt-20">
         <Suspense fallback={<div className="w-full h-full animate-pulse" style={{ background: "#fafbfc", border: "1px solid var(--border, #e2e8f0)" }} aria-hidden="true" />}>
-          <SitesMap sites={sites} className="relative bg-muted w-full h-full overflow-hidden border border-border" />
+          <SitesMap
+            sites={sites}
+            highlightedSlug={highlightedSlug}
+            selected={selected}
+            className="relative bg-muted w-full h-full overflow-hidden border border-border"
+          />
         </Suspense>
       </section>
 
@@ -66,7 +81,7 @@ const SitesView: React.FC = () => {
           </div>
         </section>
 
-        <SitesGrid sites={sites} />
+        <SitesGrid sites={sites} onHighlight={setHighlightedSlug} onShowOnMap={showOnMap} />
 
         <section className="max-w-[720px] flex flex-col gap-6">
           {generalAreas.map((area) => (
