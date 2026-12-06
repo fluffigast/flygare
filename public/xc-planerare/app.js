@@ -200,7 +200,7 @@ function builtinList(){const [d0,d1]=dayRange();const in24=d0<PIB24_SRC.vt&&d1>P
   const have=new Set((PIB24_TXT.match(/\bE[SK][RDP]\d+[A-Z]?/g)||[]));
   return PIB24_ITEMS.concat(PIB_ITEMS.filter(n=>{const ids=n.txt.match(/\bE[SK][RDP]\d+[A-Z]?/g)||[];return ids.length&&!ids.some(i=>have.has(i))}))}
 const notamList=()=>S.notam.builtin?builtinList():S.notam.list;
-let pibLive=null,pibErr='';
+let pibLive=null,pibErr='',pibGap=false;
 const builtinInfo=()=>{const [d0,d1]=dayRange();return d0<PIB24_SRC.vt&&d1>PIB24_SRC.vf?{src:PIB24_SRC.name+' + 99-dagarsbulletinen',url:PIB24_SRC.url,vf:PIB24_SRC.vf,vt:PIB24_SRC.vt,txt:'VFR-bulletin för 24 timmar, utfärdad 29 NOV 2026 09:00 UTC, giltig till 30 NOV 09:00 UTC, kompletterad med områden ur 99-dagarsbulletinen'}:{src:PIB_SRC.name,url:PIB_SRC.url,vf:PIB_SRC.vf,vt:PIB_SRC.vt,txt:'99-dagarsbulletin utfärdad 29 NOV 2026 09:00 UTC, giltig till 08 MAR 2027 – de flesta områden saknar koordinater'}};
 if(!S.notam||(S.notam.summary&&S.notam.builtin!==2))S.notam={builtin:2,at:PIB_SRC.issued,summary:true};
 /* ---------- luftrum (inbäddad SeeYou-fil) ---------- */
@@ -267,9 +267,10 @@ function renderUas(uc){const el=$('uasRes');const U=uasData();if(!uc||!U){el.inn
 
 /* ---------- PIB-PDF via pdf.js ---------- */
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('kunde inte ladda '+src));document.head.appendChild(s)});
+let pdfWorker=null;
 async function pdfText(buf){if(!window.pdfjsLib){await loadScript('vendor/pdf.min.js');}
   const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
-  const doc=await lib.getDocument({data:buf}).promise;let out=[];
+  pdfWorker=pdfWorker||new lib.PDFWorker();const doc=await lib.getDocument({data:buf,worker:pdfWorker}).promise;let out=[];
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),rows=new Map();
     for(const it of tc.items){if(!it.str)continue;const y=Math.round(it.transform[5]/2)*2;if(!rows.has(y))rows.set(y,[]);rows.get(y).push([it.transform[4],it.str])}
     const ys=[...rows.keys()].sort((a,b)=>b-a);let prev=null;for(const y of ys){if(prev!=null&&prev-y>18)out.push('');out.push(rows.get(y).sort((a,b)=>a[0]-b[0]).map(r=>r[1]).join(' ').replace(/\s+/g,' ').trim());prev=y}out.push('')}
@@ -624,7 +625,7 @@ function renderAir(ac){const el=$('airRes');if(!ac){el.innerHTML='';return}
     <div class="meta">${a.af?`Frekvens ${esc(a.af)}${a.ag?' ('+esc(a.ag)+')':''}`:'Frekvens anges inte i filen'} · ${act}</div>${(()=>{const H=hoursFor(a);return H.length?`<div class="meta"><b>Öppettider enligt PIB (UTC):</b> ${H.map(esc).join('<br>')}</div>`:(['CTR','TIZ','TIA'].includes(a.type)?'<div class="meta">Inga ändrade öppettider i PIB – se AIP AD 2 för ordinarie tider.</div>':'')})()}${a.type==='GSEC'?'<div class="meta">Segelflygsektor – aktiveras enligt överenskommelse; kontrollera aktivering och villkor innan du flyger in.</div>':''}${['TIZ','TIA'].includes(a.type)?'<div class="meta">TIZ/TIA: radiokontakt med AFIS normalt krävs när den är aktiv – kontrollera frekvens i AIP/VFG.</div>':''}</div>`}).join('')}
 function renderNot(nc){const el=$('notRes');if(!nc){el.innerHTML='';return}
   const f=t=>t==null?'?':new Date(t).toISOString().slice(0,16).replace('T',' ')+'Z',groups={bad:'Berör rutten',warn:'Nära rutten, eller områden utan position',misc:'Utan position – flygplatser och övrigt (läs vid behov)',far:'Aktiva men långt från rutten',off:'Inte aktiva på flygdatum'};
-  const N=S.notam,BI=builtinInfo();let h=(pibErr?`<div class="item bad">Dagens PIB kunde inte hämtas automatiskt (${esc(pibErr)}). Läs in PDF:en från AROWeb nedan.</div>`:'')+(N.builtin?`<div class="item warn"><b>${esc(BI.src)}</b><div class="meta">${esc(BI.txt)}. Det här är en sammanfattning – inte ordagrann NOTAM-text. Läs in själva PDF:en nedan för full kontroll. <a href="${BI.url}" target="_blank" rel="noopener">Öppna originalet</a>.</div></div>`:`<div class="item info">${nc.items.length} NOTAM tolkade från ${esc(N.src||'inklistrad text')}, inlästa ${ago(N.at)}. Bara inläst text kontrolleras.${N.urls?' '+N.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(decodeURIComponent(u.split('/').pop()).replace(/_\d+\.pdf$/,''))}</a>`).join(' · '):''}</div>`);
+  const N=S.notam,BI=builtinInfo();let h=(pibErr?`<div class="item bad">${esc(pibErr)} Läs in PDF:en från AROWeb nedan vid behov.</div>`:'')+(pibGap&&(N.builtin||N.auto)?'<div class="item bad">Ingen av de hämtade bulletinerna gäller flygdatumet – läs in PIB manuellt.</div>':'')+(N.builtin?`<div class="item warn"><b>${esc(BI.src)}</b><div class="meta">${esc(BI.txt)}. Det här är en sammanfattning – inte ordagrann NOTAM-text. Läs in själva PDF:en nedan för full kontroll. <a href="${BI.url}" target="_blank" rel="noopener">Öppna originalet</a>.</div></div>`:`<div class="item info">${nc.items.length} NOTAM tolkade från ${esc(N.src||'inklistrad text')}, inlästa ${ago(N.at)}. Bara inläst text kontrolleras.${N.urls?' '+N.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(decodeURIComponent(u.split('/').pop()).replace(/_\d+\.pdf$/,''))}</a>`).join(' · '):''}</div>`);
   for(const g of ['bad','warn','misc','far','off']){const it=nc.items.filter(n=>n.lvl===g);if(!it.length)continue;const body=it.map(n=>`<div class="item ${g==='far'||g==='off'||g==='misc'?'info':g}"><b>${esc(n.id||'NOTAM')}</b> <span class="meta">${f(n.from)} → ${n.perm?'PERM':f(n.to)}${n.est?' EST':''}${n.lims?' · '+esc(n.lims):''}</span><div class="meta">${n.shape?`${n.d===0?'Rutten går igenom området':'Avstånd '+km(n.d)+' km'} (${esc(n.shape.src)})`:'Position kunde inte tolkas – läs texten.'}${n.sched?' · Tider: '+esc(n.sched):''}${n.nav&&n.d!=null&&n.d<=1?' · Påverkar GPS i instrument och livetracking – räkna med felaktig position.':''}</div><pre>${esc(n.txt)}</pre></div>`).join('');
     h+=g==='far'||g==='off'||g==='misc'?`<details><summary>${groups[g]} (${it.length})</summary>${body}</details>`:`<h3 style="font-size:17px;margin-top:6px">${groups[g]} (${it.length})</h3>${body}`}
   el.innerHTML=h}
@@ -783,8 +784,8 @@ $('uasFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.uas
 $('uasReset').onclick=()=>{S.uasCustom=null;uasCache.k='';render()};
 $('pibFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('notRes').innerHTML='<div class="item info">Läser PDF …</div>';try{const txt=await pdfText(await f.arrayBuffer());const list=parseNotam(txt);if(!list.length)throw new Error('inga NOTAM hittades i texten');
   const v=[...txt.matchAll(/(\d{2}) ([A-Z]{3}) (\d{4}) (\d{2}):(\d{2})/g)].slice(0,2).filter(m=>m[2] in MON).map(m=>Date.UTC(+m[3],MON[m[2]],+m[1],+m[4],+m[5]));
-  S.notam={list,at:Date.now(),date:S.date,src:f.name,vf:v.length===2?v[0]:null,vt:v.length===2?v[1]:null};render()}catch(err){$('notRes').innerHTML=`<div class="item bad">Kunde inte läsa PDF:en: ${esc(err.message)}. Kopiera i stället texten ur PDF:en och klistra in den.</div>`}e.target.value=''};
-$('notGo').onclick=()=>{const t=$('notIn').value;if(t.trim().length<10){$('notRes').innerHTML='<div class="item warn">Klistra in NOTAM-text först.</div>';return}S.notam={list:parseNotam(t),at:Date.now(),date:S.date,src:'inklistrad text'};$('notIn').value='';render()};
+  pibErr='';S.notam={list,at:Date.now(),date:S.date,src:f.name,vf:v.length===2?v[0]:null,vt:v.length===2?v[1]:null};render()}catch(err){$('notRes').innerHTML=`<div class="item bad">Kunde inte läsa PDF:en: ${esc(err.message)}. Kopiera i stället texten ur PDF:en och klistra in den.</div>`}e.target.value=''};
+$('notGo').onclick=()=>{const t=$('notIn').value;if(t.trim().length<10){$('notRes').innerHTML='<div class="item warn">Klistra in NOTAM-text först.</div>';return}pibErr='';S.notam={list:parseNotam(t),at:Date.now(),date:S.date,src:'inklistrad text'};$('notIn').value='';render()};
 $('dlBtns').innerHTML=Object.entries(FMT).map(([k,f])=>`<button type="button" data-dl="${k}">${f[0]}</button>`).join('')+'<button type="button" data-dl="brief">Säkerhetsbriefing (.txt)</button><button type="button" class="pri" data-dl="zip">Alla format (.zip)</button>';
 const EXT={cup:'.cup',xctsk:'.xctsk',wpt:'-compegps.wpt',geo:'-geo.wpt',gpx:'.gpx',kml:'.kml'};
 $('dlMenu').innerHTML='<div class="mhd">Ladda upp</div><button type="button" data-up="file">Fil – spår (IGC, GPX, KML), bana, luftrum, termik …</button><button type="button" data-up="qr">Skanna QR-kod med kameran</button><button type="button" data-up="photo">Ta foto av QR-kod</button><div class="mhd">Ladda ner</div><button type="button" class="pri" data-dl="zip">Alla format (.zip)</button>'+Object.entries(FMT).map(([k,f])=>`<button type="button" data-dl="${k}">${f[0]}</button>`).join('')+'<button type="button" data-dl="brief">Säkerhetsbriefing (.txt)</button>';
@@ -806,17 +807,19 @@ fillAlt();
 // VFR 24 h har renast layout men gäller bara ett dygn; 99-dagarsbulletinen fyller på
 // med NOTAM som inte finns i 24 h-bulletinen och täcker datum längre fram.
 const pibValidity=txt=>{const v=[...txt.matchAll(/(\d{2}) ([A-Z]{3}) (\d{4}) (\d{2}):(\d{2})/g)].slice(0,2).filter(m=>m[2] in MON).map(m=>Date.UTC(+m[3],MON[m[2]],+m[1],+m[4],+m[5]));return v.length===2?v:[null,null]};
-async function pibFetch(type){const r=await fetch('/api/pib?type='+type);const j=await r.json().catch(()=>({}));if(!r.ok||!j.pdf)throw new Error(j.error||('HTTP '+r.status));
+async function pibFetch(type,force){const r=await fetch('/api/pib?type='+type,{cache:force?'no-cache':'default',signal:AbortSignal.timeout(60000)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.pdf)throw new Error(j.error||('HTTP '+r.status));
   const txt=await pdfText(Uint8Array.from(atob(j.pdf),c=>c.charCodeAt(0)).buffer),[vf,vt]=pibValidity(txt),list=parseNotam(txt);if(!list.length)throw new Error('inga NOTAM i '+j.name);return{list,vf,vt,name:j.name,url:j.url}}
 function applyPibLive(){const {vfr,d99}=pibLive,[d0,d1]=dayRange(),useVfr=vfr&&vfr.vf&&d0<vfr.vt&&d1>vfr.vf;
-  const base=useVfr?vfr:d99;if(!base)return;const ids=new Set(base.list.map(n=>n.id).filter(Boolean));
+  const base=useVfr?vfr:d99;pibGap=!base;if(!base)return;const ids=new Set(base.list.map(n=>n.id).filter(Boolean));
   const list=useVfr&&d99?base.list.concat(d99.list.filter(n=>!n.id||!ids.has(n.id))):base.list;
   S.notam={list,at:pibLive.at,date:S.date,auto:true,src:useVfr&&d99?'LFV PIB VFR 24 h + 99 dagar (hämtad automatiskt)':'LFV '+base.name.replace(/_\d+\.pdf$/,'')+' (hämtad automatiskt)',vf:useVfr?vfr.vf:d99.vf,vt:useVfr?vfr.vt:d99.vt,urls:[base.url].concat(useVfr&&d99?[d99.url]:[])}}
 async function pibAuto(force){if(!force&&S.notam&&!S.notam.builtin&&!S.notam.auto)return;
   $('pibAuto').disabled=true;$('notRes').insertAdjacentHTML('afterbegin','<div class="item info" id="pibBusy">Hämtar dagens PIB från LFV …</div>');
-  const [vfr,d99]=await Promise.all(['vfr24','99days'].map(t=>pibFetch(t).catch(e=>({err:e.message}))));
+  const [vfr,d99]=await Promise.all(['vfr24','99days'].map(t=>pibFetch(t,force).catch(e=>({err:e.name==='TimeoutError'?'LFV svarade inte inom en minut':e.message}))));
   $('pibAuto').disabled=false;$('pibBusy')?.remove();
-  pibErr=vfr.err&&d99.err?d99.err:'';if(pibErr){render();return}
+  if(!force&&S.notam&&!S.notam.builtin&&!S.notam.auto)return;
+  pibErr=vfr.err&&d99.err?`Dagens PIB kunde inte hämtas automatiskt (${d99.err}).`:d99.err?`99-dagarsbulletinen kunde inte hämtas (${d99.err}) – NOTAM för senare datum kan saknas.`:vfr.err?`VFR 24 h-bulletinen kunde inte hämtas (${vfr.err}) – bara 99-dagarsbulletinen används.`:'';
+  if(vfr.err&&d99.err){render();return}
   pibLive={vfr:vfr.err?null:vfr,d99:d99.err?null:d99,at:Date.now()};applyPibLive();render()}
 $('pibAuto').onclick=()=>pibAuto(true);
 pibAuto(false);

@@ -30,8 +30,9 @@ async function fetchPibOnce(pattern) {
 
   const match = listing.match(pattern);
   if (!match) throw new Error("bulletinen saknas i fillistan");
-  let url = match[1].replace(/ /g, "%20");
-  if (!url.startsWith("http")) url = "https://aro.lfv.se" + url;
+  // Fillistan styr vart vi hämtar; bara LFV:s egen värd godtas.
+  const url = new URL(match[1].replace(/ /g, "%20"), "https://aro.lfv.se/").href;
+  if (new URL(url).host !== "aro.lfv.se") throw new Error("bulletinen pekar utanför aro.lfv.se");
 
   const res = await fetch(url, {
     headers: { "User-Agent": "Flygare/1.0" },

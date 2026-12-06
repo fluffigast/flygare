@@ -65,6 +65,18 @@ describe("api/pib", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("hämtar inte från andra värdar än aro.lfv.se", async () => {
+    const fetch = vi.fn(async (url: string) =>
+      url.includes("ShowFileList")
+        ? new Response('<a href="https://example.com/ESAA FIR VFR 24hr_20261206180000.pdf">x</a>')
+        : new Response(new Uint8Array(PDF))
+    );
+    vi.stubGlobal("fetch", fetch);
+    const res = await run({ type: "vfr24" });
+    expect(res.status).toBe(502);
+    expect(fetch.mock.calls.some(([url]) => String(url).includes("example.com"))).toBe(false);
+  });
+
   it("svarar 502 och cachar inte när LFV inte lämnar en PDF", async () => {
     // LFV svarar med en HTML-sida när filen flyttats; den får inte nå klienten som PDF.
     vi.stubGlobal("fetch", lfv(Buffer.from("<html>Object moved</html>")));
