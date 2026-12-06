@@ -11,6 +11,7 @@ import {
   WavesIcon,
   BusIcon,
   WindIcon,
+  RouteIcon,
 } from "lucide-react";
 import SEO from "../../components/seo";
 
@@ -47,6 +48,12 @@ const TOPICS: Topic[] = [
     lead: "XC-rutiner, kontrollerat luftrum, ATS-avtal och telefonnummer.",
     to: "/flyga-i-are/xc",
     icon: CircleArrowOutUpRightIcon,
+  },
+  {
+    title: "XC-planerare",
+    lead: "Planera banan med termik, vind längs rutten, luftrum, NOTAM och export till instrumentet.",
+    to: "/flyga-i-are/xc-planerare",
+    icon: RouteIcon,
   },
   {
     title: "Väder",
