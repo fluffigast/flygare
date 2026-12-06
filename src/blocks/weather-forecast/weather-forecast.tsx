@@ -74,8 +74,8 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
   return (
     <section className="flex flex-col gap-4">
       {/* Header */}
-      <div className="flex flex-col gap-1">
-        <p className="italic font-serif text-muted-foreground">Väder</p>
+      <div className="flex flex-col gap-3">
+        <p className="section-index">Väder</p>
         <h2 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em] text-[var(--ink-2)]">
           Väderprognos för {location}
         </h2>
@@ -91,7 +91,7 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
               style={{
                 background: "#fafbfc",
                 border: "1px solid var(--border, #e2e8f0)",
-                minHeight: 220,
+                minHeight: 236,
               }}
               aria-hidden="true"
             >
@@ -126,7 +126,7 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
       {!loading && !error && (
         <div className="flex flex-col md:flex-row gap-4 md:gap-5">
           {forecastItems.map((item, index) => (
-            <div key={index} className="flex-1">
+            <div key={index} className="flex-1" data-reveal={String(Math.min(index + 1, 4))}>
               <WeatherForecastItem {...item} />
             </div>
           ))}

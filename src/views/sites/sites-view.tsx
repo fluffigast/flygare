@@ -56,11 +56,11 @@ const SitesView: React.FC = () => {
 
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-10 md:pt-12 pb-16 flex flex-col gap-10">
         <section className="max-w-[720px] flex flex-col gap-4">
-          <p className="font-serif italic text-muted-foreground text-sm">Startplatser</p>
-          <h1 className="font-serif text-3xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <p className="section-index">Startplatser</p>
+          <h1 className="font-serif font-bold text-[32px] md:text-[48px] leading-[1.02] tracking-[-0.02em] text-balance" style={{ color: "var(--ink-2, #0f172b)" }}>
             {sitesIntro.title}
           </h1>
-          <div className="flex flex-col gap-3 text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
+          <div className="flex flex-col gap-3 text-base leading-relaxed pl-5 border-l-2 border-[var(--accent,#3774a3)]" style={{ color: "var(--slate-3, #45556c)" }}>
             {sitesIntro.rules.map((rule, i) => (
               <p key={i}>{rule}</p>
             ))}
@@ -74,7 +74,7 @@ const SitesView: React.FC = () => {
             <React.Fragment key={area.title}>
               <Separator />
               <div>
-                <h3 className="font-serif text-xl mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>{area.title}</h3>
+                <h3 className="font-serif font-bold text-xl mb-2" style={{ color: "var(--ink-2, #0f172b)" }}>{area.title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {area.description}
                 </p>
@@ -85,7 +85,7 @@ const SitesView: React.FC = () => {
             <React.Fragment key={site.name}>
               <Separator />
               <div>
-                <h3 className="font-serif text-xl mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>{site.name}</h3>
+                <h3 className="font-serif font-bold text-xl mb-2" style={{ color: "var(--ink-2, #0f172b)" }}>{site.name}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {otherSiteSummary(site)}
                 </p>
