@@ -9,6 +9,7 @@ import NewsSlider from "../../../blocks/news-slider/news-slider";
 import { useNews } from "../../../hooks/useCMS";
 import { cmsMediaUrl } from "../../../lib/cms";
 import SEO from "../../../components/seo";
+import PageHero from "../../../components/page-hero";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -25,8 +26,12 @@ function richTextToString(value: any): string {
 const formatDate = (value?: string) => {
   if (!value) return "";
   const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM, yyyy", { locale: sv });
+  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM yyyy", { locale: sv });
 };
+
+// Nyhetskategorier ("Säkerhet") och artikelkategorier ("sakerhet") skrivs olika.
+const normalizeCategory = (value?: string) =>
+  (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const NewsSingleView: React.FC = () => {
   const { slug } = useParams();
@@ -38,18 +43,13 @@ const NewsSingleView: React.FC = () => {
 
   if (!newsItem) {
     return (
-      <div className="max-w-2xl px-4 py-24 text-center flex flex-col gap-4">
-        <h1 className="text-4xl font-bold">Nyheten hittades inte</h1>
-        <p style={{ color: "var(--slate, #62748e)" }}>
-          Innehållet du söker finns inte.
-        </p>
-        <Link
-          to="/nyheter"
-          className="hover:underline"
-          style={{ color: "var(--hero-accent, #3774a3)" }}
-        >
-          Tillbaka till nyheter
-        </Link>
+      <div className="w-full">
+        <SEO title="Nyheten hittades inte" path={`/nyheter/${slug ?? ""}`} noindex />
+        <PageHero eyebrow="Nyheter" title="Nyheten hittades inte" lead="Innehållet du söker finns inte.">
+          <Link to="/nyheter" className="text-base link-sweep" style={{ color: "var(--ink, #020618)" }}>
+            &larr; Alla nyheter
+          </Link>
+        </PageHero>
       </div>
     );
   }
@@ -62,6 +62,7 @@ const NewsSingleView: React.FC = () => {
     ? rawContent.split("\n").filter((p: string) => p.trim())
     : [];
   const publishedLabel = formatDate((newsItem as any).publishedAt ?? (newsItem as any).date);
+  const relatedArticles = articles.filter((a) => normalizeCategory(a.category) === normalizeCategory((newsItem as any).category)).slice(0, 2);
 
   return (
     <div className="w-full">
@@ -86,54 +87,38 @@ const NewsSingleView: React.FC = () => {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0,0,0,.35) 100%)",
+              "linear-gradient(180deg, rgba(2,6,24,.18) 0%, transparent 30%, transparent 55%, rgba(2,6,24,.45) 100%)",
           }}
         />
       </div>
 
       {/* Article shell */}
-      <article className="max-w-[1200px] mx-auto px-4 md:px-8 pt-16 md:pt-24">
-        {/* Header */}
-        <header className="mb-10 md:mb-12">
-          <span
-            className="font-serif italic text-xl md:text-[32px] leading-none block mb-[14px]"
-            style={{ color: "var(--slate, #62748e)" }}
-          >
-            {(newsItem as any).category ?? "Nyheter"}
-          </span>
-          <h1
-            className="font-serif font-bold leading-none tracking-tight"
-            style={{
-              fontSize: "clamp(36px, 5vw, 64px)",
-              color: "var(--ink-2, #0f172b)",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {newsItem.title}
-          </h1>
-          {publishedLabel && (
-            <p className="mt-[24px] text-[16px]" style={{ color: "var(--slate, #62748e)" }}>
-              Publicerad {publishedLabel}
-            </p>
-          )}
-        </header>
+      <PageHero eyebrow={(newsItem as any).category ?? "Nyheter"} title={newsItem.title}>
+        {publishedLabel && (
+          <p className="text-base" style={{ color: "var(--slate-2, #64758c)" }}>
+            Publicerad <span className="font-mono text-sm">{publishedLabel}</span>
+          </p>
+        )}
+      </PageHero>
+
+      <article className="max-w-[1200px] mx-auto px-4 md:px-10">
 
         {/* Two-column body */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-12 lg:gap-[100px]">
+        <div className={`grid grid-cols-1 gap-14 lg:gap-[96px] ${relatedArticles.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_360px]" : ""}`}>
           {/* Article body */}
-          <div>
+          <div className="max-w-[65ch]" data-reveal="4">
             <p
-              className="font-serif italic text-lg md:text-[24px] leading-[1.3] mb-[32px]"
+              className="font-serif italic text-[20px] md:text-[24px] leading-[1.3] mb-[32px]"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {description}
             </p>
             {bodyParagraphs.length > 0 && (
-              <div className="flex flex-col gap-[16px]">
+              <div className="flex flex-col gap-[20px]">
                 {bodyParagraphs.map((p: string, i: number) => (
                   <p
                     key={i}
-                    className="text-[16px] leading-[24px]"
+                    className="text-base leading-[24px]"
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {p}
@@ -143,44 +128,48 @@ const NewsSingleView: React.FC = () => {
             )}
           </div>
 
-          {/* Aside */}
-          <aside className="flex flex-col gap-8">
+          {relatedArticles.length > 0 && (
+          <section aria-labelledby="relaterad-information" className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+32px)] lg:self-start">
             <h2
-              className="font-serif font-bold text-xl md:text-[32px] leading-none"
+              id="relaterad-information"
+              className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-1"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Relaterad information
             </h2>
-            {articles.slice(0, 2).map((a) => (
-              <div key={a.id} className="flex flex-col gap-2">
+            {relatedArticles.map((a) => (
+              <div
+                key={a.id}
+                className="flex flex-col gap-2 p-5 md:p-6 border border-[var(--border)]"
+              >
                 <h3
-                  className="font-serif font-bold text-[16px] leading-[24px]"
+                  className="font-serif font-bold text-[18px] leading-[1.3]"
                   style={{ color: "var(--ink-2, #0f172b)" }}
                 >
                   {a.title}
                 </h3>
                 <p
-                  className="text-[16px] leading-[24px]"
-                  style={{ color: "var(--slate, #62748e)" }}
+                  className="text-[15px] leading-[1.6]"
+                  style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {a.excerpt}
                 </p>
                 <Link
                   to={`/flyga-i-are/${a.slug}`}
-                  className="text-[14px] mt-1 hover:underline"
-                  style={{ color: "var(--hero-accent, #3774a3)" }}
+                  className="link-sweep self-start text-sm mt-1 pb-0.5 text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]"
                 >
                   Läs mer &rarr;
                 </Link>
               </div>
             ))}
-          </aside>
+          </section>
+          )}
         </div>
       </article>
 
       {/* Related news */}
-      <div className="max-w-[1480px] mx-auto px-4 md:px-14 mt-16 md:mt-24">
-        <h2 className="font-serif font-bold text-xl md:text-[26px] leading-none mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
+      <div data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-20 md:mt-28">
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
           Fler nyheter
         </h2>
         <NewsSlider excludeSlug={newsItem.slug} />

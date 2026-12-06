@@ -4,29 +4,34 @@ import { format } from "date-fns";
 import { sv } from "date-fns/locale";
 import { useActivitiesByType } from "../../hooks/useCMS";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type ActivityType = "kalender" | "klubbresa" | "arsmote" | "ovrigt";
 
-const HEADINGS: Record<ActivityType, { eyebrow: string; title: string; empty: string }> = {
+const HEADINGS: Record<ActivityType, { eyebrow: string; title: string; empty: string; onward: { to: string; label: string } }> = {
   kalender: {
     eyebrow: "Året runt",
     title: "Kalender",
-    empty: "Inga aktiviteter inplanerade just nu.",
+    empty: "Inga aktiviteter publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
   klubbresa: {
     eyebrow: "Reser tillsammans",
     title: "Klubbresor",
-    empty: "Inga klubbresor annonserade just nu.",
+    empty: "Inga klubbresor publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
   arsmote: {
     eyebrow: "Årsmötesdokument",
     title: "Årsmöten",
     empty: "Inga årsmöten publicerade ännu.",
+    onward: { to: "/ovrigt/dokument", label: "Dokumentarkiv" },
   },
   ovrigt: {
     eyebrow: "Övrigt",
     title: "Övriga klubbaktiviteter",
-    empty: "Inget att visa just nu.",
+    empty: "Inga aktiviteter publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
 };
 
@@ -52,14 +57,10 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
     <Link
       key={a.id ?? a.slug}
       to={`/aktiviteter/${a.slug}`}
-      className="group flex items-start justify-between gap-6 p-5 transition-colors hover:bg-[#fafbfc]"
-      style={{ border: "1px solid var(--border, #e2e8f0)" }}
+      className="group flex items-start justify-between gap-6 p-5 border border-[var(--border,#e2e8f0)] border-l-2 border-l-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#fafbfc)] hover:border-l-[var(--accent,#3774a3)]"
     >
       <div className="flex-1 min-w-0">
-        <h3
-          className="font-serif font-bold text-base group-hover:opacity-80 transition-opacity"
-          style={{ color: "var(--ink, #020618)" }}
-        >
+        <h3 className="font-serif font-bold text-base text-[var(--ink,#020618)] transition-colors group-hover:text-[var(--accent,#3774a3)]">
           {a.title}
         </h3>
         {a.location && (
@@ -69,7 +70,7 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
         )}
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-sm font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
+        <p className="font-mono text-xs tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
           {a.date ? format(new Date(a.date), "d MMMM yyyy", { locale: sv }) : ""}
         </p>
       </div>
@@ -83,27 +84,18 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
         path={`/aktiviteter/${type === "klubbresa" ? "klubbresor" : type === "arsmote" ? "arsmoten" : type === "ovrigt" ? "ovriga-aktiviteter" : "kalender"}`}
         description={`${h.title} — ${h.eyebrow}.`}
       />
-      <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
-        <p
-          className="font-serif italic leading-none mb-3.5"
-          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
-        >
-          {h.eyebrow}
-        </p>
-        <h1
-          className="font-serif font-bold leading-[0.96] tracking-tight"
-          style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-        >
-          {h.title}
-        </h1>
-      </section>
+      <PageHero eyebrow={h.eyebrow} title={h.title} />
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && (
           <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>
         )}
         {!loading && (activities as any[]).length === 0 && (
-          <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>{h.empty}</p>
+          <p className="flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
+          <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--slate-2,#64758c)]" aria-hidden="true" />
+          {h.empty}
+          <Link to={h.onward.to} className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>{h.onward.label} &rarr;</Link>
+          </p>
         )}
 
         {!loading && grouped && (
@@ -111,7 +103,7 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
             {grouped.map(([year, rows]) => (
               <div key={year} className="flex flex-col gap-3">
                 <h2
-                  className="font-serif font-bold text-xl md:text-[28px] leading-none"
+                  className="data-num text-xl md:text-[28px] leading-none"
                   style={{ color: "var(--ink-2, #0f172b)" }}
                 >
                   {year || "Odaterat"}

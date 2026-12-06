@@ -2,7 +2,11 @@
  * WindDirectionCompass — enkel monoline-kompass med vindnål.
  * En färg (ink), inga gradients/glows/filter. Nålen roterar smooth
  * med CSS transition när windDir ändras.
+ * Nålen pekar dit vinden blåser (windDir är "från"-riktning med
+ * convention="from"), samma konvention som övriga vindpilar på sajten.
  */
+
+import { compassAbbrevSv } from "../utils/wind-direction";
 
 function pt(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -54,7 +58,7 @@ export const WindDirectionCompass = ({
       width={size}
       height={size}
       viewBox="0 0 100 100"
-      aria-label={`Vindriktning ${Math.round(windDir)}°`}
+      aria-label={`Vind från ${compassAbbrevSv(convention === "from" ? windDir : windDir + 180)} (${Math.round(convention === "from" ? windDir : (windDir + 180) % 360)}°), pilen visar vart vinden blåser`}
       role="img"
     >
       {/* Ytterring */}
@@ -111,7 +115,7 @@ export const WindDirectionCompass = ({
               dominantBaseline="middle"
               fontSize={7}
               fontWeight={700}
-              fontFamily="var(--font-sans)"
+              fontFamily="var(--font-mono)"
               fill="var(--ink-2, #0f172b)"
             >
               {t}

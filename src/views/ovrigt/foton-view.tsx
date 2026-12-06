@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Link } from "react-router";
 import { usePhotos } from "../../hooks/useCMS";
 import { cmsMediaUrl } from "../../lib/cms";
 import SEO from "../../components/seo";
@@ -36,7 +37,11 @@ const FotonView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>}
         {!loading && (photos as any[]).length === 0 && (
-          <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Inga foton uppladdade ännu.</p>
+          <p className="flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
+            <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--slate-2,#64758c)]" aria-hidden="true" />
+            Inga foton publicerade ännu.
+            <Link to="/nyheter" className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>Senaste nytt &rarr;</Link>
+          </p>
         )}
 
         {!loading && grouped.map(([year, albums]) => (
@@ -46,7 +51,7 @@ const FotonView: React.FC = () => {
             style={{ borderTop: "1px solid var(--border, #e2e8f0)", marginTop: 32 }}
           >
             <h2
-              className="font-serif font-bold text-2xl md:text-[40px] leading-none tracking-tight"
+              className="data-num text-2xl md:text-[40px] leading-none"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {year || "Odaterat"}
@@ -72,7 +77,7 @@ const FotonView: React.FC = () => {
                         src={src}
                         alt={img.caption ?? album.title ?? "Foto"}
                         loading="lazy"
-                        className="w-full aspect-square object-cover"
+                        className="w-full aspect-square object-cover transition-[filter,transform] duration-300 hover:brightness-105 motion-safe:hover:scale-[1.02]"
                       />
                     );
                   })}

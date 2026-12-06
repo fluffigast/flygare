@@ -6,7 +6,7 @@ import path from "node:path";
 
 /**
  * Adapts Azure Static Web Apps Functions (`module.exports = async (context, req) => {}`)
- * for the Vite dev server so `/api/smhi`, `/api/wind` and `/api/airspace` resolve
+ * for the Vite dev server so `/api/smhi`, `/api/wind`, `/api/airspace` and `/api/pib` resolve
  * instead of returning
  * the raw JS source (which causes the "Unexpected token 'm', module.exp..." error).
  */
@@ -16,6 +16,7 @@ function azureFunctionsDevAdapter(): PluginOption {
     "/api/smhi": path.resolve("api/smhi/index.js"),
     "/api/wind": path.resolve("api/wind/index.js"),
     "/api/airspace": path.resolve("api/airspace/index.js"),
+    "/api/pib": path.resolve("api/pib/index.js"),
   };
 
   return {

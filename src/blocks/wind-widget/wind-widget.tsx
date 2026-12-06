@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { WindDirectionCompass } from "../../components/wind-direction-compass";
+import {
+  compassAbbrevSv,
+  compassFromEnglish,
+  formatMs,
+  windThresholdColor,
+} from "../../utils/wind-direction";
 
 interface MeacData {
   wind_ms: number | null;
@@ -22,7 +28,7 @@ interface SkistarReading {
 
 interface WindResponse {
   meac?: MeacData | null;
-  skistar?: { readings: SkistarReading[]; updated: string | null } | null;
+  skistar?: { readings: SkistarReading[]; updated: string | null; type?: string } | null;
   wind_ms?: number;
   wind_dir?: number;
   temp_c?: number;
@@ -32,40 +38,43 @@ interface WindResponse {
   time?: string;
 }
 
-function dirLabel(deg: number): string {
-  const dirs = ["N", "NO", "O", "SO", "S", "SV", "V", "NV"];
-  return dirs[Math.round(deg / 45) % 8];
-}
+// Skistar skriver t.ex. "Today, 21:57".
+const skistarUpdatedSv = (updated: string): string =>
+  updated.replace(/^Today,?\s*/i, "i dag ").replace(/^Yesterday,?\s*/i, "i går ");
 
-// Beaufort-skalan → svenskt namn + färg-ton (max 12).
+const formatMsOrDash = (ms: number | null): string =>
+  ms == null ? "—" : formatMs(ms);
+
+// Beaufort-skalan → svenskt namn (max 12). Färgen följer sajtens vindtrösklar.
 function beaufort(ms: number): { level: number; name: string; tone: string } {
-  const scale: Array<[number, string, string]> = [
-    [0.3, "Stilla", "#94a3b8"],
-    [1.6, "Nästan stilla", "#94a3b8"],
-    [3.4, "Lätt bris", "#38bdf8"],
-    [5.5, "Måttlig bris", "#0ea5e9"],
-    [8.0, "Frisk bris", "#0284c7"],
-    [10.8, "Styv bris", "#0369a1"],
-    [13.9, "Hård vind", "#075985"],
-    [17.2, "Styv kuling", "#f59e0b"],
-    [20.8, "Hård kuling", "#ea580c"],
-    [24.5, "Halv storm", "#dc2626"],
-    [28.5, "Storm", "#991b1b"],
-    [32.7, "Svår storm", "#7f1d1d"],
+  const scale: Array<[number, string]> = [
+    [0.3, "Stilla"],
+    [1.6, "Nästan stilla"],
+    [3.4, "Lätt bris"],
+    [5.5, "Måttlig bris"],
+    [8.0, "Frisk bris"],
+    [10.8, "Styv bris"],
+    [13.9, "Hård vind"],
+    [17.2, "Styv kuling"],
+    [20.8, "Hård kuling"],
+    [24.5, "Halv storm"],
+    [28.5, "Storm"],
+    [32.7, "Svår storm"],
   ];
+  const tone = windThresholdColor(ms);
   for (let i = 0; i < scale.length; i++) {
-    if (ms <= scale[i][0]) return { level: i, name: scale[i][1], tone: scale[i][2] };
+    if (ms <= scale[i][0]) return { level: i, name: scale[i][1], tone };
   }
-  return { level: 12, name: "Orkan", tone: "#450a0a" };
+  return { level: 12, name: "Orkan", tone };
 }
 
 // Enkel Beaufort-visualisering — 12 cellsegments där aktuell nivå färgläggs.
 const BeaufortBar: React.FC<{ level: number; tone: string }> = ({ level, tone }) => (
-  <div className="flex gap-0.5 h-2 items-stretch">
+  <div className="flex gap-[3px] h-2 items-stretch">
     {Array.from({ length: 12 }).map((_, i) => (
       <div
         key={i}
-        className="flex-1 rounded-[1px] transition-all"
+        className="flex-1 transition-colors"
         style={{
           background: i < level ? tone : "var(--border, #e2e8f0)",
           opacity: i < level ? 0.55 + (i / 12) * 0.45 : 1,
@@ -113,19 +122,19 @@ const WindWidget: React.FC = () => {
   const valley = skistar?.readings?.find((r) => r.location === "valley");
 
   const sourceLinks = (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">MEAC</a>
-      <a href="https://www.windguru.cz/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Windguru</a>
-      <a href="https://www.yr.no/nb/detaljer/tabell/2-2720396" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Yr.no</a>
-      <a href="https://www.smhi.se/vader/prognoser/fjallvader" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">SMHI</a>
-      <a href="https://xcmeteo.com/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">XCMeteo</a>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+      <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">MEAC</a>
+      <a href="https://www.windguru.cz/" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Windguru</a>
+      <a href="https://www.yr.no/nb/detaljer/tabell/2-2720396" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Yr.no</a>
+      <a href="https://www.smhi.se/vader/prognoser-och-varningar" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">SMHI</a>
+      <a href="https://xcmeteo.com/" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">XCMeteo</a>
     </div>
   );
 
   if (error) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif text-2xl">Aktuellt väder</h2>
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
         <p className="text-muted-foreground text-sm">
           Vinddata kunde inte hämtas.{" "}
           <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
@@ -142,9 +151,9 @@ const WindWidget: React.FC = () => {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex justify-between items-end">
-        <h2 className="font-serif text-2xl">Aktuellt väder</h2>
-        <Link to="/flyga-i-are/vader" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-          Alla vädertjänster →
+        <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>Aktuellt väder</h2>
+        <Link to="/flyga-i-are/vader" className="group text-sm transition-colors hover:text-[var(--accent,#3774a3)]" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <span className="link-sweep">Alla vädertjänster</span> <span className="inline-block transition-transform duration-200 group-hover:translate-x-1.5" aria-hidden="true">→</span>
         </Link>
       </div>
 
@@ -166,22 +175,15 @@ const WindWidget: React.FC = () => {
 
           {/* MEAC — huvudpanel med bakgrunds-streamlines */}
           {meac && (
-            <div
-              className="relative overflow-hidden rounded-lg p-5"
-              style={{
-                border: "1px solid var(--border, #e2e8f0)",
-                background:
-                  "linear-gradient(135deg, #ffffff 0%, #fafbfc 50%, #f5f8fb 100%)",
-              }}
-            >
+            <div className="relative p-5 md:p-6 bg-white border border-[var(--border,#e2e8f0)]">
               <div className="relative flex justify-between items-start mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent,#3774a3)] motion-safe:animate-pulse" aria-hidden="true" />
+                  <span className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
                     MEAC Hummeln — Live
                   </span>
                 </div>
-                <span className="text-xs text-muted-foreground font-mono">{meac.time ?? ""}</span>
+                <span className="text-xs font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{meac.time ?? ""}</span>
               </div>
 
               <div className="relative flex items-center gap-5">
@@ -193,8 +195,11 @@ const WindWidget: React.FC = () => {
                       size={96}
                       showLabels
                     />
-                    <span className="text-xs font-semibold tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>
-                      {dirLabel(meac.wind_dir)} · {Math.round(meac.wind_dir)}°
+                    <span className="font-mono text-xs tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>
+                      från {compassAbbrevSv(meac.wind_dir)} · {Math.round(meac.wind_dir)}°
+                    </span>
+                    <span className="text-xs" style={{ color: "var(--slate-3, #45556c)" }}>
+                      pil = vart vinden blåser
                     </span>
                   </div>
                 )}
@@ -202,10 +207,10 @@ const WindWidget: React.FC = () => {
                 {/* Speed + Beaufort */}
                 <div className="flex flex-col gap-2 flex-1 min-w-0">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-serif text-5xl font-bold tabular-nums leading-none">
-                      {meac.wind_ms?.toFixed(1) ?? "—"}
+                    <span className="data-num text-5xl md:text-[64px] leading-none" style={{ color: "var(--ink-2, #0f172b)" }}>
+                      {formatMsOrDash(meac.wind_ms)}
                     </span>
-                    <span className="text-muted-foreground text-sm">m/s</span>
+                    <span className="font-mono text-sm" style={{ color: "var(--slate-3, #45556c)" }}>m/s</span>
                   </div>
                   {bf && (
                     <div className="flex flex-col gap-1">
@@ -213,7 +218,7 @@ const WindWidget: React.FC = () => {
                         <span className="text-xs font-semibold" style={{ color: bf.tone }}>
                           {bf.name}
                         </span>
-                        <span className="text-[10px] text-muted-foreground tabular-nums">
+                        <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
                           Bft {bf.level}
                         </span>
                       </div>
@@ -224,22 +229,22 @@ const WindWidget: React.FC = () => {
               </div>
 
               {/* Stats-rad under */}
-              <div className="relative mt-4 pt-3 flex justify-between text-sm" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
+              <div className="relative mt-5 pt-4 flex justify-between text-sm" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
                 <div className="flex flex-col items-center flex-1">
-                  <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Max</p>
-                  <p className="font-semibold tabular-nums">{meac.wind_max ?? "—"}<span className="text-xs text-muted-foreground ml-0.5">m/s</span></p>
+                  <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>Max</p>
+                  <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>{formatMsOrDash(meac.wind_max)}<span className="font-mono text-xs tracking-normal ml-1" style={{ color: "var(--slate-3, #45556c)" }}>m/s</span></p>
                 </div>
                 <div className="flex flex-col items-center flex-1" style={{ borderLeft: "1px solid var(--border, #e2e8f0)" }}>
-                  <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Medel</p>
-                  <p className="font-semibold tabular-nums">{meac.wind_avg ?? "—"}<span className="text-xs text-muted-foreground ml-0.5">m/s</span></p>
+                  <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>Medel</p>
+                  <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>{formatMsOrDash(meac.wind_avg)}<span className="font-mono text-xs tracking-normal ml-1" style={{ color: "var(--slate-3, #45556c)" }}>m/s</span></p>
                 </div>
                 <div className="flex flex-col items-center flex-1" style={{ borderLeft: "1px solid var(--border, #e2e8f0)" }}>
-                  <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Min</p>
-                  <p className="font-semibold tabular-nums">{meac.wind_min ?? "—"}<span className="text-xs text-muted-foreground ml-0.5">m/s</span></p>
+                  <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>Min</p>
+                  <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>{formatMsOrDash(meac.wind_min)}<span className="font-mono text-xs tracking-normal ml-1" style={{ color: "var(--slate-3, #45556c)" }}>m/s</span></p>
                 </div>
                 <div className="flex flex-col items-center flex-1" style={{ borderLeft: "1px solid var(--border, #e2e8f0)" }}>
-                  <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Temp</p>
-                  <p className="font-semibold tabular-nums">{meac.temp_c != null ? `${meac.temp_c}°` : "—"}</p>
+                  <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>Temp</p>
+                  <p className="data-num text-lg" style={{ color: "var(--ink-2, #0f172b)" }}>{meac.temp_c != null ? `${formatMs(meac.temp_c)}°` : "—"}</p>
                 </div>
               </div>
             </div>
@@ -247,29 +252,48 @@ const WindWidget: React.FC = () => {
 
           {/* Skistar stationer */}
           {(top || valley) && (
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { label: "Skistar Toppen", data: top },
-                { label: "Skistar Dalen", data: valley },
-              ].filter((s) => s.data).map((s) => (
-                <div key={s.label} className="border border-border rounded-lg p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    {s.label}
-                  </p>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-serif text-2xl font-bold tabular-nums">
-                      {s.data!.wind_ms ?? "—"}
-                    </span>
-                    <span className="text-muted-foreground text-xs">m/s</span>
-                    {s.data!.gust_ms != null && (
-                      <span className="text-muted-foreground text-xs">(by {s.data!.gust_ms})</span>
-                    )}
-                  </div>
-                  {s.data!.temp_c != null && (
-                    <p className="text-muted-foreground text-sm mt-1">{s.data!.temp_c}°C</p>
-                  )}
-                </div>
-              ))}
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: "Skistar Toppen", data: top },
+                  { label: "Skistar Dalen", data: valley },
+                ].filter((s) => s.data).map((s) => {
+                  const reading = s.data!;
+                  const color =
+                    reading.wind_ms == null
+                      ? "var(--ink-2, #0f172b)"
+                      : windThresholdColor(Math.max(reading.wind_ms, reading.gust_ms ?? 0));
+                  return (
+                    <div key={s.label} className="border border-[var(--border,#e2e8f0)] bg-white p-4">
+                      <p className="text-sm mb-2" style={{ color: "var(--slate-3, #45556c)" }}>
+                        {s.label}
+                        {skistar?.type === "forecast" && <> · Prognos</>}
+                      </p>
+                      <div className="flex flex-wrap items-baseline gap-x-1.5">
+                        <span className="data-num text-3xl leading-none" style={{ color }}>
+                          {reading.wind_ms ?? "—"}
+                        </span>
+                        <span className="font-mono text-xs" style={{ color: "var(--slate-3, #45556c)" }}>m/s</span>
+                        {reading.wind_dir && (
+                          <span className="font-mono text-xs" style={{ color: "var(--ink-2, #0f172b)" }}>
+                            från {compassFromEnglish(reading.wind_dir)}
+                          </span>
+                        )}
+                      </div>
+                      {reading.gust_ms != null && (
+                        <p className="font-mono text-xs mt-1" style={{ color: "var(--slate-3, #45556c)" }}>byar {reading.gust_ms} m/s</p>
+                      )}
+                      {reading.temp_c != null && (
+                        <p className="font-mono text-sm tabular-nums mt-2" style={{ color: "var(--slate-3, #45556c)" }}>{reading.temp_c} °C</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs" style={{ color: "var(--slate-3, #45556c)" }}>
+                {skistar?.type === "forecast" ? "Skistar-värdena är en prognos, inte en mätning" : "Källa: Skistar"}
+                {skistar?.updated ? ` · uppdaterad ${skistarUpdatedSv(skistar.updated)}` : ""}
+              </p>
             </div>
           )}
 

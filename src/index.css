@@ -18,7 +18,7 @@
 
   /* Accent-par: använd --accent för fill med vit text, --accent-strong för text-länkar */
   --accent: #3774a3;
-  --accent-strong: #2a5c82;
+  --accent-strong: #3774a3;
 
   /* Semantic signals — safety-banner/rules är amber (tvingande), inte blå (info) */
   --signal-safety: #b45309;
@@ -238,8 +238,13 @@
 .info-card-lift {
   transition: transform 0.25s ease;
 }
-.info-card-lift:hover {
-  transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+  .info-card-lift:hover {
+    transform: translateY(-2px);
+  }
+  .info-card-lift:hover .info-card-img {
+    transform: scale(1.05);
+  }
 }
 .info-card-lift .info-card-img {
   transition:
@@ -247,7 +252,6 @@
     filter 0.25s ease;
 }
 .info-card-lift:hover .info-card-img {
-  transform: scale(1.05);
   filter: brightness(1.04);
 }
 .info-card-lift .info-card-arrow {
@@ -282,4 +286,186 @@
 /* Dölj scrollbar på sub-nav */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Mallens grundtanke (docs/design-handoff) ────────────────────────────
+   Ljus redaktionell yta: vitt och #fafbfc, navy-text, slate-gråskalor och
+   hårlinjer. En accent (#3774a3) används sparsamt. Mono bara för datum,
+   tider, koordinater och mätvärden samt .badge. Inga mörka band eller texturer. */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sky: #fafbfc;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Tidigare höjdkurvstextur; mallen har inga texturer. Klassen finns kvar som neutral. */
+.topo {
+  position: relative;
+}
+
+/* Upphöjd yta enligt mallens --paper (ersätter det mörka bandet) */
+.band-ink {
+  background: #fafbfc;
+  color: var(--ink);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+/* Mallens eyebrow-sm: serif kursiv i slate */
+.section-index {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--slate);
+}
+
+/* Mallens .badge */
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-3);
+  background: #f1f4f8;
+  padding: 4px 8px;
+}
+
+/* Mallens .danger-card: varning i ljus bärnsten */
+.danger-card {
+  background: #fff8ee;
+  border: 1px solid #f3e0bd;
+  padding: 20px 22px;
+}
+.danger-card .ico {
+  color: #b07700;
+}
+
+/* Mätvärden: vind, temperatur, statistik */
+.data-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+/* Understrykning som sveper in vid hover/fokus */
+.link-sweep {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s var(--ease-out);
+}
+.link-sweep:hover,
+.link-sweep:focus-visible,
+a:hover .link-sweep,
+a:focus-visible .link-sweep {
+  background-size: 100% 1px;
+}
+
+/* Avslöjande vid scroll – bara där webbläsaren stödjer scroll-driven animationer */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal-scroll] {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Utskrift: säkerhets- och regelsidor skrivs ut och tas med i fält.
+   Bara innehållet, svart på vitt, utan navigering och dekor. */
+@media print {
+  @page {
+    margin: 15mm 14mm;
+  }
+
+  html,
+  body,
+  .dark {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  header,
+  footer,
+  nav[aria-label^="Undermeny"],
+  #mobile-menu,
+  a[href="#main"] {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal],
+  [data-reveal-scroll],
+  [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .topo::before {
+    display: none !important;
+  }
+
+  .sticky {
+    position: static !important;
+  }
+
+  main section.topo {
+    padding-top: 1rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  main section.topo > div:last-child[aria-hidden="true"] {
+    margin-top: 1.5rem !important;
+  }
+
+  /* Rutermarkörerna i listor och rubriker bär struktur och ska synas på papper */
+  main [aria-hidden="true"][style*="background"] {
+    background-color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* linkify-länkar (.break-words) visar redan URL:en som länktext */
+  main a[href^="http"]:not(.break-words)::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  /* Nödkontakter och kontaktkort ska inte delas mellan sidor */
+  table,
+  tr,
+  li,
+  figure,
+  img,
+  [style*="--signal-danger"],
+  [style*="--signal-safety"] {
+    break-inside: avoid;
+  }
 }

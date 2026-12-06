@@ -1,20 +1,68 @@
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
 import React from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
-import HeroBanner from "../../../blocks/hero-banner/hero-banner";
 import SEO from "../../../components/seo";
+import PageHero from "../../../components/page-hero";
 import { WindCompassWedge } from "../../../components/wind-compass-wedge";
-import { sites as localSites, type Site } from "../../../data/sites";
+import { hasPosition, sites as localSites, type Site } from "../../../data/sites";
 import { formatSweref99, formatWgs84 } from "../../../utils/coordinates";
-import { getPlaceholderImage } from "../../../utils/placeholder";
-import { windDirectionCaption } from "../../../utils/wind-direction";
+import {
+  isAllDirections,
+  windDirectionCaption,
+  windRangeShortSv,
+} from "../../../utils/wind-direction";
 import WeatherForecast from "../../../blocks/weather-forecast/weather-forecast";
 import Separator from "../../../components/separator";
 import { useLaunches } from "../../../hooks/useCMS";
 import { mapLaunchToSite } from "../../../lib/map-launch";
 import NotFoundView from "../../not-found-view";
+import PositionActions from "./position-actions";
+
+const UNVERIFIED_POSITION_TEXT =
+  "Position ej verifierad – kontrollera på plats / använd telefonens GPS vid larm";
+
+const PositionWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p
+    role="note"
+    className="danger-card font-sans text-[15px] font-semibold leading-snug text-[var(--ink-2,#0f172b)]"
+  >
+    {children}
+  </p>
+);
+
+const CoordinateBox: React.FC<{ position: Site["overview"]["position"] }> = ({ position }) => (
+  <div className="flex flex-col sm:flex-row font-sans border border-[var(--border,#e2e8f0)] bg-[#fafbfc]">
+    <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3">
+      <div className="text-sm text-[var(--slate-3)]">WGS84</div>
+      <div className="data-num text-[15px] text-[var(--ink-2)] select-all">
+        {formatWgs84(position.wgs84)}
+      </div>
+    </div>
+    {hasPosition(position.sweref99) && (
+      <div className="flex flex-col gap-1 flex-1 min-w-[10rem] px-4 py-3 border-t sm:border-t-0 sm:border-l border-[var(--border,#e2e8f0)]">
+        <div className="text-sm text-[var(--slate-3)]">Sweref99</div>
+        <div className="data-num text-[15px] text-[var(--ink-2)]">
+          {formatSweref99(position.sweref99)}
+        </div>
+      </div>
+    )}
+  </div>
+);
+
+const PositionDetails: React.FC<{ site: Site; position: Site["overview"]["position"] }> = ({ site, position }) => {
+  if (!hasPosition(position.wgs84)) {
+    return <PositionWarning>Position saknas – använd telefonens GPS vid larm</PositionWarning>;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {!site.positionVerified && <PositionWarning>{UNVERIFIED_POSITION_TEXT}</PositionWarning>}
+      <CoordinateBox position={position} />
+      <PositionActions position={position.wgs84} label={site.title} />
+    </div>
+  );
+};
 
 const SitesSingleView: React.FC = () => {
   let { slug } = useParams();
@@ -33,63 +81,72 @@ const SitesSingleView: React.FC = () => {
     return <NotFoundView />;
   }
   const { overview, description, risks, emergency } = sitesItem;
+  const isLanding = sitesItem.kind === "landningsplats";
   return (
-    <>
+    <div className="w-full">
       <SEO
         title={sitesItem.title}
         path={`/flyga-i-are/startplatser/${sitesItem.slug}`}
         description={
           (Array.isArray(description) ? description.join(" ") : (description as unknown as string))
             ?.slice?.(0, 155) ??
-          `Startplats ${sitesItem.title} i Åre — höjd, väderstreck, risker och åtkomst.`
+          `${sitesItem.category} ${sitesItem.title} i Åre — höjd, väderstreck, risker och åtkomst.`
         }
       />
-      <HeroBanner
-        imageUrl={
-          getPlaceholderImage(slug ?? "fallback") ??
-          `https://placehold.co/1920x1080?text=${sitesItem?.slug}`
-        }
-        alt={`${sitesItem.title} — startplats i Åre`}
-      />
-      <article className="mx-auto flex w-full max-w-6xl flex-col px-4 gap-8 pt-12 md:pt-[100px]">
-        <header className="flex flex-col gap-3.5">
-          <p className="font-serif text-2xl md:text-[32px] leading-none italic text-[var(--slate)]">
-            {sitesItem.category}
-          </p>
-          <h1 className="font-serif font-bold text-[40px] md:text-[64px] leading-none tracking-[-0.02em] text-[var(--ink-2)]">
-            {sitesItem.title}
-          </h1>
-        </header>
-        <div className="pt-4 md:pt-10 pl-0 md:pl-10">
+      <div className="flex h-40 md:h-60 w-full flex-col items-center justify-center gap-1 border-b border-[var(--border,#e2e8f0)] bg-[#fafbfc] px-4 text-center">
+        <span className="font-serif italic text-xl text-[var(--slate-3,#45556c)]">{sitesItem.title}</span>
+        <span className="text-sm text-[var(--slate-2,#64758c)]">Foto saknas</span>
+      </div>
+      <PageHero eyebrow={sitesItem.category} title={sitesItem.title} />
+      <article className="mx-auto flex w-full max-w-[1200px] flex-col px-4 md:px-10 gap-8">
+        <div className="flex flex-col gap-3">
+          <Link
+            to="/flyga-i-are/startplatser"
+            className="self-start text-sm text-[var(--ink-2,#0f172b)] hover:text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent,#3774a3)]"
+          >
+            <span aria-hidden="true">← </span>Alla startplatser
+          </Link>
+          <aside
+            aria-label="Nödläge"
+            className="danger-card flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+          >
+            <p className="font-sans text-base text-[var(--ink-2,#0f172b)]">
+              Vid olycka ring{" "}
+              <a
+                href={`tel:${emergency.phoneNumber}`}
+                className="data-num font-semibold underline underline-offset-4 text-[var(--signal-danger,#dc2626)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--signal-danger,#dc2626)]"
+              >
+                {emergency.phoneNumber}
+              </a>
+              {!sitesItem.positionVerified && (
+                <span className="text-[var(--slate-3,#45556c)]"> · position ej verifierad</span>
+              )}
+            </p>
+            <a
+              href="#nodinformation"
+              className="text-sm text-[var(--ink-2,#0f172b)] underline underline-offset-4 hover:text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
+            >
+              Position och larminstruktion <span aria-hidden="true">↓</span>
+            </a>
+          </aside>
+        </div>
+        <div>
           <div className="flex w-full flex-col gap-12 lg:flex-row lg:gap-16 lg:items-start">
             <section className="flex flex-1 flex-col gap-8 lg:max-w-md">
               <h2 className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Översikt</h2>
               <div className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Position</h3>
-                  <div className="flex flex-wrap gap-4 font-sans">
-                    <div className="flex flex-col flex-1">
-                      <div className="italic font-serif text-[var(--ink-2)]">WGS84</div>
-                      <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
-                        {formatWgs84(overview.position.wgs84)}
-                      </div>
-                    </div>
-                    <div className="flex flex-col flex-1">
-                      <div className="italic font-serif text-[var(--ink-2)]">Sweref99</div>
-                      <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
-                        {formatSweref99(overview.position.sweref99)}
-                      </div>
-                    </div>
-                  </div>
+                  <PositionDetails site={sitesItem} position={overview.position} />
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Höjd</h3>
-                  <div className="flex flex-col gap-1 font-sans text-base text-[var(--slate)]">
+                  <div className="flex flex-col gap-1 font-sans text-base text-[var(--slate-3)]">
                     <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                       <div>
-                        Start ca{" "}
-                        <span className="tabular-nums">
+                        {isLanding ? "Höjd" : "Start"} ca{" "}
+                        <span className="data-num text-2xl text-[var(--ink-2)]">
                           {overview.altitude.takeoffMetersAboveSea.toLocaleString(
                             "sv-SE"
                           )}{" "}
@@ -97,33 +154,49 @@ const SitesSingleView: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-                      <div>
-                        Höjd över landning ca{" "}
-                        <span className="tabular-nums">
-                          {overview.altitude.heightAboveLandingApproxMeters.toLocaleString(
-                            "sv-SE"
-                          )}{" "}
-                          m
-                        </span>
+                    {!isLanding && (
+                      <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                        <div>
+                          Höjd över landning ca{" "}
+                          <span className="data-num text-2xl text-[var(--ink-2)]">
+                            {overview.altitude.heightAboveLandingApproxMeters.toLocaleString(
+                              "sv-SE"
+                            )}{" "}
+                            m
+                          </span>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Optimala vindförhållanden</h3>
-                  <div className="flex flex-row items-center gap-3">
-                    <WindCompassWedge
-                      minDeg={overview.wind.directionRange.min}
-                      maxDeg={overview.wind.directionRange.max}
-                      size="md"
-                      useLabels
-                    />
+                  <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">
+                    {isLanding ? "Vindriktningar" : "Optimala vindförhållanden"}
+                  </h3>
+                  <div className="flex flex-row items-center gap-4">
+                    <span className="shrink-0 rounded-full border border-[var(--border,#e2e8f0)] bg-[#fafbfc] p-1.5 [&_svg]:size-[104px]">
+                      <WindCompassWedge
+                        minDeg={overview.wind.directionRange.min}
+                        maxDeg={overview.wind.directionRange.max}
+                        size="md"
+                        useLabels
+                      />
+                    </span>
                     <p className="font-sans text-base text-[var(--slate)] min-w-0">
-                      {windDirectionCaption(
-                        overview.wind.directionRange.min,
-                        overview.wind.directionRange.max
+                      {isAllDirections(overview.wind.directionRange.min, overview.wind.directionRange.max)
+                        ? "Alla riktningar"
+                        : `Vind från ${windDirectionCaption(
+                            overview.wind.directionRange.min,
+                            overview.wind.directionRange.max
+                          ).toLowerCase()} (${windRangeShortSv(
+                            overview.wind.directionRange.min,
+                            overview.wind.directionRange.max
+                          )})`}
+                      {!isAllDirections(overview.wind.directionRange.min, overview.wind.directionRange.max) && (
+                        <span className="block text-sm text-[var(--slate-3)]">
+                          Sektorn visar varifrån vinden kommer, pilen vart den blåser.
+                        </span>
                       )}
                     </p>
                   </div>
@@ -167,7 +240,7 @@ const SitesSingleView: React.FC = () => {
                     <li key={i} className="flex gap-2 items-start">
                       <span
                         aria-hidden="true"
-                        className="w-3 h-px shrink-0 mt-[0.7em] bg-[var(--slate-2)]"
+                        className="w-3 h-px shrink-0 mt-[0.75em] bg-[var(--slate-2,#64758c)]"
                       />
                       {risk}
                     </li>
@@ -175,35 +248,35 @@ const SitesSingleView: React.FC = () => {
                 </ul>
               </section>
 
-              <section className="flex flex-col gap-4">
-                <h2 className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Nödinformation</h2>
+              <section
+                id="nodinformation"
+                aria-labelledby="nodinformation-rubrik"
+                className="flex scroll-mt-24 flex-col gap-4 border-l border-[var(--border,#e2e8f0)] pl-5 md:pl-6"
+              >
+                <h2 id="nodinformation-rubrik" className="font-serif font-bold text-[32px] leading-none text-[var(--ink-2)]">Nödinformation</h2>
                 <div className="flex flex-col gap-4 font-sans text-base text-[var(--slate)]">
                   <p>
                     Vid olycka ring{" "}
-                    <span className="tabular-nums">
+                    <a
+                      href={`tel:${emergency.phoneNumber}`}
+                      className="data-num font-semibold underline underline-offset-4 text-[var(--signal-danger,#dc2626)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--signal-danger,#dc2626)]"
+                    >
                       {emergency.phoneNumber}
-                    </span>
+                    </a>
                     . <br />
                     {emergency.locationInstruction}
                     <br />
-                    {emergency.contactNote}
+                    {emergency.contactNote}{" "}
+                    <Link
+                      to="/kontakt"
+                      className="underline underline-offset-4 text-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
+                    >
+                      Till Kontakt
+                    </Link>
                   </p>
                   <div className="flex flex-col gap-2">
                     <h3 className="font-serif font-bold text-base text-[var(--ink-2)]">Position</h3>
-                    <div className="flex flex-wrap gap-4 font-sans">
-                      <div className="flex flex-col flex-1">
-                        <div className="italic font-serif text-[var(--ink-2)]">WGS84</div>
-                        <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
-                          {formatWgs84(emergency.position.wgs84)}
-                        </div>
-                      </div>
-                      <div className="flex flex-col flex-1">
-                        <div className="italic font-serif text-[var(--ink-2)]">Sweref99</div>
-                        <div className="font-mono text-[14px] tabular-nums text-[var(--slate)]">
-                          {formatSweref99(emergency.position.sweref99)}
-                        </div>
-                      </div>
-                    </div>
+                    <PositionDetails site={sitesItem} position={emergency.position} />
                   </div>
                 </div>
               </section>
@@ -211,9 +284,12 @@ const SitesSingleView: React.FC = () => {
           </div>
         </div>
         <Separator />
-        <WeatherForecast location={sitesItem.title} />
+        <WeatherForecast
+          location={sitesItem.title}
+          position={hasPosition(overview.position.wgs84) ? overview.position.wgs84 : undefined}
+        />
       </article>
-    </>
+    </div>
   );
 };
 

@@ -1,4 +1,24 @@
-import type { TakeoffSite } from "../data/sites";
+import type { SiteCoordinate, TakeoffSite } from "../data/sites";
+
+const EMERGENCY_CONTACT_NOTE =
+  "Fler nödnummer (1177, Trafikverket vid kontaktledningar, flygledningen) finns under Nödkontakter på sidan Kontakt.";
+
+const isCoordinate = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
+// Saknas en del av ett koordinatpar räknas hela paret som saknat (0/0), så att
+// kartan och nödinformationen kan känna igen det med hasPosition().
+const mapPosition = (position: any): SiteCoordinate => {
+  const wgs84 =
+    isCoordinate(position?.wgs84Lat) && isCoordinate(position?.wgs84Lon)
+      ? { lat: position.wgs84Lat, lon: position.wgs84Lon }
+      : { lat: 0, lon: 0 };
+  const sweref99 =
+    isCoordinate(position?.sweref99Lat) && isCoordinate(position?.sweref99Lon)
+      ? { lat: position.sweref99Lat, lon: position.sweref99Lon }
+      : { lat: 0, lon: 0 };
+  return { wgs84, sweref99 };
+};
 
 /**
  * Maps a CMS Launches collection document to the frontend TakeoffSite shape.
@@ -16,6 +36,7 @@ export function mapLaunchToSite(launch: any): TakeoffSite {
     return "";
   };
 
+  const isLanding = launch.type === "Landning";
   const descriptionText = richTextToString(launch.description);
   const descriptions = descriptionText
     ? descriptionText.split("\n\n").filter(Boolean)
@@ -24,22 +45,15 @@ export function mapLaunchToSite(launch: any): TakeoffSite {
   return {
     id: launch.id?.toString() ?? launch.slug ?? "unknown",
     slug: launch.slug ?? launch.id?.toString() ?? "unknown",
-    kind: "startplats",
+    kind: isLanding ? "landningsplats" : "startplats",
     title: launch.name ?? "",
     excerpt: launch.excerpt ?? "",
-    category: "Startplats",
+    category: isLanding ? "Landningsplats" : "Startplats",
+    // CMS-positionerna är inte avstämda mot någon källa.
+    positionVerified: false,
     updatedAt: launch.updatedAt ?? new Date().toISOString(),
     overview: {
-      position: {
-        wgs84: {
-          lat: launch.position?.wgs84Lat ?? 0,
-          lon: launch.position?.wgs84Lon ?? 0,
-        },
-        sweref99: {
-          lat: launch.position?.sweref99Lat ?? 0,
-          lon: launch.position?.sweref99Lon ?? 0,
-        },
-      },
+      position: mapPosition(launch.position),
       altitude: {
         takeoffMetersAboveSea: launch.altitudeMeters ?? 0,
         heightAboveLandingApproxMeters: launch.heightAboveLanding ?? 0,
@@ -66,18 +80,8 @@ export function mapLaunchToSite(launch: any): TakeoffSite {
       locationInstruction: launch.emergencyLocation
         ? `Ange "${launch.emergencyLocation}"`
         : "Ange din position.",
-      contactNote:
-        "Klubbens kontaktperson för nödlägen finns under sektionen Nödlägen på webbplatsen.",
-      position: {
-        wgs84: {
-          lat: launch.position?.wgs84Lat ?? 0,
-          lon: launch.position?.wgs84Lon ?? 0,
-        },
-        sweref99: {
-          lat: launch.position?.sweref99Lat ?? 0,
-          lon: launch.position?.sweref99Lon ?? 0,
-        },
-      },
+      contactNote: EMERGENCY_CONTACT_NOTE,
+      position: mapPosition(launch.position),
     },
     content: descriptions.join("\n\n"),
   };
