@@ -171,7 +171,7 @@ const Header: React.FC = () => {
                     <Link
                       to={section.path}
                       aria-current={location.pathname === section.path ? "page" : undefined}
-                      className="flex flex-1 items-center min-h-[48px] py-3 text-base font-serif font-bold"
+                      className="flex flex-1 items-center min-h-[48px] py-3 font-sans text-sm aria-[current=page]:font-medium"
                       style={{ color: "var(--ink, #020618)" }}
                       onClick={closeMenu}
                     >
@@ -239,7 +239,7 @@ const Header: React.FC = () => {
           >
             <Link
               to="/bli-medlem"
-              className="flex items-center justify-center min-h-[52px] font-serif text-base text-white bg-black rounded-full w-full transition-colors hover:bg-[var(--ink-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="flex items-center justify-center min-h-[52px] font-serif text-sm text-white bg-black rounded-full w-full transition-colors hover:bg-[var(--ink-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               onClick={closeMenu}
             >
               Bli medlem →

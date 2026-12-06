@@ -60,9 +60,8 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
         <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
           {groups.map((group: any, gi: number) => (
             <div key={gi} className={gi > 0 ? "mt-16 pt-6" : ""} style={gi > 0 ? { borderTop: "1px solid var(--border, #e2e8f0)" } : undefined}>
-              <span className="section-index" aria-hidden="true">{String(gi + 1).padStart(2, "0")}</span>
               <h2
-                className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8"
+                className="font-serif font-bold text-[26px] leading-8 tracking-[-0.01em] mb-8"
                 style={{ color: "var(--ink-2, #0f172b)" }}
               >
                 {group.heading}
@@ -82,7 +81,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
                   <ul className="max-w-[68ch] flex flex-col gap-2">
                     {section.items.map((item: string, j: number) => (
                       <li key={j} className="flex gap-3 items-baseline text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
-                        <span className="shrink-0 w-[6px] h-[6px] rotate-45 -translate-y-px" style={{ background: "var(--accent, #3774a3)" }} aria-hidden="true" />
+                        <span className="shrink-0 w-[6px] h-[6px] rotate-45 -translate-y-px" style={{ background: "var(--slate-2, #64758c)" }} aria-hidden="true" />
                         {item}
                       </li>
                     ))}
@@ -96,10 +95,10 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
         {livePage.links?.length > 0 && (
           <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
             <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
-              <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
+              <h2 className="font-serif font-bold text-[26px] leading-8 tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
               <div className="flex flex-col gap-3">
                 {livePage.links.map((link: any) => (
-                  <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                  <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent,#3774a3)]">
                     {link.label}{opensNewTab(link.url) && externalLinkLabel}
                   </a>
                 ))}
@@ -143,7 +142,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
               <ul key={`ul-${out.length}`} className="max-w-[68ch] flex flex-col gap-2 mb-5" style={{ color: "var(--slate-3, #45556c)" }}>
                 {listBuf.map((item, j) => (
                   <li key={j} className="flex gap-3 items-baseline text-base md:text-[17px] leading-relaxed">
-                    <span className="shrink-0 w-[6px] h-[6px] rotate-45 -translate-y-[2px]" style={{ background: "var(--accent, #3774a3)" }} aria-hidden="true" />
+                    <span className="shrink-0 w-[6px] h-[6px] rotate-45 -translate-y-[2px]" style={{ background: "var(--slate-2, #64758c)" }} aria-hidden="true" />
                     {item}
                   </li>
                 ))}
@@ -152,7 +151,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             listBuf = [];
           };
 
-          const linkClass = "underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]";
+          const linkClass = "underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent,#3774a3)]";
           const linkify = (text: string): React.ReactNode[] =>
             tokenizeText(text).map((token, k) => {
               switch (token.type) {
@@ -160,7 +159,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
                   return token.value;
                 case "tel":
                   return (
-                    <a key={k} href={token.href} className="font-mono tabular-nums text-[0.94em] px-1 -mx-0.5 underline underline-offset-4 decoration-1 whitespace-nowrap text-[var(--ink,#020618)] bg-[var(--sky,#eef4f8)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                    <a key={k} href={token.href} className="font-mono tabular-nums text-[0.94em] px-1 -mx-0.5 underline underline-offset-4 decoration-1 whitespace-nowrap text-[var(--ink,#020618)] bg-[var(--sky,#fafbfc)] transition-colors hover:text-[var(--accent,#3774a3)]">
                       {token.value}
                     </a>
                   );
@@ -189,7 +188,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             const isHeading = i > 0 && !hasUrl && trimmed.length < 60 && !trimmed.includes(". ") && !trimmed.includes(": ") && !/[.!?]$/.test(trimmed);
             if (isHeading) {
               out.push(
-                <h2 key={i} className="flex items-center gap-3 font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-12 mb-4 pt-6 border-t border-[var(--border,#e2e8f0)] first:mt-0 first:pt-0 first:border-t-0" style={{ color: "var(--ink-2, #0f172b)" }}>
+                <h2 key={i} className="flex items-center gap-3 font-serif font-bold text-[26px] leading-8 tracking-[-0.01em] mt-12 mb-4 pt-6 border-t border-[var(--border,#e2e8f0)] first:mt-0 first:pt-0 first:border-t-0" style={{ color: "var(--ink-2, #0f172b)" }}>
                   <span className="shrink-0 w-[7px] h-[7px] rotate-45" style={{ background: "var(--accent, #3774a3)" }} aria-hidden="true" />
                   {trimmed}
                 </h2>
@@ -210,10 +209,10 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
       {livePage.links?.length > 0 && (
         <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
           <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
-            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
+            <h2 className="font-serif font-bold text-[26px] leading-8 tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
             <div className="flex flex-col gap-3">
               {livePage.links.map((link: any) => (
-                <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent,#3774a3)]">
                   {link.label}{opensNewTab(link.url) && externalLinkLabel}
                 </a>
               ))}

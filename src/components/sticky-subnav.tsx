@@ -12,10 +12,10 @@ type SubnavChild = { label: string; path: string; hidden?: boolean; external?: b
 const FADE_PX = 40;
 
 const linkClass =
-  "inline-flex items-center px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-1";
+  "inline-flex items-center px-1 py-1.5 font-sans text-sm border-b-2 transition-colors whitespace-nowrap hover:text-[var(--accent,#3774a3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-1";
 
 const arrowClass =
-  "absolute top-1/2 -translate-y-1/2 z-10 grid place-items-center w-8 h-8 rounded-full bg-white border border-[var(--border,#e2e8f0)] text-[var(--ink-2,#0f172b)] transition-colors hover:border-[var(--ink-2,#0f172b)]";
+  "absolute top-1/2 -translate-y-1/2 z-10 grid place-items-center w-8 h-8 bg-white border border-[var(--border,#e2e8f0)] text-[var(--ink-2,#0f172b)] transition-colors hover:border-[var(--ink-2,#0f172b)]";
 
 /**
  * Sticky sub-nav som ligger direkt under huvudheadern. Används på djupa
@@ -103,9 +103,7 @@ const StickySubnav: React.FC<Props> = ({ sectionPath }) => {
       className="sticky z-30 w-full"
       style={{
         top: "var(--header-height, 64px)",
-        background: "rgba(255,255,255,0.88)",
-        backdropFilter: "blur(10px)",
-        WebkitBackdropFilter: "blur(10px)",
+        background: "#fff",
         borderBottom: "1px solid var(--border, #e2e8f0)",
       }}
       aria-label={`Undermeny för ${section?.label ?? "sektion"}`}
@@ -124,7 +122,7 @@ const StickySubnav: React.FC<Props> = ({ sectionPath }) => {
         )}
         <ul
           ref={listRef}
-          className="flex gap-1 md:gap-2 overflow-x-auto py-2 -mx-2 px-2 scrollbar-none"
+          className="flex gap-5 md:gap-7 overflow-x-auto py-2 -mx-2 px-2 scrollbar-none"
           style={{ scrollbarWidth: "none", maskImage: mask, WebkitMaskImage: mask }}
           onKeyDown={onKeyDown}
         >
@@ -137,11 +135,7 @@ const StickySubnav: React.FC<Props> = ({ sectionPath }) => {
                 <Link
                   to={item.path}
                   aria-current={exact ? "page" : within ? "true" : undefined}
-                  className={linkClass}
-                  style={{
-                    color: active ? "#fff" : item.path === sectionPath ? "var(--ink-2, #0f172b)" : "var(--slate-3, #45556c)",
-                    background: active ? "var(--accent, #3774a3)" : "transparent",
-                  }}
+                  className={`${linkClass} ${active ? "font-semibold text-[var(--ink,#020618)] border-[var(--ink,#020618)]" : "text-[var(--slate-3,#45556c)] border-transparent"}`}
                 >
                   {item.label}
                 </Link>

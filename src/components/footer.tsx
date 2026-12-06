@@ -48,7 +48,7 @@ const Footer: React.FC = () => {
             <button
               type="button"
               onClick={scrollTop}
-              className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-semibold transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 rounded-full px-3 py-2"
+              className="inline-flex items-center gap-2 text-sm transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 rounded-full px-3 py-2"
               style={{ color: "var(--slate-3, #45556c)" }}
               aria-label="Tillbaka till toppen"
             >
@@ -105,7 +105,7 @@ const Footer: React.FC = () => {
             <div className="flex items-center gap-2 mt-2">
               <a
                 href={`mailto:${contactInfo.email}`}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f5f7fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f1f4f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="E-post till klubben"
               >
@@ -115,7 +115,7 @@ const Footer: React.FC = () => {
                 href={contactInfo.facebook.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f5f7fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f1f4f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="Klubbens Facebook-grupp"
               >
@@ -125,7 +125,7 @@ const Footer: React.FC = () => {
                 href={contactInfo.youtube.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f5f7fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#f1f4f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="Klubbens YouTube-kanal"
               >
@@ -144,7 +144,7 @@ const Footer: React.FC = () => {
           }}
         >
           <span>&copy; 2026 Åre Skärm- och Drakflygklubb</span>
-          <span className="tabular-nums font-mono">Org.nr 893203-0847 &middot; info@flygare.nu</span>
+          <span className="tabular-nums">Org.nr 893203-0847 &middot; info@flygare.nu</span>
         </div>
       </div>
     </footer>

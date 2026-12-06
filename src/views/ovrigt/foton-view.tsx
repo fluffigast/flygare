@@ -37,8 +37,8 @@ const FotonView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>}
         {!loading && (photos as any[]).length === 0 && (
-          <p className="topo flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
-            <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--accent,#3774a3)]" aria-hidden="true" />
+          <p className="flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
+            <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--slate-2,#64758c)]" aria-hidden="true" />
             Inga foton publicerade ännu.
             <Link to="/nyheter" className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>Senaste nytt &rarr;</Link>
           </p>

@@ -39,11 +39,10 @@ const OvrigtView: React.FC = () => (
 
     <section className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 md:pb-24">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-        {TOPICS.map((topic, ti) => {
+        {TOPICS.map((topic) => {
           const content = (
             <>
-              <span className="section-index mb-4" aria-hidden="true">{String(ti + 1).padStart(2, "0")}</span>
-              <h2 className="font-serif font-bold text-[22px] md:text-[26px] leading-tight mb-3 flex items-baseline gap-2" style={{ color: "var(--ink-2, #0f172b)" }}>
+              <h2 className="font-serif font-bold text-[22px] leading-[26px] mb-3 flex items-baseline gap-2 text-[var(--ink-2,#0f172b)] transition-colors group-hover:text-[var(--accent,#3774a3)]">
                 {topic.title}
                 {topic.href ? <><span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span></> : <span className="info-card-arrow" aria-hidden="true">→</span>}
               </h2>
@@ -52,7 +51,7 @@ const OvrigtView: React.FC = () => (
               </p>
             </>
           );
-          const className = "info-card-lift flex flex-col p-6 md:p-7 bg-[var(--paper,#fafbfc)] border border-[var(--border,#e2e8f0)] border-t-2 border-t-[var(--ink-2,#0f172b)] transition-colors hover:bg-white hover:border-t-[var(--accent,#3774a3)]";
+          const className = "group info-card-lift flex flex-col p-6 md:p-7 bg-[var(--paper,#fafbfc)] border border-[var(--border,#e2e8f0)] border-t-2 border-t-[var(--ink-2,#0f172b)] transition-colors hover:bg-white hover:border-t-[var(--accent,#3774a3)]";
           return topic.href ? (
             <a key={topic.title} href={topic.href} target="_blank" rel="noopener noreferrer" className={className}>
               {content}
