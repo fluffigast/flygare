@@ -47,7 +47,7 @@ const OmView: React.FC = () => {
       <SubnavGrid sectionPath="/om" />
 
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-6">
-        <p className="text-base leading-relaxed mb-16" style={{ color: "var(--slate, #62748e)" }}>
+        <p className="text-base leading-relaxed whitespace-pre-line mb-16" style={{ color: "var(--slate, #62748e)" }}>
           {historyText}
         </p>
 

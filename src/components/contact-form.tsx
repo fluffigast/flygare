@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { MailIcon } from "lucide-react";
-import { contactInfo } from "../data/contact";
 
 /**
  * Kontaktformulär. Just nu använder det en mailto-fallback så inget
  * backend-stöd behövs. När CMS/SMTP är på plats bytt action till
  * /api/contact eller motsvarande endpoint.
  */
-const ContactForm: React.FC = () => {
+const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -16,14 +15,13 @@ const ContactForm: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const body = `Namn: ${name}\nE-post: ${email}\n\n${message}`;
-    const mailto = `mailto:${contactInfo.email}?subject=${encodeURIComponent(subject || "Fråga till klubben")}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject || "Fråga till klubben")}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
   };
 
   const inputStyle: React.CSSProperties = {
     background: "#fff",
     border: "1px solid var(--border, #e2e8f0)",
-    borderRadius: "var(--radius, 10px)",
     color: "var(--ink-2, #0f172b)",
   };
 
@@ -65,7 +63,7 @@ const ContactForm: React.FC = () => {
       </div>
       <label className="flex flex-col gap-1.5">
         <span className="text-xs uppercase tracking-wider font-semibold" style={{ color: "var(--slate, #62748e)" }}>
-          Ämne
+          Ämne <span className="normal-case tracking-normal font-normal">(valfritt)</span>
         </span>
         <input
           type="text"
@@ -95,10 +93,7 @@ const ContactForm: React.FC = () => {
         <button
           type="submit"
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white transition-all hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
-          style={{
-            background: "var(--accent, #3774a3)",
-            boxShadow: "var(--shadow-card, 0 1px 3px rgba(2,6,23,0.06), 0 8px 24px rgba(2,6,23,0.07))",
-          }}
+          style={{ background: "var(--accent, #3774a3)" }}
         >
           <MailIcon size={16} strokeWidth={1.8} />
           Skicka meddelande

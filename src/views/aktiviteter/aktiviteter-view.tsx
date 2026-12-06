@@ -7,6 +7,14 @@ import SEO from "../../components/seo";
 import SubnavGrid from "../../components/subnav-grid";
 import PageHero from "../../components/page-hero";
 
+// Samma etiketter som select-options för `type` i cms/src/collections/Activities.ts.
+const TYPE_LABELS: Record<string, string> = {
+  kalender: "Kalender",
+  klubbresa: "Klubbresa",
+  arsmote: "Årsmöte",
+  ovrigt: "Övrigt",
+};
+
 const AktiviteterView: React.FC = () => {
   const { data: activities, loading } = useActivities([]);
 
@@ -42,11 +50,11 @@ const AktiviteterView: React.FC = () => {
                 <h3 className="font-serif font-bold text-base group-hover:opacity-80 transition-opacity" style={{ color: "var(--ink, #020618)" }}>
                   {activity.title}
                 </h3>
-                <span className="text-xs px-2 py-0.5" style={{ background: "var(--paper, #fafbfc)", color: "var(--hero-accent, #3774a3)" }}>
-                  {activity.type}
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]" style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}>
+                  {TYPE_LABELS[activity.type] ?? activity.type}
                 </span>
               </div>
-              <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>
+              <p className="text-sm font-mono tabular-nums" style={{ color: "var(--slate, #62748e)" }}>
                 {activity.date ? format(new Date(activity.date), "d MMMM yyyy", { locale: sv }) : ""}
               </p>
             </Link>

@@ -35,12 +35,12 @@ const OvrigtView: React.FC = () => (
       description="Foton, dokumentarkiv och länkar till Skärmflygförbundet för Åre Skärm- och Drakflygklubb."
     />
     <section className="relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-16 pb-6 md:pb-8">
-      <p className="font-serif italic text-base md:text-lg" style={{ color: "var(--slate, #62748e)" }}>
+      <p className="font-serif italic leading-none mb-3.5" style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}>
         Övrigt
       </p>
       <h1
-        className="font-serif font-bold mt-1 leading-tight tracking-tight"
-        style={{ fontSize: "clamp(28px, 3.4vw, 44px)", color: "var(--ink-2, #0f172b)" }}
+        className="font-serif font-bold leading-[0.96] tracking-tight"
+        style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
       >
         Material och länkar
       </h1>
@@ -64,7 +64,6 @@ const OvrigtView: React.FC = () => (
           const style = {
             background: "var(--paper, #fafbfc)",
             border: "1px solid var(--border, #e2e8f0)",
-            borderRadius: 10,
           };
           return topic.href ? (
             <a key={topic.title} href={topic.href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
