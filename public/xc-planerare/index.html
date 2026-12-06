@@ -158,6 +158,55 @@ html,body{height:100%;overflow:hidden}
 .dlmenu .mhd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px 0}
 .modal{position:fixed;inset:0;z-index:50;background:rgb(0 0 0 / .6);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
 .mbox{background:var(--paper);border-radius:14px;padding:14px;width:min(520px,100%);display:grid;gap:10px}.mbox video{width:100%;max-height:60vh;border-radius:10px;background:#000;object-fit:cover}
+
+/* ── flygare.nu-designsystem ─────────────────────────────────────────────
+   Samma typsnitt, färger och former som resten av sajten: Source Serif 4 för
+   rubriker, Karla för text, JetBrains Mono för mätvärden; navy + accentblått,
+   skarpa hörn och hårlinjer. Funktionsfärgerna (ok/varning/stopp) behåller sin
+   betydelse. Ligger sist så att det vinner över prototypens regler. */
+:root{
+--bg:light-dark(#ffffff,#0b1220);--paper:light-dark(#ffffff,#0f172b);--ink:light-dark(#0f172b,#e7eef4);
+--muted:light-dark(#45556c,#9fb0c3);--line:light-dark(#e2e8f0,#22304a);--soft:light-dark(#f6f9fb,#131d33);
+--band:#0f172b;--accent:light-dark(#3774a3,#9fd0f5);--accent-strong:light-dark(#2a5c82,#9fd0f5);
+--route:light-dark(#0f172b,#9fd0f5);--sun:light-dark(#b45309,#f59e0b);--air:light-dark(#3774a3,#9fd0f5);
+--ok:light-dark(#16794a,#5fd396);--warn:light-dark(#b45309,#f5b046);--bad:light-dark(#b91c1c,#ff8a80);
+--serif:"Source Serif 4 Variable",Georgia,serif;--sans:"Karla Variable","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono Variable",ui-monospace,monospace}
+body{font-family:var(--sans)}
+h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+.big{font-family:var(--mono);font-weight:500;letter-spacing:-.03em;color:var(--ink)}.big small{font-family:var(--sans);letter-spacing:0}
+.card,.menu,.dlmenu,.mbox,.legend,.maperr,button,a.btn,input,select,textarea,.seg,.item,.warns li,.safe a,.hdr .alert,.chip,.bar,.mbox video{border-radius:0}
+.menu,.dlmenu{box-shadow:0 12px 40px rgb(2 6 23 / .14)}
+button{font-family:var(--sans);font-weight:600;background:var(--paper);border-color:var(--line)}
+button:hover{border-color:var(--ink)}
+button.pri,a.btn{background:var(--band);color:#fff;border-color:var(--band)}
+button.pri:hover,a.btn:hover{background:#020618}
+.seg button[aria-pressed=true]{background:var(--band)}
+label,.tools .sm,dt,th,.note,.legend,.meta,details summary{color:var(--muted)}
+label,.tools .sm,th,.dlmenu .mhd{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.tg,.check label,.menu label.tg{font-family:var(--sans);font-size:15px;letter-spacing:0;text-transform:none}
+dd,td.n,.wx td,.attr{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.chip{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px}
+.safe a{background:var(--soft);border-inline-start-width:3px}
+.item,.warns li{background:var(--soft);border-inline-start-width:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig:focus-visible{outline:2px solid var(--accent)}
+.hdr{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);min-height:52px}
+.hdr h1{font-size:22px;color:var(--ink)}
+.hdr .alert{background:color-mix(in srgb,var(--bad) 10%,var(--paper));color:var(--bad);border-inline-start:3px solid var(--bad);font-weight:600}
+.hdr .alert.ok{background:color-mix(in srgb,var(--ok) 10%,var(--paper));color:var(--ok);border-color:var(--ok)}
+.dlwrap>button{border:1px solid var(--band)}
+.tabs{gap:0;padding:0 8px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:transparent;color:var(--ink);border-bottom-color:var(--ink)}
+.side .big{font-size:38px}
+.wx td.me{outline-color:var(--accent);border-radius:0}
+input[type=range]{accent-color:var(--accent)}.tg input,.check input,.menu label.tg input{accent-color:var(--band)}
+label input,label select,label textarea,.tools .sm select{font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
+textarea{font-family:var(--mono)}
+@media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:6px;padding-block:8px}.hdr .alert{order:3;flex-basis:100%}.hdr .dlwrap{margin-inline-start:auto}}
+/* Inbäddad på flygare.nu: sidans PageHero bär titeln */
+html.embedded .hdr h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 <script src="stack.js"></script>
 </head>
@@ -198,7 +247,7 @@ html,body{height:100%;overflow:hidden}
     <nav class="tabs" role="tablist" id="tabs">
       <button type="button" data-tab="oversikt">Översikt</button><button type="button" data-tab="vind">Vind</button><button type="button" data-tab="ben">Ben</button><button type="button" data-tab="termik">Termik</button><button type="button" data-tab="luftrum">Luftrum</button><button type="button" data-tab="notam">NOTAM</button><button type="button" data-tab="uas">Drönare</button><button type="button" data-tab="rekord">Rekord</button><button type="button" data-tab="punkter">Punkter</button><button type="button" data-tab="spar">Spår</button><button type="button" data-tab="villkor">Väder &amp; tid</button><button type="button" data-tab="export">Export</button><button type="button" data-tab="check">Checklista</button>
     </nav>
-    <div class="panes">
+    <div class="panes" tabindex="0" role="region" aria-label="Flikinnehåll">
       <div class="pane" id="p-oversikt"><dl id="stats"></dl><ul class="warns" id="warns"></ul>
         <p class="note">Planeraren är ett hjälpmedel och ersätter inte din egen briefing. Den kontrollerar bara inläst underlag, vid den tidpunkt det lästes in. Kontrollera alltid gällande AIP, NOTAM och väder via LFV AROWeb samma dag som du flyger. Höjdgränser i AGL jämförs som om marken låg på havsnivå. Kartor: Esri, OpenTopoMap, OpenStreetMap; termik: thermal.kk7.ch; väder och höjd: Open-Meteo.</p></div>
       <div class="pane" id="p-vind">
