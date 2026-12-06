@@ -34,35 +34,40 @@ const BliMedlemView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10">
         {/* Price card */}
         <section
-          className="mt-8 md:mt-12 p-8 md:p-12 flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-16"
-          style={{
-            background: "var(--ink, #020618)",
-          }}
+          className="band-ink topo relative mt-8 md:mt-12 flex flex-col md:flex-row md:items-stretch"
+          style={{ "--topo-position": "left 40%", "--topo-opacity": 0.09 } as React.CSSProperties}
+          data-reveal
         >
-          <div className="flex flex-col gap-2 text-center md:text-left">
+          <div className="flex flex-col justify-center gap-3 text-center md:text-left p-8 md:p-12 md:pr-14 md:flex-1">
             <p
-              className="font-serif font-bold text-white"
-              style={{ fontSize: "clamp(48px, 5vw, 96px)", lineHeight: 0.96 }}
+              className="data-num text-white"
+              style={{ fontSize: "clamp(56px, 6vw, 104px)", lineHeight: 0.92 }}
               data-payload-field="price"
             >
               {membershipInfo.price?.replace(/ \/ år$/, "") ?? "600 kr"}
             </p>
-            <p className="text-white/60 text-sm" data-payload-field="validity">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-white/70" data-payload-field="validity">
               {membershipInfo.validity}
             </p>
           </div>
-          <div className="flex flex-col gap-4 items-center md:items-start">
+          <div
+            className="relative h-0 mx-6 md:mx-0 md:h-auto md:w-0 border-t border-dashed md:border-t-0 md:border-l border-white/30"
+            aria-hidden="true"
+          >
+            <span className="absolute left-[-36px] top-[-12px] md:left-[-12px] md:top-[-12px] w-6 h-6 rounded-full bg-[var(--background)]" />
+            <span className="absolute right-[-36px] top-[-12px] md:right-auto md:left-[-12px] md:top-auto md:bottom-[-12px] w-6 h-6 rounded-full bg-[var(--background)]" />
+          </div>
+          <div className="flex flex-col justify-center gap-4 items-center md:items-start p-8 md:p-12 md:pl-14">
             <a
               href={membershipInfo.shopUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-8 py-3 rounded-full text-sm font-semibold transition-all hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ink,#020618)]"
-              style={{ background: "var(--accent, #3774a3)", color: "#fff" }}
+              className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-semibold bg-[#9fd0f5] text-[#0f172b] transition-all hover:bg-white hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f172b]"
               data-payload-field="shopUrl"
             >
               Köp medlemskap &rarr;
             </a>
-            <p className="text-white/50 text-xs">
+            <p className="text-white/70 text-xs">
               Betalning sker via Svensk Flygnings webbshop
             </p>
           </div>
@@ -71,25 +76,29 @@ const BliMedlemView: React.FC = () => {
         {/* Benefits */}
         <section className="mt-16 md:mt-24">
           <div style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-6">
+            <span className="section-index" aria-hidden="true">01</span>
             <h2
-              className="font-serif font-bold text-xl md:text-[32px] leading-none mb-8"
+              className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Vad ingår i medlemskapet
             </h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {membershipInfo.benefits.map((benefit: any) => {
+            <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
+              {membershipInfo.benefits.map((benefit: any, bi: number) => {
                 const text = typeof benefit === "string" ? benefit : benefit?.text ?? "";
                 return (
                   <li
                     key={text}
-                    className="flex gap-3 items-baseline text-base leading-relaxed"
-                    style={{ color: "var(--slate, #62748e)" }}
+                    className="flex gap-4 items-baseline py-3 text-base leading-relaxed border-b border-[var(--border,#e2e8f0)]"
+                    style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     <span
-                      className="shrink-0 w-3 h-px mt-3"
-                      style={{ background: "var(--slate-2, #90a1b9)" }}
-                    />
+                      className="shrink-0 font-mono text-[11px] tabular-nums tracking-[0.08em]"
+                      style={{ color: "var(--accent-strong, #2a5c82)" }}
+                      aria-hidden="true"
+                    >
+                      {String(bi + 1).padStart(2, "0")}
+                    </span>
                     {text}
                   </li>
                 );
@@ -101,8 +110,9 @@ const BliMedlemView: React.FC = () => {
         {/* License requirements */}
         <section className="mt-16 md:mt-24">
           <div style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-6">
+            <span className="section-index" aria-hidden="true">02</span>
             <h2
-              className="font-serif font-bold text-xl md:text-[32px] leading-none mb-8"
+              className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Licenskrav
@@ -134,7 +144,7 @@ const BliMedlemView: React.FC = () => {
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     <span
-                      className="shrink-0 w-2 h-2 rounded-full mt-1.5"
+                      className="shrink-0 w-[7px] h-[7px] rotate-45 -translate-y-px"
                       style={{ background: "var(--accent, #3774a3)" }}
                       aria-hidden="true"
                     />
