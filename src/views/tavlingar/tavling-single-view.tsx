@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router";
 import { useCompetitions } from "../../hooks/useCMS";
 import PageView from "../page/page-view";
+import SEO from "../../components/seo";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -38,6 +39,7 @@ const TavlingSingleView: React.FC = () => {
 
   return (
     <div className="w-full">
+      <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
       <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
         <p
           className="font-serif italic leading-none mb-3.5"

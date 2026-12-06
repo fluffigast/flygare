@@ -42,7 +42,7 @@ const AktivitetSingleView: React.FC = () => {
   if (!activity) {
     return (
       <div className="w-full max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-16 flex flex-col gap-6">
-        <SEO title="Aktiviteten hittades inte" path={`/aktiviteter/${slug ?? ""}`} />
+        <SEO title="Aktiviteten hittades inte" path={`/aktiviteter/${slug ?? ""}`} noindex />
         <h1
           className="font-serif font-bold leading-[0.96] tracking-tight"
           style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}

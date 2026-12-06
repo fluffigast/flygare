@@ -18,6 +18,8 @@ export interface SEOProps {
   path?: string;
   /** "website" | "article" — påverkar OG-typ. */
   type?: "website" | "article";
+  /** Sidor som inte finns ska inte indexeras (SPA:n svarar 200 även då). */
+  noindex?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export const SEO: React.FC<SEOProps> = ({
   image = DEFAULT_OG_IMAGE,
   path = "",
   type = "website",
+  noindex = false,
 }) => {
   const fullTitle = title ? `${title} – ${SITE_NAME}` : SITE_NAME;
   const url = `${SITE_URL}${path}`;
@@ -41,6 +44,7 @@ export const SEO: React.FC<SEOProps> = ({
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={url} />
+      {noindex && <meta name="robots" content="noindex" />}
 
       {/* Open Graph */}
       <meta property="og:type" content={type} />

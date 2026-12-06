@@ -30,7 +30,7 @@ const DataTable: React.FC<Props> = ({ columns, rows, zebra = true }) => (
     className="w-full overflow-x-auto"
     style={{
       border: "1px solid var(--border, #e2e8f0)",
-      borderRadius: "var(--radius, 10px)",
+      borderRadius: "var(--radius)",
     }}
   >
     <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>

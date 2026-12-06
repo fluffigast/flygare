@@ -6,7 +6,7 @@ const NotFoundView: React.FC = () => {
   const { pathname } = useLocation();
   return (
     <div className="w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-16 md:pt-24 pb-24 flex flex-col gap-6">
-      <SEO title="Sidan hittades inte" path={pathname} />
+      <SEO title="Sidan hittades inte" path={pathname} noindex />
       <h1
         className="font-serif font-bold leading-[0.96] tracking-tight"
         style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}

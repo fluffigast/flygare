@@ -67,12 +67,13 @@ const HomeView: React.FC = () => {
   const aboutText = richTextToString(liveSite.aboutText);
 
   return (
-    <div className="w-full overflow-x-hidden">
+    <div className="w-full overflow-x-clip">
       <SEO
         path="/"
         description="Skärm- och drakflyg från Åreskutan sedan 1976. 9 startplatser, aktivt klubbliv, tävlingar, distansflygning. Skandinaviens mest spektakulära flygplats."
       />
       <Header />
+      <main>
 
       {/* ═══ HERO ═══ */}
       <section
@@ -264,6 +265,7 @@ const HomeView: React.FC = () => {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );
