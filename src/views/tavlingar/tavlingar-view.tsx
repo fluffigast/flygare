@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router";
 import { competitions as localCompetitions } from "../../data/competitions";
 import { useCompetitions } from "../../hooks/useCMS";
 import SEO from "../../components/seo";
@@ -45,7 +46,13 @@ const TavlingarView: React.FC = () => {
           >
             <span className="section-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <div className="flex flex-wrap gap-x-4 gap-y-2 items-center mt-3 mb-2">
-              <h3 data-payload-field="name" className="font-serif font-bold text-2xl md:text-[28px] leading-tight" style={{ color: "var(--ink-2, #0f172b)" }}>{comp.name}</h3>
+              <h2 data-payload-field="name" className="font-serif font-bold text-2xl md:text-[28px] leading-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+                {comp.slug ? (
+                  <Link to={`/tavlingar/${comp.slug}`} className="link-sweep">{comp.name}</Link>
+                ) : (
+                  comp.name
+                )}
+              </h2>
               <span className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5" style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}>
                 {comp.status}
               </span>

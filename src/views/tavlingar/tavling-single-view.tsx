@@ -1,6 +1,7 @@
 import React from "react";
 import { useParams } from "react-router";
 import { useCompetitions } from "../../hooks/useCMS";
+import { competitions as localCompetitions } from "../../data/competitions";
 import PageView from "../page/page-view";
 import SEO from "../../components/seo";
 import PageHero from "../../components/page-hero";
@@ -19,10 +20,10 @@ function richTextToString(value: any): string {
 
 // Om en Competitions-rad har matchande slug: rendra tävlingsdetalj (namn,
 // beskrivning, ev. anmälan-länk, vinnare-tabell). Annars: falla tillbaka på
-// PageView så platshållar-sidan (pages.ts / seeded Pages-entry) visas.
+// PageView så platshållar-sidan (pages.ts / seeded Pages-entry) visas, eller 404.
 const TavlingSingleView: React.FC = () => {
   const { slug } = useParams();
-  const { data: competitions, loading } = useCompetitions([]);
+  const { data: competitions, loading } = useCompetitions([...localCompetitions]);
   const comp = (competitions as any[]).find((c) => c.slug === slug);
 
   if (loading) {
@@ -54,7 +55,7 @@ const TavlingSingleView: React.FC = () => {
         {paragraphs.length > 0 && (
           <div className="mb-10" data-payload-field="description">
             {paragraphs.map((p, i) => (
-              <p key={i} className="text-base leading-relaxed mb-4" style={{ color: "var(--slate-3, #45556c)" }}>
+              <p key={i} className="max-w-[68ch] text-base leading-relaxed mb-4" style={{ color: "var(--slate-3, #45556c)" }}>
                 {p}
               </p>
             ))}
@@ -81,7 +82,7 @@ const TavlingSingleView: React.FC = () => {
             >
               Regler
             </h2>
-            <ul className="flex flex-col gap-2 list-disc pl-5">
+            <ul className="max-w-[68ch] flex flex-col gap-2 list-disc pl-5">
               {comp.rules.map((r: any, i: number) => (
                 <li key={i} className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {r.text}
