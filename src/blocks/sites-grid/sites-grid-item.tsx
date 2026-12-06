@@ -18,11 +18,11 @@ const SitesGridItem: React.FC<SitesGridItemProps> = ({ site }) => {
           className="w-full aspect-3/4 object-cover"
         />
       </Link>
-      <div className="p-4 flex flex-col gap-2">
+      <div className="pt-5 flex flex-col gap-2">
         <Link to={`/flyga-i-are/startplatser/${site.slug}`} key={site.id}>
-          <h3>{title}</h3>
+          <h3 className="font-serif font-bold text-2xl md:text-[32px] leading-none text-[var(--ink)]">{title}</h3>
         </Link>
-        <p className="text-muted-foreground">{excerpt}</p>
+        <p className="text-base text-[var(--slate)]">{excerpt}</p>
       </div>
     </article>
   );

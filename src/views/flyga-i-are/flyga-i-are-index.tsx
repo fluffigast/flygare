@@ -102,8 +102,8 @@ const FlyingGuideIndex: React.FC = () => {
           Flyga i Åre
         </p>
         <h1
-          className="font-serif font-bold mt-2 leading-tight tracking-tight"
-          style={{ fontSize: "clamp(36px, 5vw, 60px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
+          className="font-serif font-bold mt-2 leading-[0.96]"
+          style={{ fontSize: "clamp(40px, 6vw, 96px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
         >
           Allt du behöver veta innan du startar
         </h1>
@@ -128,7 +128,6 @@ const FlyingGuideIndex: React.FC = () => {
                 style={{
                   background: isSafety ? "var(--hero-accent, #3774a3)" : "var(--paper, #fafbfc)",
                   border: `1px solid ${isSafety ? "var(--hero-accent, #3774a3)" : "var(--border, #e2e8f0)"}`,
-                  borderRadius: 10,
                   color: isSafety ? "#fff" : undefined,
                   // @ts-expect-error — CSS custom property
                   "--tw-ring-color": "var(--hero-accent, #3774a3)",
@@ -154,14 +153,14 @@ const FlyingGuideIndex: React.FC = () => {
                   </span>
                 </div>
                 <h2
-                  className="font-serif font-bold text-xl md:text-[22px] leading-snug tracking-tight"
+                  className="font-serif font-bold text-xl md:text-[26px] leading-none"
                   style={{ color: isSafety ? "#fff" : "var(--ink-2, #0f172b)" }}
                 >
                   {topic.title}
                 </h2>
                 <p
                   className="text-sm leading-relaxed"
-                  style={{ color: isSafety ? "rgba(255,255,255,0.86)" : "var(--slate-3, #45556c)" }}
+                  style={{ color: isSafety ? "#fff" : "var(--slate-3, #45556c)" }}
                 >
                   {topic.lead}
                 </p>

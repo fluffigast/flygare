@@ -369,11 +369,19 @@ const SitesMap: React.FC<SitesMapProps> = ({
       style: styleForBasemap(basemap),
       bounds,
       fitBoundsOptions: { padding: 56, maxZoom: 13, duration: 0 },
+      locale: {
+        "Map.Title": "Karta över startplatser i Åre",
+        "NavigationControl.ZoomIn": "Zooma in",
+        "NavigationControl.ZoomOut": "Zooma ut",
+        "NavigationControl.ResetBearing": "Återställ kartans riktning mot norr",
+        "AttributionControl.ToggleAttribution": "Visa eller dölj kartkällor",
+      },
     });
     mapRef.current = map;
     map.on("style.load", () => map.setProjection({ type: "mercator" }));
 
-    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    // Uppe till höger ligger luftrumspanelen, som annars täcker zoomknapparna.
+    map.addControl(new maplibregl.NavigationControl(), "bottom-right");
 
     let hoverPopup: maplibregl.Popup | null = null;
     let currentHoverFeatureKey: string | undefined;
@@ -519,6 +527,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
 
   return (
     <section
+      aria-label="Karta över startplatser i Åre"
       className={
         className ??
         "relative bg-muted w-full min-h-[min(70vh,28rem)] overflow-hidden border border-border"

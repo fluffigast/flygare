@@ -71,51 +71,12 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
     return () => { cancelled = true; };
   }, [items]);
 
-  // Fallback default items if API fails
-  const defaultItems: WeatherItem[] = [
-    {
-      day: "Tisdag",
-      date: new Date(2026, 1, 3),
-      windDirection: {
-        degrees: 0,
-        label: "Nordlig",
-      },
-      windStrength: "2-6 m/s",
-      temperature: "12°C",
-      precipitation: "0 mm",
-    },
-    {
-      day: "Onsdag",
-      date: new Date(2026, 1, 4),
-      windDirection: {
-        degrees: 270,
-        label: "Västlig",
-      },
-      windStrength: "3-7 m/s",
-      temperature: "10°C",
-      precipitation: "2 mm",
-    },
-    {
-      day: "Torsdag",
-      date: new Date(2026, 1, 5),
-      windDirection: {
-        degrees: 90,
-        label: "Östlig",
-      },
-      windStrength: "1-4 m/s",
-      temperature: "8°C",
-      precipitation: "5 mm",
-    },
-  ];
-
-  const displayItems = forecastItems.length > 0 ? forecastItems : defaultItems;
-
   return (
     <section className="flex flex-col gap-4">
       {/* Header */}
       <div className="flex flex-col gap-1">
         <p className="italic font-serif text-muted-foreground">Väder</p>
-        <h2 className="text-xl md:text-3xl font-semibold text-foreground">
+        <h2 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em] text-[var(--ink-2)]">
           Väderprognos för {location}
         </h2>
       </div>
@@ -130,7 +91,6 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
               style={{
                 background: "#fafbfc",
                 border: "1px solid var(--border, #e2e8f0)",
-                borderRadius: "var(--radius, 10px)",
                 minHeight: 220,
               }}
               aria-hidden="true"
@@ -147,21 +107,25 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
         </div>
       )}
 
-      {/* Error State — visa fallback-data med disclaimer i stället för tom ruta */}
+      {/* Ingen reservprognos vid fel: en påhittad prognos är farligare än ingen. */}
       {error && !loading && (
-        <p
-          className="text-xs"
-          style={{ color: "var(--slate, #62748e)" }}
-          role="status"
-        >
-          Kunde inte ladda live-data — visar senaste kända prognos.
+        <p className="text-base text-[var(--slate-3)]" role="status">
+          Prognosen från SMHI kunde inte hämtas just nu.{" "}
+          <a
+            href="https://www.smhi.se/q/%C3%85re/2726586"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 text-[var(--ink-2)]"
+          >
+            Se prognosen för Åre på smhi.se
+          </a>
         </p>
       )}
 
       {/* Forecast Items */}
-      {!loading && (
+      {!loading && !error && (
         <div className="flex flex-col md:flex-row gap-4 md:gap-5">
-          {displayItems.map((item, index) => (
+          {forecastItems.map((item, index) => (
             <div key={index} className="flex-1">
               <WeatherForecastItem {...item} />
             </div>

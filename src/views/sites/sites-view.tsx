@@ -57,9 +57,9 @@ const SitesView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-10 md:pt-12 pb-16 flex flex-col gap-10">
         <section className="max-w-[720px] flex flex-col gap-4">
           <p className="font-serif italic text-muted-foreground text-sm">Startplatser</p>
-          <h2 className="font-serif text-3xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h1 className="font-serif text-3xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
             {sitesIntro.title}
-          </h2>
+          </h1>
           <div className="flex flex-col gap-3 text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
             {sitesIntro.rules.map((rule, i) => (
               <p key={i}>{rule}</p>

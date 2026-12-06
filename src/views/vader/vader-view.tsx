@@ -22,11 +22,8 @@ const VaderView: React.FC = () => {
       />
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 mt-8 md:mt-12">
-        <div
-          className="pt-6"
-          style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
-        >
-          <h2 className="font-serif font-bold text-xl md:text-2xl tracking-tight mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>
+        <div>
+          <h2 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em] mb-6" style={{ color: "var(--ink-2, #0f172b)" }}>
             Vind nu — Holfuy live
           </h2>
           <HolfuyWidget />
@@ -72,7 +69,7 @@ const VaderView: React.FC = () => {
                 </p>
                 <p
                   className="text-xs font-mono truncate"
-                  style={{ color: "var(--slate-2, #90a1b9)" }}
+                  style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {(() => { try { return new URL(link.url).hostname; } catch { return link.url; } })()}
                 </p>

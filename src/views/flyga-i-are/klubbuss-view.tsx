@@ -18,7 +18,7 @@ const KlubbussView: React.FC = () => {
       <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
         <p className="font-serif italic text-lg" style={{ color: "var(--slate, #62748e)" }}>Flyga i Åre</p>
         <h1
-          className="font-serif font-bold leading-[0.96] tracking-tight mt-1"
+          className="font-serif font-bold leading-none mt-1"
           style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
         >
           Klubbuss & räddningsbåt
@@ -40,7 +40,7 @@ const KlubbussView: React.FC = () => {
               className="flex gap-3 items-baseline text-base leading-relaxed"
               style={{ color: "var(--slate-3, #45556c)" }}
             >
-              <span className="shrink-0 w-3 h-px mt-3" style={{ background: "var(--slate-2, #90a1b9)" }} />
+              <span aria-hidden="true" className="shrink-0 w-3 h-px mt-3" style={{ background: "var(--slate-2, #90a1b9)" }} />
               {rule.text}
             </li>
           ))}

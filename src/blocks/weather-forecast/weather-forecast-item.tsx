@@ -1,7 +1,7 @@
 import React from "react";
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
-import { NavigationIcon } from "lucide-react";
+import { ArrowDownIcon } from "lucide-react";
 
 export interface WeatherForecastItemProps {
   day: string;
@@ -52,12 +52,11 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
       style={{
         background: "#fafbfc",
         border: "1px solid var(--border, #e2e8f0)",
-        borderRadius: "var(--radius, 10px)",
       }}
     >
       {/* Day + Date */}
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-serif font-bold text-2xl leading-none" style={{ color: "var(--ink-2, #0f172b)" }}>
+        <h3 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
           {day}
         </h3>
         <p className="text-sm font-mono tabular-nums" style={{ color: "var(--slate, #62748e)" }}>
@@ -87,14 +86,16 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
           style={{
             background: "#fff",
             border: "1px solid var(--border, #e2e8f0)",
+            // degrees är "från"-riktning; ArrowDown pekar då dit vinden blåser,
+            // samma konvention som WindDirectionCompass.
             transform: `rotate(${windDirection.degrees}deg)`,
             transformOrigin: "center",
           }}
           aria-hidden="true"
         >
-          <NavigationIcon size={14} strokeWidth={1.8} style={{ color: "var(--ink-2, #0f172b)" }} />
+          <ArrowDownIcon size={16} strokeWidth={1.8} style={{ color: "var(--ink-2, #0f172b)" }} />
         </span>
-        <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+        <p className="text-base" style={{ color: "var(--slate-3, #45556c)" }}>
           {windDirection.label}
         </p>
       </div>
@@ -105,18 +106,18 @@ const WeatherForecastItem: React.FC<WeatherForecastItemProps> = ({
         style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
       >
         <div className="flex flex-col gap-0.5">
-          <p className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: "var(--slate, #62748e)" }}>
+          <p className="font-serif italic text-base" style={{ color: "var(--ink-2, #0f172b)" }}>
             Temp
           </p>
-          <p className="font-mono tabular-nums text-sm" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <p className="font-mono tabular-nums text-base" style={{ color: "var(--slate-3, #45556c)" }}>
             {temperature}
           </p>
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: "var(--slate, #62748e)" }}>
+          <p className="font-serif italic text-base" style={{ color: "var(--ink-2, #0f172b)" }}>
             Nederbörd
           </p>
-          <p className="font-mono tabular-nums text-sm" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <p className="font-mono tabular-nums text-base" style={{ color: "var(--slate-3, #45556c)" }}>
             {precipitation}
           </p>
         </div>
