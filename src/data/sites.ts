@@ -163,8 +163,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-08",
     overview: {
       position: {
-        wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7031060, lon: 405175 },
+        // OpenStreetMap node 14185049841 (free_flying:site=takeoff, "Hummeln") vid Mörvikshummeln.
+        wgs84: { lat: 63.4105, lon: 13.0837 },
+        sweref99: { lat: 7032758, lon: 404311 },
       },
       altitude: {
         takeoffMetersAboveSea: 920,
@@ -197,8 +198,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction:
         'Ange "Mörvikshummeln, startplats för skärmflyg, Åre."',
       position: {
-        wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7031060, lon: 405175 },
+        wgs84: { lat: 63.4105, lon: 13.0837 },
+        sweref99: { lat: 7032758, lon: 404311 },
       },
     },
   },
@@ -213,8 +214,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-20",
     overview: {
       position: {
-        wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7032826, lon: 403903 },
+        // OpenStreetMap way 1299143569 (free_flying:site=takeoff), 40 m från kabinbanans toppstation (1275 m).
+        wgs84: { lat: 63.4274, lon: 13.0818 },
+        sweref99: { lat: 7034644, lon: 404272 },
       },
       altitude: {
         takeoffMetersAboveSea: 1270,
@@ -243,8 +245,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Åre kabinbana toppstation, skärmflygstart."',
       position: {
-        wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7032826, lon: 403903 },
+        wgs84: { lat: 63.4274, lon: 13.0818 },
+        sweref99: { lat: 7034644, lon: 404272 },
       },
     },
   },
@@ -352,8 +354,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-10",
     overview: {
       position: {
-        wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7034516, lon: 403694 },
+        // OpenStreetMap node 14192262372 (free_flying:site=takeoff, "Röda rappet").
+        wgs84: { lat: 63.426, lon: 13.0681 },
+        sweref99: { lat: 7034508, lon: 403584 },
       },
       altitude: {
         takeoffMetersAboveSea: 950,
@@ -378,8 +381,8 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Röda Rappet Väst, Åreskutan."',
       position: {
-        wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7034516, lon: 403694 },
+        wgs84: { lat: 63.426, lon: 13.0681 },
+        sweref99: { lat: 7034508, lon: 403584 },
       },
     },
   },
@@ -441,11 +444,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     updatedAt: "2026-01-10",
     overview: {
       position: {
-        // Draklanda — södra stranden av Åresjön, väster om Åre torg.
-        // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
-        // TODO: verifieras av styrelsen (issue #10).
-        wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7031025, lon: 403749 },
+        // OpenStreetMap way 692182065 (free_flying:site=landing, "Draklanda"), 1,2 km väster om Åre torg.
+        wgs84: { lat: 63.4025, lon: 13.0543 },
+        sweref99: { lat: 7031912, lon: 402816 },
       },
       altitude: {
         takeoffMetersAboveSea: 380,
@@ -474,11 +475,9 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       ...baseEmergency,
       locationInstruction: 'Ange "Draklanda, landningsplats, Åre."',
       position: {
-        // Draklanda — södra stranden av Åresjön, väster om Åre torg.
-        // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
-        // TODO: verifieras av styrelsen (issue #10).
-        wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7031025, lon: 403749 },
+        // OpenStreetMap way 692182065 (free_flying:site=landing, "Draklanda"), 1,2 km väster om Åre torg.
+        wgs84: { lat: 63.4025, lon: 13.0543 },
+        sweref99: { lat: 7031912, lon: 402816 },
       },
     },
   },
