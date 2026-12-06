@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from "react";
+import {
+  WIND_THRESHOLD_LEGEND,
+  compassAbbrevSv,
+  formatMs,
+  windThresholdColor,
+} from "../../utils/wind-direction";
 
 type HolfuyReading = {
   stationName: string;
@@ -29,19 +35,8 @@ const STATIONS: Array<{ id: number; label: string; url: string }> = [
 const toMs = (kmh?: number): number | undefined =>
   kmh == null ? undefined : kmh / 3.6;
 
-const colorForMs = (ms?: number): string => {
-  if (ms == null) return "var(--slate, #62748e)";
-  if (ms >= 15) return "var(--signal-danger, #dc2626)";
-  if (ms >= 9) return "var(--signal-safety, #b45309)";
-  return "var(--signal-ok, #16a34a)";
-};
-
-const compass = (deg?: number): string => {
-  if (deg == null) return "";
-  const names = ["N", "NÖ", "Ö", "SÖ", "S", "SV", "V", "NV"];
-  const i = Math.round(deg / 45) % 8;
-  return names[i];
-};
+const compass = (deg?: number): string =>
+  deg == null ? "" : compassAbbrevSv(deg);
 
 /**
  * Live vind-widget som läser från Holfuy (via deras public JSON-endpoint).
@@ -159,7 +154,7 @@ const HolfuyWidget: React.FC = () => {
         {readings.map((r) => {
           const ms = toMs(r.windKmh);
           const gustMs = toMs(r.gustKmh);
-          const color = colorForMs(ms);
+          const color = ms == null ? windThresholdColor(null) : windThresholdColor(Math.max(ms, gustMs ?? 0));
           return (
             <a
               key={r.stationId}
@@ -188,9 +183,9 @@ const HolfuyWidget: React.FC = () => {
                     <p
                       className="data-num text-5xl md:text-[56px] leading-none"
                       style={{ color }}
-                      aria-label={`Vindstyrka ${ms.toFixed(1).replace(".", ",")} meter per sekund, ${compass(r.directionDeg)}`}
+                      aria-label={`Vindstyrka ${formatMs(ms)} meter per sekund${r.directionDeg != null ? `, från ${compass(r.directionDeg)}` : ""}`}
                     >
-                      {ms.toFixed(1).replace(".", ",")}
+                      {formatMs(ms)}
                       <span className="font-mono text-sm tracking-normal ml-1.5" style={{ color: "var(--slate-3, #45556c)" }}> m/s</span>
                     </p>
                     {r.directionDeg != null && (
@@ -218,8 +213,8 @@ const HolfuyWidget: React.FC = () => {
                           </g>
                           <circle cx="28" cy="28" r="2" fill="currentColor" />
                         </svg>
-                        <span className="font-mono text-xs" style={{ color: "var(--slate-3, #45556c)" }}>
-                          {compass(r.directionDeg)}
+                        <span className="font-mono text-xs" style={{ color: "var(--ink-2, #0f172b)" }}>
+                          från {compass(r.directionDeg)}
                         </span>
                       </span>
                     )}
@@ -243,10 +238,10 @@ const HolfuyWidget: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-3 border-t border-[var(--border,#e2e8f0)] font-mono text-sm tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
                     {gustMs != null && gustMs > (ms ?? 0) + 0.3 && (
-                      <span>byar {gustMs.toFixed(1).replace(".", ",")} m/s</span>
+                      <span>byar {formatMs(gustMs)} m/s</span>
                     )}
                     {r.temperatureC != null && (
-                      <span>{r.temperatureC.toFixed(1).replace(".", ",")}°C</span>
+                      <span>{formatMs(r.temperatureC)} °C</span>
                     )}
                   </div>
                 </>
@@ -259,6 +254,11 @@ const HolfuyWidget: React.FC = () => {
           );
         })}
       </div>
+      {readings.some((r) => r.windKmh != null) && (
+        <p className="text-xs" style={{ color: "var(--slate-3, #45556c)" }}>
+          Pilen visar vart vinden blåser. Färgen följer det högsta av medelvind och byar: {WIND_THRESHOLD_LEGEND}.
+        </p>
+      )}
       {stale && readings.some((r) => r.windKmh != null) && (
         <p className="text-xs" style={{ color: "var(--slate, #62748e)" }} role="status">
           Live-anrop misslyckades — visar cachad data.
