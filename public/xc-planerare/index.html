@@ -143,7 +143,7 @@ html,body{height:100%;overflow:hidden}
 .tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-start:6px;vertical-align:middle}
 .panes{flex:1;min-height:0;overflow:auto;padding:12px 14px;overscroll-behavior:contain}
 .pane{display:none;flex-direction:column;gap:10px}.pane.on{display:flex}
-.pane h3{margin-top:8px}
+.pane h2{font-size:21px;margin:8px 0 6px}
 .res{max-height:none}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax(0,54%)}.side{border-inline-start:0;border-top:1px solid var(--line)}
   .hdr h1{font-size:20px}.hdr .alert{font-size:12.5px}.side .big{font-size:30px}.safe{display:flex;overflow-x:auto;gap:6px}.safe li{flex:none}.safe a{grid-template-columns:auto auto}.safe span.d{display:none}
@@ -161,49 +161,61 @@ html,body{height:100%;overflow:hidden}
 
 /* ── flygare.nu-designsystem ─────────────────────────────────────────────
    Samma typsnitt, färger och former som resten av sajten: Source Serif 4 för
-   rubriker, Karla för text, JetBrains Mono för mätvärden; navy + accentblått,
-   skarpa hörn och hårlinjer. Funktionsfärgerna (ok/varning/stopp) behåller sin
-   betydelse. Ligger sist så att det vinner över prototypens regler. */
+   rubriker, Karla för all UI-text, JetBrains Mono bara för siffror, enheter,
+   tider och statusbrickor; vitt papper, bläck, skiffergrått, hårlinjer och
+   skarpa hörn. Accentblått sparsamt, en svart pill för huvudåtgärden.
+   Funktionsfärgerna (ok/varning/stopp) behåller sin betydelse i ljusa toner.
+   Ligger sist så att det vinner över prototypens regler. */
 :root{
---bg:light-dark(#ffffff,#0b1220);--paper:light-dark(#ffffff,#0f172b);--ink:light-dark(#0f172b,#e7eef4);
---muted:light-dark(#45556c,#9fb0c3);--line:light-dark(#e2e8f0,#22304a);--soft:light-dark(#f6f9fb,#131d33);
+--bg:light-dark(#ffffff,#0b1220);--paper:light-dark(#ffffff,#0f172b);--ink:light-dark(#020618,#e7eef4);--ink-2:light-dark(#0f172b,#e7eef4);
+--muted:light-dark(#45556c,#9fb0c3);--line:light-dark(#e2e8f0,#22304a);--soft:light-dark(#fafbfc,#131d33);--badge:light-dark(#f1f4f8,#1a2438);
 --band:#0f172b;--accent:light-dark(#3774a3,#9fd0f5);--accent-strong:light-dark(#2a5c82,#9fd0f5);
 --route:light-dark(#0f172b,#9fd0f5);--sun:light-dark(#b45309,#f59e0b);
---ok:light-dark(#16794a,#5fd396);--warn:light-dark(#b45309,#f5b046);--bad:light-dark(#b91c1c,#ff8a80);
+--ok:light-dark(#16794a,#5fd396);--warn:light-dark(#8a5d00,#f5c46b);--bad:light-dark(#b91c1c,#ff8a80);
+--ok-bg:light-dark(#eef7f1,#10261c);--ok-line:light-dark(#cfe6d8,#1f4a35);--warn-bg:light-dark(#fff8ee,#2a2110);--warn-line:light-dark(#f3e0bd,#5a4520);--warn-mark:light-dark(#b07700,#f5b046);
+--bad-bg:light-dark(#fdf2f2,#2a1517);--bad-line:light-dark(#f3cccc,#5a2a2c);
 --wind:light-dark(#3774a3,#9fd0f5);--wind-strong:light-dark(#2a5c82,#9fd0f5);--therm:light-dark(#d97706,#f5b046);
 --track:light-dark(#0f766e,#5eead4);--notam:light-dark(#a21caf,#f0abfc);--uas:light-dark(#45556c,#9fb0c3);--air-other:light-dark(#90a1b9,#64758c);--rst:light-dark(#b91c1c,#ff8a80);--air:light-dark(#2a5c82,#9fd0f5);
 --serif:"Source Serif 4 Variable",Georgia,serif;--sans:"Karla Variable","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono Variable",ui-monospace,monospace}
 body{font-family:var(--sans)}
-h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;color:var(--ink-2)}
 .big{font-family:var(--mono);font-weight:500;letter-spacing:-.03em;color:var(--ink)}.big small{font-family:var(--sans);letter-spacing:0}
 .card,.menu,.dlmenu,.mbox,.legend,.maperr,button,a.btn,input,select,textarea,.seg,.item,.warns li,.safe a,.hdr .alert,.chip,.bar,.mbox video{border-radius:0}
-.menu,.dlmenu{box-shadow:0 12px 40px rgb(2 6 23 / .14)}
-button{font-family:var(--sans);font-weight:600;background:var(--paper);border-color:var(--line)}
-button:hover{border-color:var(--ink)}
-button.pri,a.btn{background:var(--band);color:#fff;border-color:var(--band)}
-button.pri:hover,a.btn:hover{background:#020618}
-.seg button[aria-pressed=true]{background:var(--band)}
+.menu,.dlmenu{box-shadow:0 6px 20px rgb(2 6 23 / .08)}
+button,a.btn{font-family:var(--sans);font-size:14px;font-weight:500;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+button:hover,a.btn:hover{border-color:var(--ink-2)}
+button.pri{font-weight:600;background:var(--paper);color:var(--ink);border-color:var(--ink-2)}
+.hdr #dlTop{background:light-dark(#000,#fff);color:light-dark(#fff,#000);border-color:transparent;border-radius:999px;padding:0 20px}
+.hdr #dlTop:hover{background:light-dark(#0f172b,#e7eef4)}
+.seg button[aria-pressed=true],#addMode[aria-pressed=true]{background:var(--badge);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
 label,.tools .sm,dt,th,.note,.legend,.meta,details summary{color:var(--muted)}
-label,.tools .sm,th,.dlmenu .mhd{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+label,.tools .sm,th{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+.dlmenu .mhd{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--muted)}
 .tg,.check label,.menu label.tg{font-family:var(--sans);font-size:15px;letter-spacing:0;text-transform:none}
-dd,td.n,.wx td,.attr{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.chip{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px}
+dd,td.n,.wx td,.wx th{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.attr,.legend,.windynote{font-family:var(--sans)}
+.chip{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:2px;background:var(--badge);color:var(--muted)}
 .safe a{background:var(--soft);border-inline-start-width:3px}
 .item,.warns li{background:var(--soft);border-inline-start-width:3px}
+.warns li.rec{background:var(--soft)}
+.item pre{font-family:var(--mono)}
+.item.off,.item.off .meta{color:var(--muted)}
+.bar i{background:var(--accent)}
+.fig{background:var(--badge)}
+.warns li,.item.warn,.safe .warn,.maperr{border-inline-start-color:var(--warn-mark)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fig:focus-visible{outline:2px solid var(--accent)}
 .hdr{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);min-height:52px}
 .hdr h1{font-size:22px;color:var(--ink)}
-.hdr .alert{background:color-mix(in srgb,var(--bad) 10%,var(--paper));color:var(--bad);border-inline-start:3px solid var(--bad);font-weight:600}
-.hdr .alert.ok{background:color-mix(in srgb,var(--ok) 10%,var(--paper));color:var(--ok);border-color:var(--ok)}
-.dlwrap>button{border:1px solid var(--band)}
+.hdr .alert{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line);border-inline-start:3px solid var(--bad);font-weight:600}
+.hdr .alert.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line);border-inline-start-color:var(--ok)}
 .tabs{gap:0;padding:0 8px}
-.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected=true]{background:transparent;color:var(--ink);border-bottom-color:var(--ink)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font-family:var(--sans);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink);padding:0 8px}
+.tabs button:hover{color:var(--accent);border-color:transparent}
+.tabs button[aria-selected=true]{background:transparent;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .side .big{font-size:38px}
 .wx td.me{outline-color:var(--accent);border-radius:0}
-input[type=range]{accent-color:var(--accent)}.tg input,.check input,.menu label.tg input{accent-color:var(--band)}
+input[type=range]{accent-color:var(--accent)}.tg input,.check input,.menu label.tg input{accent-color:var(--ink-2)}
 label input,label select,label textarea,.tools .sm select{font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
 textarea{font-family:var(--mono)}
 @media(max-width:600px){.hdr{flex-wrap:wrap;row-gap:6px;padding-block:8px}.hdr .alert{order:3;flex-basis:100%}.hdr .dlwrap{margin-inline-start:auto}}
@@ -214,21 +226,20 @@ html.embedded .panes{overscroll-behavior:auto}
 html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg [data-leg]{touch-action:none}
 /* Kartan ligger alltid på ljusa tiles: bana, vind, luftrum och etiketter använder ljusa paletten även i mörkt läge */
 .fig .tl,.fig svg,.legend .sw{color-scheme:light}
-/* Mörkt läge har ljusa statusfärger – vit text på dem blir oläslig */
-.ok .chip,.warn .chip,.bad .chip,.none .chip{color:light-dark(#fff,#0b1220)}
+/* Statusbrickor som mallens .badge, med ljus ton för ok/varning/stopp */
+.ok .chip{background:var(--ok-bg);color:var(--ok)}.warn .chip{background:var(--warn-bg);color:var(--warn)}.bad .chip,.none .chip{background:var(--bad-bg);color:var(--bad)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hdr .alert.warn{background:color-mix(in srgb,var(--warn) 10%,var(--paper));color:var(--warn);border-color:var(--warn)}
-#addMode[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.hdr .alert.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line);border-inline-start-color:var(--warn-mark)}
 .side .head .dateline{flex-basis:100%;justify-content:flex-start;min-height:30px;padding:0;border:0;background:none;font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.02em;color:var(--ink);text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .side .head .dateline:hover{text-decoration-color:var(--ink)}
-.datewarn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 8px;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--warn) 10%,var(--paper));border-inline-start:3px solid var(--warn)}
+.datewarn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 8px;font-size:14px;color:var(--ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-inline-start:3px solid var(--warn-mark)}
 .datewarn[hidden]{display:none}.datewarn button{min-height:32px}
 .menu:focus{outline:none}.menu:focus-visible{outline:2px solid var(--accent)}
-.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 130px);padding:6px 6px 6px 12px;background:var(--band);color:#fff;font-size:14px;box-shadow:0 12px 40px rgb(2 6 23 / .2)}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 130px);padding:6px 6px 6px 12px;background:var(--band);color:#fff;font-size:14px;box-shadow:0 6px 20px rgb(2 6 23 / .12)}
 .toast[hidden]{display:none}.toast button{min-height:36px;background:transparent;color:#fff;border-color:#fff}.toast button[hidden]{display:none}
 .maphint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;max-width:80%;padding:10px 14px;background:rgb(15 23 43 / .88);color:#fff;font-size:15px;text-align:center;pointer-events:none}
 .maphint[hidden]{display:none}
-.windynote{position:absolute;left:8px;top:8px;z-index:7;padding:4px 8px;background:var(--band);color:#fff;font-family:var(--mono);font-size:12px;pointer-events:none}.windynote[hidden]{display:none}
+.windynote{position:absolute;left:8px;top:8px;z-index:7;padding:4px 8px;background:var(--band);color:#fff;font-size:13px;pointer-events:none}.windynote[hidden]{display:none}
 .legend[open]{max-height:calc(100% - 30px);overflow:auto;align-content:flex-start}
 .legend>div>span{display:inline-flex;align-items:center;gap:6px}.legend .sw{position:static;flex:none;width:30px;height:16px;cursor:auto}
 .tabs{position:relative}
@@ -296,7 +307,7 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
         <label class="tg"><input type="checkbox" id="useWx">Använd prognosen i tidsberäkningen</label>
         <label class="tg"><input type="checkbox" id="autoWx">Uppdatera automatiskt när banan ändras</label>
         <div id="wxRes"></div><div id="wxTable"></div></div>
-      <div class="pane" id="p-ben"><div class="scroll"><table class="stack" id="legs"></table></div><p class="note" id="legNote"></p></div>
+      <div class="pane" id="p-ben"><div class="scroll" tabindex="0" role="region" aria-label="Ben"><table class="stack" id="legs"></table></div><p class="note" id="legNote"></p></div>
       <div class="pane" id="p-termik">
         <p class="note">Inbäddat: kk7-termikpunkter för Jämtland (hotspots_kk7_all_all_jamtland_20261206) – kk7 har än så länge få flygningar här, så punkterna är glesa. kk7:s termiklager visas på kartan. För andra områden: öppna kk7, zooma så att banan syns, ladda ner "Currently visible hotspots" (GPX eller SeeYou thermals .cup) och läs in eller släpp filen på kartan.</p>
         <div class="row"><a class="btn" id="kk7Link" href="https://thermal.kk7.ch/" target="_blank" rel="noopener">Öppna kk7</a><label style="flex:2 1 180px">Termikpunkter (.gpx, .cup, .wpt, .csv)<input type="file" id="hotFile" accept=".gpx,.cup,.wpt,.csv,.txt"></label></div>
@@ -324,7 +335,7 @@ html.coop .fig{touch-action:pan-y}html.coop .fig svg [data-i],html.coop .fig svg
         <div class="row"><label>Användning<select id="useMode"><option value="fri">Fri flygning</option><option value="rekord">Rekordförsök</option><option value="tavling">Tävling</option></select></label><label>Standardradie (m)<input id="defR" inputmode="numeric"></label></div>
         <p class="note">Tom radie = standardradien. Radien hämtas från filen vid uppladdning (.xctsk, XCTrack-QR, .cup med ObsZone) och skrivs till .xctsk och .cup vid export.</p>
         <table class="wp stack" id="wps"></table>
-        <h3>Lägg till punkt</h3>
+        <h2>Lägg till punkt</h2>
         <div class="row"><label>Sätt<select id="addHow"><option value="c">Koordinat</option><option value="b">Bäring + distans från sista</option></select></label><label>Namn<input id="aN" placeholder="t.ex. Kullen"></label></div>
         <div class="row"><label id="lA">Lat (°)<input id="aA" inputmode="decimal"></label><label id="lB">Lon (°)<input id="aB" inputmode="decimal"></label><button class="pri" id="add" type="button">Lägg till</button></div>
         <p class="note" id="addErr"></p><p class="note">Höjd fylls i automatiskt från Open-Meteos höjddata när den saknas.</p></div>

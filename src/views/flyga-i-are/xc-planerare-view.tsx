@@ -20,7 +20,7 @@ const XcPlanerareView: React.FC = () => (
         href={XC_PLANNER_SRC}
         target="_blank"
         rel="noopener"
-        className="link-sweep font-mono text-xs uppercase tracking-[0.14em]"
+        className="link-sweep font-sans text-sm"
         style={{ color: "var(--accent-strong, #2a5c82)" }}
       >
         Öppna i helskärm ↗
