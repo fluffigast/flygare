@@ -65,7 +65,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.4089, lon: 13.0782 },
-        sweref99: { lat: 7038210, lon: 692480 },
+        sweref99: { lat: 7032588, lon: 404031 },
       },
       altitude: {
         takeoffMetersAboveSea: 1200,
@@ -99,7 +99,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Åreskutan, 1000-meter syd startplats."',
       position: {
         wgs84: { lat: 63.4089, lon: 13.0782 },
-        sweref99: { lat: 7038210, lon: 692480 },
+        sweref99: { lat: 7032588, lon: 404031 },
       },
     },
   },
@@ -115,7 +115,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.4142, lon: 13.071 },
-        sweref99: { lat: 7038780, lon: 691920 },
+        sweref99: { lat: 7033190, lon: 403689 },
       },
       altitude: {
         takeoffMetersAboveSea: 1180,
@@ -148,7 +148,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Åreskutan, Västerskutan nord startplats."',
       position: {
         wgs84: { lat: 63.4142, lon: 13.071 },
-        sweref99: { lat: 7038780, lon: 691920 },
+        sweref99: { lat: 7033190, lon: 403689 },
       },
     },
   },
@@ -164,7 +164,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7036950, lon: 694050 },
+        sweref99: { lat: 7031060, lon: 405175 },
       },
       altitude: {
         takeoffMetersAboveSea: 920,
@@ -198,7 +198,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
         'Ange "Mörvikshummeln, startplats för skärmflyg, Åre."',
       position: {
         wgs84: { lat: 63.3955, lon: 13.102 },
-        sweref99: { lat: 7036950, lon: 694050 },
+        sweref99: { lat: 7031060, lon: 405175 },
       },
     },
   },
@@ -214,7 +214,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7038450, lon: 692200 },
+        sweref99: { lat: 7032826, lon: 403903 },
       },
       altitude: {
         takeoffMetersAboveSea: 1270,
@@ -244,7 +244,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Åre kabinbana toppstation, skärmflygstart."',
       position: {
         wgs84: { lat: 63.411, lon: 13.0755 },
-        sweref99: { lat: 7038450, lon: 692200 },
+        sweref99: { lat: 7032826, lon: 403903 },
       },
     },
   },
@@ -260,7 +260,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.387, lon: 13.054 },
-        sweref99: { lat: 7035800, lon: 690600 },
+        sweref99: { lat: 7030186, lon: 402748 },
       },
       altitude: {
         takeoffMetersAboveSea: 780,
@@ -292,7 +292,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Tegefjäll, startplats skärmflyg, Jämtland."',
       position: {
         wgs84: { lat: 63.387, lon: 13.054 },
-        sweref99: { lat: 7035800, lon: 690600 },
+        sweref99: { lat: 7030186, lon: 402748 },
       },
     },
   },
@@ -307,7 +307,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.43, lon: 13.0825 },
-        sweref99: { lat: 7040550, lon: 692700 },
+        sweref99: { lat: 7034932, lon: 404316 },
       },
       altitude: {
         takeoffMetersAboveSea: 1050,
@@ -337,7 +337,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Tväråvalvet, Åreskutan."',
       position: {
         wgs84: { lat: 63.43, lon: 13.0825 },
-        sweref99: { lat: 7040550, lon: 692700 },
+        sweref99: { lat: 7034932, lon: 404316 },
       },
     },
   },
@@ -353,7 +353,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7040100, lon: 691900 },
+        sweref99: { lat: 7034516, lon: 403694 },
       },
       altitude: {
         takeoffMetersAboveSea: 950,
@@ -379,7 +379,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
       locationInstruction: 'Ange "Röda Rappet Väst, Åreskutan."',
       position: {
         wgs84: { lat: 63.4261, lon: 13.0703 },
-        sweref99: { lat: 7040100, lon: 691900 },
+        sweref99: { lat: 7034516, lon: 403694 },
       },
     },
   },
@@ -395,7 +395,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     overview: {
       position: {
         wgs84: { lat: 63.405, lon: 13.08 },
-        sweref99: { lat: 7037800, lon: 692500 },
+        sweref99: { lat: 7032151, lon: 404108 },
       },
       altitude: {
         takeoffMetersAboveSea: 900,
@@ -426,7 +426,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
         'Ange "Långspannet, mellan stötta 3 och 4, Åreskutan."',
       position: {
         wgs84: { lat: 63.405, lon: 13.08 },
-        sweref99: { lat: 7037800, lon: 692500 },
+        sweref99: { lat: 7032151, lon: 404108 },
       },
     },
   },
@@ -445,7 +445,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
         // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
         // TODO: verifieras av styrelsen (issue #10).
         wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7036990, lon: 691810 },
+        sweref99: { lat: 7031025, lon: 403749 },
       },
       altitude: {
         takeoffMetersAboveSea: 380,
@@ -478,7 +478,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
         // Tidigare koord (63.398, 13.065) landade pinnen i sjön.
         // TODO: verifieras av styrelsen (issue #10).
         wgs84: { lat: 63.3948, lon: 13.0735 },
-        sweref99: { lat: 7036990, lon: 691810 },
+        sweref99: { lat: 7031025, lon: 403749 },
       },
     },
   },
