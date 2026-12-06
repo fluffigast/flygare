@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { sv } from "date-fns/locale";
 import { useActivitiesByType } from "../../hooks/useCMS";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type ActivityType = "kalender" | "klubbresa" | "arsmote" | "ovrigt";
 
@@ -82,25 +83,9 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
         path={`/aktiviteter/${type === "klubbresa" ? "klubbresor" : type === "arsmote" ? "arsmoten" : type === "ovrigt" ? "ovriga-aktiviteter" : "kalender"}`}
         description={`${h.title} — ${h.eyebrow}.`}
       />
-      <section
-        className="topo max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
-        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-      >
-        <p
-          className="font-serif italic leading-none mb-3.5"
-          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
-        >
-          {h.eyebrow}
-        </p>
-        <h1
-          className="font-serif font-bold leading-[0.96] tracking-tight"
-          style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-        >
-          {h.title}
-        </h1>
-      </section>
+      <PageHero eyebrow={h.eyebrow} title={h.title} />
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && (
           <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>
         )}

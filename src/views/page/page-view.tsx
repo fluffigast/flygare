@@ -4,6 +4,8 @@ import { usePage, useGlobalLivePreview } from "../../hooks/useCMS";
 import { pages } from "../../data/pages";
 import { articles } from "../../data/articles";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
+import { navigation } from "../../data/navigation";
 
 const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
   const params = useParams();
@@ -30,6 +32,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
   const body = livePage.body || (fallback as any).body;
   const lede = (livePage as any).lede || (fallback as any).lede;
   const groups = (livePage as any).groups || (livePage as any).sections || (fallback as any).groups || (fallback as any).sections;
+  const section = navigation.sections.find((s) => location.pathname.startsWith(s.path))?.label ?? "Åre Skärm- och Drakflygklubb";
 
   // Grouped sections mode (flygregler etc.)
   if (groups?.length) {
@@ -40,29 +43,9 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
           path={canonicalPath}
           description={lede ?? title}
         />
-        <section
-          className="topo relative max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
-          style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-        >
-          <h1
-            className="font-serif font-bold leading-[0.96] tracking-tight"
-            style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-            data-payload-field="title"
-          >
-            {title}
-          </h1>
-          {lede && (
-            <p
-              className="max-w-2xl mt-6 pl-5 font-serif italic text-lg md:text-xl leading-relaxed"
-              style={{ color: "var(--slate-3, #45556c)", borderLeft: "2px solid var(--accent, #3774a3)" }}
-              data-payload-field="lede"
-            >
-              {lede}
-            </p>
-          )}
-        </section>
+        <PageHero eyebrow={section} title={title} lead={lede} titleField="title" leadField="lede" />
 
-        <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
           {groups.map((group: any, gi: number) => (
             <div key={gi} className={gi > 0 ? "mt-16 pt-6" : ""} style={gi > 0 ? { borderTop: "1px solid var(--border, #e2e8f0)" } : undefined}>
               <span className="section-index" aria-hidden="true">{String(gi + 1).padStart(2, "0")}</span>
@@ -99,7 +82,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
         </div>
 
         {livePage.links?.length > 0 && (
-          <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
             <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
               <h2 className="font-mono text-xs uppercase tracking-[0.14em] mb-5" style={{ color: "var(--accent-strong, #2a5c82)" }}>Länkar</h2>
               <div className="flex flex-col gap-3">
@@ -130,20 +113,9 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
         path={canonicalPath}
         description={lede ?? (typeof body === "string" ? body.slice(0, 150) : undefined)}
       />
-      <section
-        className="topo relative max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
-        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-      >
-        <h1
-          className="font-serif font-bold leading-[0.96] tracking-tight"
-          style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-          data-payload-field="title"
-        >
-          {title}
-        </h1>
-      </section>
+      <PageHero eyebrow={section} title={title} titleField="title" />
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16" data-payload-field="body">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16" data-payload-field="body">
         {(() => {
           const out: React.ReactNode[] = [];
           let listBuf: string[] = [];
@@ -217,7 +189,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
       </div>
 
       {livePage.links?.length > 0 && (
-        <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
           <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }} className="pt-8">
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] mb-5" style={{ color: "var(--accent-strong, #2a5c82)" }}>Länkar</h2>
             <div className="flex flex-col gap-3">

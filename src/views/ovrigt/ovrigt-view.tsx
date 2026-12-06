@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type Topic = {
   title: string;
@@ -34,20 +35,7 @@ const OvrigtView: React.FC = () => (
       path="/ovrigt"
       description="Foton, dokumentarkiv och länkar till Skärmflygförbundet för Åre Skärm- och Drakflygklubb."
     />
-    <section
-      className="topo relative max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-16 pb-8 md:pb-10"
-      style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-    >
-      <p className="font-serif italic leading-none mb-3.5" style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}>
-        Övrigt
-      </p>
-      <h1
-        className="font-serif font-bold leading-[0.96] tracking-tight"
-        style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
-      >
-        Material och länkar
-      </h1>
-    </section>
+    <PageHero eyebrow="Övrigt" title="Material och länkar" />
 
     <section className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 md:pb-24">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">

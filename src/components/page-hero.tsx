@@ -4,13 +4,18 @@ type Props = {
   eyebrow: string;
   title: string;
   lead?: string;
+  /** CMS-fält för klick-för-att-redigera i live preview */
+  titleField?: string;
+  leadField?: string;
+  /** Metadata under rubriken, t.ex. status, typ och datum */
+  children?: React.ReactNode;
 };
 
 /**
  * Delad sidhuvud för alla sektionssidor. Konsekvent typskala, eyebrow
  * och lead. Mjuk entrance-animation och editorial hairline-avslut.
  */
-const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
+const PageHero: React.FC<Props> = ({ eyebrow, title, lead, titleField, leadField, children }) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     const t = requestAnimationFrame(() => setMounted(true));
@@ -51,6 +56,7 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
           textWrap: "balance" as React.CSSProperties["textWrap"],
           ...easeStyle(70),
         }}
+        data-payload-field={titleField}
       >
         {title}
       </h1>
@@ -58,9 +64,15 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead }) => {
         <p
           className="max-w-2xl mt-5 text-base md:text-lg leading-relaxed"
           style={{ color: "var(--slate-3, #45556c)", ...easeStyle(140) }}
+          data-payload-field={leadField}
         >
           {lead}
         </p>
+      )}
+      {children && (
+        <div className="flex flex-wrap items-center gap-3 mt-6" style={easeStyle(170)}>
+          {children}
+        </div>
       )}
       <div
         className="mt-10 md:mt-12 h-px w-full"

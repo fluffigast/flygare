@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useCompetitions } from "../../hooks/useCMS";
 import PageView from "../page/page-view";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -40,47 +41,16 @@ const TavlingSingleView: React.FC = () => {
   return (
     <div className="w-full">
       <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
-      <section
-        className="topo max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
-        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
-      >
-        <p
-          className="font-serif italic leading-none mb-3.5"
-          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
+      <PageHero eyebrow="Tävling" title={comp.name} lead={comp.subtitle} titleField="name" leadField="subtitle">
+        <span
+          className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5"
+          style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}
         >
-          Tävling
-        </p>
-        <div className="flex items-baseline gap-3">
-          <h1
-            className="font-serif font-bold leading-[0.96] tracking-tight"
-            style={{
-              fontSize: "clamp(36px, 4vw, 64px)",
-              color: "var(--ink-2, #0f172b)",
-              letterSpacing: "-0.02em",
-            }}
-            data-payload-field="name"
-          >
-            {comp.name}
-          </h1>
-          <span
-            className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5"
-            style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}
-          >
-            {comp.status}
-          </span>
-        </div>
-        {comp.subtitle && (
-          <p
-            className="font-serif italic text-base md:text-lg mt-4"
-            style={{ color: "var(--slate, #62748e)" }}
-            data-payload-field="subtitle"
-          >
-            {comp.subtitle}
-          </p>
-        )}
-      </section>
+          {comp.status}
+        </span>
+      </PageHero>
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {paragraphs.length > 0 && (
           <div className="mb-10" data-payload-field="description">
             {paragraphs.map((p, i) => (

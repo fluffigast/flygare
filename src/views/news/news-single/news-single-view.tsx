@@ -9,6 +9,7 @@ import NewsSlider from "../../../blocks/news-slider/news-slider";
 import { useNews } from "../../../hooks/useCMS";
 import { cmsMediaUrl } from "../../../lib/cms";
 import SEO from "../../../components/seo";
+import PageHero from "../../../components/page-hero";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -38,18 +39,13 @@ const NewsSingleView: React.FC = () => {
 
   if (!newsItem) {
     return (
-      <div className="max-w-2xl px-4 py-24 text-center flex flex-col gap-4">
-        <h1 className="text-4xl font-bold">Nyheten hittades inte</h1>
-        <p style={{ color: "var(--slate, #62748e)" }}>
-          Innehållet du söker finns inte.
-        </p>
-        <Link
-          to="/nyheter"
-          className="hover:underline"
-          style={{ color: "var(--hero-accent, #3774a3)" }}
-        >
-          Tillbaka till nyheter
-        </Link>
+      <div className="w-full">
+        <SEO title="Nyheten hittades inte" path={`/nyheter/${slug ?? ""}`} noindex />
+        <PageHero eyebrow="Nyheter" title="Nyheten hittades inte" lead="Innehållet du söker finns inte.">
+          <Link to="/nyheter" className="text-base link-sweep" style={{ color: "var(--ink, #020618)" }}>
+            &larr; Alla nyheter
+          </Link>
+        </PageHero>
       </div>
     );
   }
@@ -97,38 +93,15 @@ const NewsSingleView: React.FC = () => {
       </div>
 
       {/* Article shell */}
-      <article className="max-w-[1200px] mx-auto px-4 md:px-8 pt-12 md:pt-20">
-        {/* Header */}
-        <header className="mb-10 md:mb-14 pb-8 md:pb-10 border-b border-[var(--border)]">
-          <span
-            className="section-index mb-[18px]"
-            data-reveal="1"
-          >
-            {(newsItem as any).category ?? "Nyheter"}
-          </span>
-          <h1
-            data-reveal="2"
-            className="font-serif font-bold leading-[1.02] tracking-tight max-w-[20ch]"
-            style={{
-              fontSize: "clamp(36px, 5vw, 68px)",
-              color: "var(--ink-2, #0f172b)",
-              letterSpacing: "-0.02em",
-              paddingBottom: "0.06em",
-              textWrap: "balance" as React.CSSProperties["textWrap"],
-            }}
-          >
-            {newsItem.title}
-          </h1>
-          {publishedLabel && (
-            <p
-              data-reveal="3"
-              className="mt-[20px] font-mono uppercase text-[11px] md:text-xs tracking-[0.12em]"
-              style={{ color: "var(--slate-3, #45556c)" }}
-            >
-              Publicerad {publishedLabel}
-            </p>
-          )}
-        </header>
+      <PageHero eyebrow={(newsItem as any).category ?? "Nyheter"} title={newsItem.title}>
+        {publishedLabel && (
+          <p className="font-mono uppercase text-[11px] md:text-xs tracking-[0.12em]" style={{ color: "var(--slate-3, #45556c)" }}>
+            Publicerad {publishedLabel}
+          </p>
+        )}
+      </PageHero>
+
+      <article className="max-w-[1200px] mx-auto px-4 md:px-10">
 
         {/* Two-column body */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-14 lg:gap-[96px]">
