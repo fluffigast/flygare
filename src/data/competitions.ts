@@ -1,6 +1,7 @@
 export const competitions = [
   {
     name: "Åre PPC",
+    slug: "are-ppc",
     status: "Aktiv",
     subtitle: "PoängPlockarCupen",
     description:
@@ -14,6 +15,7 @@ export const competitions = [
   },
   {
     name: "Topplandning",
+    slug: "topplandning",
     status: "Aktiv",
     subtitle: "Första termiken på säsongen",
     description:
@@ -32,6 +34,7 @@ export const competitions = [
   },
   {
     name: "Larsa Open",
+    slug: "larsa-open",
     status: "Aktiv",
     subtitle: "Fridistanstävling till Lars-Anders Jonssons minne",
     description:

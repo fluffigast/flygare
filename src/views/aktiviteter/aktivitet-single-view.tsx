@@ -35,7 +35,7 @@ const AktivitetSingleView: React.FC = () => {
   if (loading) {
     return (
       <div className="w-full px-4 py-16">
-        <p style={{ color: "var(--slate, #62748e)" }}>Laddar...</p>
+        <p style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>
       </div>
     );
   }

@@ -1,11 +1,22 @@
 import React from "react";
-import { useLocation, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { usePage, useGlobalLivePreview } from "../../hooks/useCMS";
 import { pages } from "../../data/pages";
 import { articles } from "../../data/articles";
 import SEO from "../../components/seo";
 import PageHero from "../../components/page-hero";
 import { navigation } from "../../data/navigation";
+import NotFoundView from "../not-found-view";
+import EmergencyContactsSection from "../kontakt/emergency-contacts";
+import { tokenizeText } from "./linkify";
+
+const opensNewTab = (url: string) => url.startsWith("http") || url.endsWith(".pdf");
+
+const externalLinkLabel = (
+  <>
+    {" "}<span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
+  </>
+);
 
 const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
   const params = useParams();
@@ -23,12 +34,13 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
   if (loading) {
     return (
       <div className="max-w-2xl px-4 py-16 w-full">
-        <p style={{ color: "var(--slate, #62748e)" }}>Laddar...</p>
+        <p style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>
       </div>
     );
   }
 
   const title = livePage.title || fallback.title;
+  if (!title) return <NotFoundView />;
   const body = livePage.body || (fallback as any).body;
   const lede = (livePage as any).lede || (fallback as any).lede;
   const groups = (livePage as any).groups || (livePage as any).sections || (fallback as any).groups || (fallback as any).sections;
@@ -67,7 +79,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
                   >
                     {section.title}
                   </h3>
-                  <ul className="flex flex-col gap-2">
+                  <ul className="max-w-[68ch] flex flex-col gap-2">
                     {section.items.map((item: string, j: number) => (
                       <li key={j} className="flex gap-3 items-baseline text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                         <span className="shrink-0 w-[6px] h-[6px] rotate-45 -translate-y-px" style={{ background: "var(--accent, #3774a3)" }} aria-hidden="true" />
@@ -87,8 +99,8 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
               <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
               <div className="flex flex-col gap-3">
                 {livePage.links.map((link: any) => (
-                  <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-                    {link.label}
+                  <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                    {link.label}{opensNewTab(link.url) && externalLinkLabel}
                   </a>
                 ))}
               </div>
@@ -115,6 +127,12 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
       />
       <PageHero eyebrow={section} title={title} titleField="title" />
 
+      {slug === "sakerhet" && (
+        <div className="max-w-[1200px] mx-auto px-4 md:px-10">
+          <EmergencyContactsSection />
+        </div>
+      )}
+
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16" data-payload-field="body">
         {(() => {
           const out: React.ReactNode[] = [];
@@ -134,29 +152,30 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             listBuf = [];
           };
 
-          const linkify = (text: string): React.ReactNode[] => {
-            const re = /(https?:\/\/[^\s)]+)|(\+\d{2}(?: ?\d){7,11}|(?<![\d-])0\d{1,3}-\d{2,3}(?: \d{2,3}){1,3}(?!\d))/g;
-            const nodes: React.ReactNode[] = [];
-            let last = 0;
-            let match: RegExpExecArray | null;
-            while ((match = re.exec(text)) !== null) {
-              if (match.index > last) nodes.push(text.slice(last, match.index));
-              nodes.push(
-                match[2] ? (
-                  <a key={match.index} href={`tel:${match[2].replace(/[\s-]/g, "")}`} className="font-mono tabular-nums text-[0.94em] px-1 -mx-0.5 underline underline-offset-4 decoration-1 whitespace-nowrap text-[var(--ink,#020618)] bg-[var(--sky,#eef4f8)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-                    {match[2]}
-                  </a>
-                ) : (
-                  <a key={match.index} href={match[0]} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-1 break-words text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-                    {match[0]}
-                  </a>
-                ),
-              );
-              last = match.index + match[0].length;
-            }
-            if (last < text.length) nodes.push(text.slice(last));
-            return nodes;
-          };
+          const linkClass = "underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]";
+          const linkify = (text: string): React.ReactNode[] =>
+            tokenizeText(text).map((token, k) => {
+              switch (token.type) {
+                case "text":
+                  return token.value;
+                case "tel":
+                  return (
+                    <a key={k} href={token.href} className="font-mono tabular-nums text-[0.94em] px-1 -mx-0.5 underline underline-offset-4 decoration-1 whitespace-nowrap text-[var(--ink,#020618)] bg-[var(--sky,#eef4f8)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                      {token.value}
+                    </a>
+                  );
+                case "url":
+                  return (
+                    <a key={k} href={token.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} break-words`}>
+                      {token.value}{externalLinkLabel}
+                    </a>
+                  );
+                case "email":
+                  return <a key={k} href={token.href} className={`${linkClass} break-words`}>{token.value}</a>;
+                case "internal":
+                  return <Link key={k} to={token.href} className={linkClass}>{token.value}</Link>;
+              }
+            });
 
           paragraphs.forEach((text: string, i: number) => {
             const trimmed = text.trim();
@@ -167,13 +186,13 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             }
             flushList();
             const hasUrl = /https?:\/\//.test(trimmed);
-            const isHeading = !hasUrl && trimmed.length < 60 && !trimmed.includes(". ") && !trimmed.includes(": ") && !/[.!?]$/.test(trimmed);
+            const isHeading = i > 0 && !hasUrl && trimmed.length < 60 && !trimmed.includes(". ") && !trimmed.includes(": ") && !/[.!?]$/.test(trimmed);
             if (isHeading) {
               out.push(
-                <h3 key={i} className="flex items-center gap-3 font-serif font-bold text-lg md:text-xl mt-12 mb-3 pt-6 border-t border-[var(--border,#e2e8f0)] first:mt-0 first:pt-0 first:border-t-0" style={{ color: "var(--ink-2, #0f172b)" }}>
+                <h2 key={i} className="flex items-center gap-3 font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-12 mb-4 pt-6 border-t border-[var(--border,#e2e8f0)] first:mt-0 first:pt-0 first:border-t-0" style={{ color: "var(--ink-2, #0f172b)" }}>
                   <span className="shrink-0 w-[7px] h-[7px] rotate-45" style={{ background: "var(--accent, #3774a3)" }} aria-hidden="true" />
                   {trimmed}
-                </h3>
+                </h2>
               );
             } else {
               out.push(
@@ -194,8 +213,8 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
             <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-5" style={{ color: "var(--ink-2, #0f172b)" }}>Länkar</h2>
             <div className="flex flex-col gap-3">
               {livePage.links.map((link: any) => (
-                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
-                  {link.label}
+                <a key={link.url} href={link.url} {...(opensNewTab(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="self-start text-base underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+                  {link.label}{opensNewTab(link.url) && externalLinkLabel}
                 </a>
               ))}
             </div>

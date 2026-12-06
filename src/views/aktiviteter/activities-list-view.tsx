@@ -8,26 +8,30 @@ import PageHero from "../../components/page-hero";
 
 type ActivityType = "kalender" | "klubbresa" | "arsmote" | "ovrigt";
 
-const HEADINGS: Record<ActivityType, { eyebrow: string; title: string; empty: string }> = {
+const HEADINGS: Record<ActivityType, { eyebrow: string; title: string; empty: string; onward: { to: string; label: string } }> = {
   kalender: {
     eyebrow: "Året runt",
     title: "Kalender",
-    empty: "Inga aktiviteter inplanerade just nu.",
+    empty: "Inga aktiviteter publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
   klubbresa: {
     eyebrow: "Reser tillsammans",
     title: "Klubbresor",
-    empty: "Inga klubbresor annonserade just nu.",
+    empty: "Inga klubbresor publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
   arsmote: {
     eyebrow: "Årsmötesdokument",
     title: "Årsmöten",
     empty: "Inga årsmöten publicerade ännu.",
+    onward: { to: "/ovrigt/dokument", label: "Dokumentarkiv" },
   },
   ovrigt: {
     eyebrow: "Övrigt",
     title: "Övriga klubbaktiviteter",
-    empty: "Inget att visa just nu.",
+    empty: "Inga aktiviteter publicerade ännu.",
+    onward: { to: "/nyheter", label: "Senaste nytt" },
   },
 };
 
@@ -90,9 +94,10 @@ const ActivitiesListView: React.FC<{ type: ActivityType; groupByYear?: boolean }
           <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>
         )}
         {!loading && (activities as any[]).length === 0 && (
-          <p className="topo flex items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
+          <p className="topo flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
           <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--accent,#3774a3)]" aria-hidden="true" />
           {h.empty}
+          <Link to={h.onward.to} className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>{h.onward.label} &rarr;</Link>
           </p>
         )}
 

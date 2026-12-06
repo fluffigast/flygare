@@ -65,7 +65,7 @@ const BliMedlemView: React.FC = () => {
               className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-semibold bg-[#9fd0f5] text-[#0f172b] transition-all hover:bg-white hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f172b]"
               data-payload-field="shopUrl"
             >
-              Köp medlemskap &rarr;
+              Köp medlemskap <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
             </a>
             <p className="text-white/70 text-xs">
               Betalning sker via Svensk Flygnings webbshop
@@ -129,14 +129,14 @@ const BliMedlemView: React.FC = () => {
             />
             {membershipInfo.licenseNote && (
               <p
-                className="mt-4 text-sm leading-relaxed"
+                className="mt-4 max-w-[68ch] text-sm leading-relaxed"
                 style={{ color: "var(--slate, #62748e)" }}
               >
                 {membershipInfo.licenseNote}
               </p>
             )}
             {Array.isArray((membershipInfo as any).licenseRenewal) && (membershipInfo as any).licenseRenewal.length > 0 && (
-              <ul className="mt-5 flex flex-col gap-2">
+              <ul className="mt-5 max-w-[68ch] flex flex-col gap-2">
                 {(membershipInfo as any).licenseRenewal.map((rule: string, i: number) => (
                   <li
                     key={i}

@@ -26,8 +26,12 @@ function richTextToString(value: any): string {
 const formatDate = (value?: string) => {
   if (!value) return "";
   const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM, yyyy", { locale: sv });
+  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM yyyy", { locale: sv });
 };
+
+// Nyhetskategorier ("Säkerhet") och artikelkategorier ("sakerhet") skrivs olika.
+const normalizeCategory = (value?: string) =>
+  (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const NewsSingleView: React.FC = () => {
   const { slug } = useParams();
@@ -58,6 +62,7 @@ const NewsSingleView: React.FC = () => {
     ? rawContent.split("\n").filter((p: string) => p.trim())
     : [];
   const publishedLabel = formatDate((newsItem as any).publishedAt ?? (newsItem as any).date);
+  const relatedArticles = articles.filter((a) => normalizeCategory(a.category) === normalizeCategory((newsItem as any).category)).slice(0, 2);
 
   return (
     <div className="w-full">
@@ -104,7 +109,7 @@ const NewsSingleView: React.FC = () => {
       <article className="max-w-[1200px] mx-auto px-4 md:px-10">
 
         {/* Two-column body */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-14 lg:gap-[96px]">
+        <div className={`grid grid-cols-1 gap-14 lg:gap-[96px] ${relatedArticles.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_360px]" : ""}`}>
           {/* Article body */}
           <div className="max-w-[65ch]" data-reveal="4">
             <p
@@ -128,15 +133,16 @@ const NewsSingleView: React.FC = () => {
             )}
           </div>
 
-          {/* Aside */}
-          <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+32px)] lg:self-start">
+          {relatedArticles.length > 0 && (
+          <section aria-labelledby="relaterad-information" className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+32px)] lg:self-start">
             <h2
+              id="relaterad-information"
               className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-1"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Relaterad information
             </h2>
-            {articles.slice(0, 2).map((a) => (
+            {relatedArticles.map((a) => (
               <div
                 key={a.id}
                 className="topo flex flex-col gap-2 p-5 md:p-6 border border-[var(--border)] border-t-2 border-t-[var(--ink-2)] transition-colors duration-200 hover:bg-[var(--sky)] hover:border-[var(--ink-2)]"
@@ -163,7 +169,8 @@ const NewsSingleView: React.FC = () => {
                 </Link>
               </div>
             ))}
-          </aside>
+          </section>
+          )}
         </div>
       </article>
 
