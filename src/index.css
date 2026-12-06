@@ -238,8 +238,13 @@
 .info-card-lift {
   transition: transform 0.25s ease;
 }
-.info-card-lift:hover {
-  transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+  .info-card-lift:hover {
+    transform: translateY(-2px);
+  }
+  .info-card-lift:hover .info-card-img {
+    transform: scale(1.05);
+  }
 }
 .info-card-lift .info-card-img {
   transition:
@@ -247,7 +252,6 @@
     filter 0.25s ease;
 }
 .info-card-lift:hover .info-card-img {
-  transform: scale(1.05);
   filter: brightness(1.04);
 }
 .info-card-lift .info-card-arrow {
