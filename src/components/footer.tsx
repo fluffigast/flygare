@@ -6,7 +6,7 @@ import ThemeToggle from "./theme-toggle";
 
 const LINKS_1 = [
   { label: "Flygregler", to: "/flyga-i-are/flygregler" },
-  { label: "Starter & landningar", to: "/flyga-i-are/startplatser" },
+  { label: "Startplatser", to: "/flyga-i-are/startplatser" },
   { label: "Väder", to: "/flyga-i-are/vader" },
   { label: "Säkerhet / Nödsituation", to: "/flyga-i-are/sakerhet" },
   { label: "Cross country flygning", to: "/flyga-i-are/xc" },
