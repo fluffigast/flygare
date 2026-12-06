@@ -383,3 +383,93 @@ a:focus-visible .link-sweep {
     }
   }
 }
+
+/* Utskrift: säkerhets- och regelsidor skrivs ut och tas med i fält.
+   Bara innehållet, svart på vitt, utan navigering och dekor. */
+@media print {
+  @page {
+    margin: 15mm 14mm;
+  }
+
+  html,
+  body,
+  .dark {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  header,
+  footer,
+  nav[aria-label^="Undermeny"],
+  #mobile-menu,
+  a[href="#main"] {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal],
+  [data-reveal-scroll],
+  [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .topo::before {
+    display: none !important;
+  }
+
+  .sticky {
+    position: static !important;
+  }
+
+  main section.topo {
+    padding-top: 1rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  main section.topo > div:last-child[aria-hidden="true"] {
+    margin-top: 1.5rem !important;
+  }
+
+  /* Rutermarkörerna i listor och rubriker bär struktur och ska synas på papper */
+  main [aria-hidden="true"][style*="background"] {
+    background-color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* linkify-länkar (.break-words) visar redan URL:en som länktext */
+  main a[href^="http"]:not(.break-words)::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  /* Nödkontakter och kontaktkort ska inte delas mellan sidor */
+  table,
+  tr,
+  li,
+  figure,
+  img,
+  [style*="--signal-danger"],
+  [style*="--signal-safety"] {
+    break-inside: avoid;
+  }
+}

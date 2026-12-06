@@ -16,7 +16,8 @@ type Props = {
  * och lead. Mjuk entrance-animation och editorial hairline-avslut.
  */
 const PageHero: React.FC<Props> = ({ eyebrow, title, lead, titleField, leadField, children }) => {
-  const [mounted, setMounted] = useState(false);
+  // Med reducerad rörelse startar innehållet i slutläget, så ingen övergång körs.
+  const [mounted, setMounted] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     const t = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(t);

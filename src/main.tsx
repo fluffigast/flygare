@@ -5,7 +5,7 @@ import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router";
 import { HelmetProvider } from "react-helmet-async";
 import "./index.css";
 import { initClickToEdit } from "./utils/click-to-edit";
@@ -35,6 +35,11 @@ import ActivitiesListView from "./views/aktiviteter/activities-list-view.tsx";
 import FotonView from "./views/ovrigt/foton-view.tsx";
 import DokumentView from "./views/ovrigt/dokument-view.tsx";
 import OvrigtView from "./views/ovrigt/ovrigt-view.tsx";
+
+const LegacySiteRedirect = () => {
+  const { slug } = useParams();
+  return <Navigate to={`/flyga-i-are/startplatser/${slug}`} replace />;
+};
 
 // Enable click-to-edit when inside CMS live preview iframe
 initClickToEdit();
@@ -91,10 +96,10 @@ createRoot(document.getElementById("root")!).render(
             <Route path="dokument" element={<DokumentView />} />
           </Route>
           {/* Legacy redirects */}
-          <Route path="information" element={<FlyingGuideIndex />} />
-          <Route path="startplatser" element={<SitesView />} />
-          <Route path="startplatser/:slug" element={<SitesSingleView />} />
-          <Route path="vader" element={<VaderView />} />
+          <Route path="information" element={<Navigate to="/flyga-i-are" replace />} />
+          <Route path="startplatser" element={<Navigate to="/flyga-i-are/startplatser" replace />} />
+          <Route path="startplatser/:slug" element={<LegacySiteRedirect />} />
+          <Route path="vader" element={<Navigate to="/flyga-i-are/vader" replace />} />
           {/* 404 */}
           <Route path="*" element={<NotFoundView />} />
         </Route>
