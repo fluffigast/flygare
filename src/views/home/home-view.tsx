@@ -26,7 +26,7 @@ const INFO_CARDS = [
   },
   {
     to: "/flyga-i-are/xc",
-    title: "Luftrum",
+    title: "Cross country & luftrum",
     desc: "XC-rutiner, kontrollerat luftrum (ESNZ TMA), ATS-avtal och telefonnummer.",
     img: "/assets/luftrum.jpg",
   },
@@ -59,7 +59,7 @@ const HomeView: React.FC = () => {
   const { data: site } = useSiteSettings(localSiteSettings);
   const liveSite = useGlobalLivePreview(site);
 
-  const [heroIn, setHeroIn] = useState(false);
+  const [heroIn, setHeroIn] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     const t = setTimeout(() => setHeroIn(true), 60);
     return () => clearTimeout(t);
@@ -74,7 +74,7 @@ const HomeView: React.FC = () => {
         description="Skärm- och drakflyg från Åreskutan sedan 1976. 9 startplatser, aktivt klubbliv, tävlingar, distansflygning. Skandinaviens mest spektakulära flygplats."
       />
       <Header />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
 
       {/* ═══ HERO ═══ */}
       <section
@@ -86,10 +86,9 @@ const HomeView: React.FC = () => {
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center transition-transform ease-out"
+          className="absolute inset-0 w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-[8000ms] ease-out"
           style={{
             transform: heroIn ? "scale(1)" : "scale(1.04)",
-            transitionDuration: "8000ms",
           }}
           aria-hidden="true"
         />
