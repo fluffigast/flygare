@@ -18,7 +18,7 @@
 
   /* Accent-par: använd --accent för fill med vit text, --accent-strong för text-länkar */
   --accent: #3774a3;
-  --accent-strong: #2a5c82;
+  --accent-strong: #3774a3;
 
   /* Semantic signals — safety-banner/rules är amber (tvingande), inte blå (info) */
   --signal-safety: #b45309;
@@ -288,12 +288,13 @@
   display: none;
 }
 
-/* ── Designlyft: fjällkarta + flyginstrument ─────────────────────────────
-   Höjdkurvorna (public/assets/contours.svg) är genererade kring Åreskutans tre
-   toppar och läggs som mask så att färgen styrs av --topo-color. */
+/* ── Mallens grundtanke (docs/design-handoff) ────────────────────────────
+   Ljus redaktionell yta: vitt och #fafbfc, navy-text, slate-gråskalor och
+   hårlinjer. En accent (#3774a3) används sparsamt. Mono bara för datum,
+   tider, koordinater och mätvärden samt .badge. Inga mörka band eller texturer. */
 :root {
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --sky: #eef4f8;
+  --sky: #fafbfc;
 }
 
 ::selection {
@@ -301,53 +302,48 @@
   color: #fff;
 }
 
+/* Tidigare höjdkurvstextur; mallen har inga texturer. Klassen finns kvar som neutral. */
 .topo {
   position: relative;
-  isolation: isolate;
-}
-.topo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--topo-color, var(--ink-2));
-  opacity: var(--topo-opacity, 0.07);
-  -webkit-mask: url("/assets/contours.svg") var(--topo-position, center) / cover no-repeat;
-  mask: url("/assets/contours.svg") var(--topo-position, center) / cover no-repeat;
 }
 
+/* Upphöjd yta enligt mallens --paper (ersätter det mörka bandet) */
 .band-ink {
-  background: #0f172b;
-  color: #e7eef4;
-  --topo-color: #fff;
-  --topo-opacity: 0.07;
-  /* Tokens omdefinierade för mörk yta så att komponenter inuti kan behålla var(--ink) m.fl. */
-  --ink: #e7eef4;
-  --ink-2: #ffffff;
-  --slate: #9fb0c3;
-  --slate-3: #c3cfdb;
-  --border: rgb(255 255 255 / 0.14);
-  --accent: #9fd0f5;
+  background: #fafbfc;
+  color: var(--ink);
+  border: 1px solid var(--border, #e2e8f0);
 }
 
-/* Sektionsnummer i instrumentstil: "01 — Vind nu" */
+/* Mallens eyebrow-sm: serif kursiv i slate */
 .section-index {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-strong);
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--slate);
 }
-.section-index::after {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+
+/* Mallens .badge */
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-3);
+  background: #f1f4f8;
+  padding: 4px 8px;
+}
+
+/* Mallens .danger-card: varning i ljus bärnsten */
+.danger-card {
+  background: #fff8ee;
+  border: 1px solid #f3e0bd;
+  padding: 20px 22px;
+}
+.danger-card .ico {
+  color: #b07700;
 }
 
 /* Mätvärden: vind, temperatur, statistik */

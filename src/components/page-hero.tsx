@@ -31,15 +31,9 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead, titleField, leadField
 
   return (
     <section
-      className="topo max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10"
-      style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
+      className="max-w-[1200px] mx-auto px-4 md:px-10 pt-12 md:pt-[100px] pb-8 md:pb-10"
     >
       <div className="flex items-center gap-3" style={easeStyle(0)}>
-        <span
-          className="inline-block w-6 h-px"
-          style={{ background: "var(--hero-accent, #3774a3)" }}
-          aria-hidden="true"
-        />
         <p
           className="font-serif italic font-normal leading-none"
           style={{ fontSize: "clamp(24px, 2.5vw, 40px)", color: "var(--ink-2, #0f172b)" }}
