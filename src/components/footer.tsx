@@ -6,7 +6,7 @@ import ThemeToggle from "./theme-toggle";
 
 const LINKS_1 = [
   { label: "Flygregler", to: "/flyga-i-are/flygregler" },
-  { label: "Starter & landningar", to: "/flyga-i-are/startplatser" },
+  { label: "Startplatser", to: "/flyga-i-are/startplatser" },
   { label: "Väder", to: "/flyga-i-are/vader" },
   { label: "Säkerhet / Nödsituation", to: "/flyga-i-are/sakerhet" },
   { label: "Cross country flygning", to: "/flyga-i-are/xc" },
@@ -24,8 +24,8 @@ const Footer: React.FC = () => {
 
   return (
     <footer
-      className="w-full mt-20 md:mt-[100px]"
-      style={{ borderTop: "1px solid var(--border, #e2e8f0)", borderBottom: "1px solid var(--border, #e2e8f0)" }}
+      className="band-ink topo w-full mt-20 md:mt-[100px]"
+      style={{ "--topo-position": "right 30%" } as React.CSSProperties}
     >
       <div className="max-w-[1480px] mx-auto px-4 md:px-14 py-12 md:py-[100px]">
         {/* Top row: logomark + back-to-top + theme */}
@@ -105,7 +105,7 @@ const Footer: React.FC = () => {
             <div className="flex items-center gap-2 mt-2">
               <a
                 href={`mailto:${contactInfo.email}`}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#fafbfc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="E-post till klubben"
               >
@@ -115,7 +115,7 @@ const Footer: React.FC = () => {
                 href={contactInfo.facebook.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#fafbfc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="Klubbens Facebook-grupp"
               >
@@ -125,7 +125,7 @@ const Footer: React.FC = () => {
                 href={contactInfo.youtube.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[#fafbfc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
                 style={{ color: "var(--slate-3, #45556c)", border: "1px solid var(--border, #e2e8f0)" }}
                 aria-label="Klubbens YouTube-kanal"
               >

@@ -18,13 +18,13 @@ const VaderView: React.FC = () => {
       <PageHero
         eyebrow="Väder"
         title="Väder i Åre"
-        lead="Aktuell SMHI-prognos för Åreskutan och länkar till vädertjänster relevanta för flygning i området."
+        lead="SMHI-prognos nära Åreskutan och länkar till vädertjänster relevanta för flygning i området."
       />
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 mt-8 md:mt-12">
         <div>
           <h2 className="font-serif font-bold text-2xl md:text-[32px] leading-none tracking-[-0.01em] mb-6" style={{ color: "var(--ink-2, #0f172b)" }}>
-            Vind nu — Holfuy live
+            Vind nu — Holfuy
           </h2>
           <HolfuyWidget />
         </div>
@@ -32,7 +32,7 @@ const VaderView: React.FC = () => {
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 mt-12 md:mt-16">
         <div
-          className="pt-6"
+          className="pt-8"
           style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
         >
           <WeatherForecast />
@@ -58,14 +58,20 @@ const VaderView: React.FC = () => {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col gap-1 p-5 transition-colors hover:-translate-y-px"
-                style={{ border: "1px solid var(--border, #e2e8f0)" }}
+                className="group relative flex flex-col gap-1.5 p-5 bg-white border border-[var(--border,#e2e8f0)] transition-colors duration-300 hover:border-[var(--accent,#3774a3)] hover:bg-[#f6f9fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
               >
+                <span
+                  className="absolute top-5 right-5 font-mono text-xs transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  style={{ color: "var(--accent-strong, #2a5c82)" }}
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
                 <p
-                  className="text-sm font-semibold"
+                  className="text-sm font-semibold pr-6"
                   style={{ color: "var(--ink, #020618)" }}
                 >
-                  {link.label}
+                  <span className="link-sweep">{link.label}</span>
                 </p>
                 <p
                   className="text-xs font-mono truncate"

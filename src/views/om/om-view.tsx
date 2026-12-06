@@ -47,17 +47,18 @@ const OmView: React.FC = () => {
       <SubnavGrid sectionPath="/om" />
 
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-6">
-        <p className="text-base leading-relaxed whitespace-pre-line mb-16" style={{ color: "var(--slate, #62748e)" }}>
+        <p className="max-w-[68ch] text-base md:text-[17px] leading-[1.75] whitespace-pre-line mb-16" style={{ color: "var(--slate-3, #45556c)" }}>
           {historyText}
         </p>
 
         <section className="mb-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <span className="section-index mt-6" aria-hidden="true">01</span>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
             Styrelse
           </h2>
-          <div className="grid grid-cols-2 gap-6 md:gap-8 md:grid-cols-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 border-l border-t border-[var(--border,#e2e8f0)]">
             {boardMembers.map((member: any) => (
-              <div key={member.name} className="flex flex-col items-center text-center gap-3">
+              <div key={member.name} className="flex flex-col items-center text-center gap-3 px-3 py-6 md:py-8 border-r border-b border-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#eef4f8)]">
                 <InitialsAvatar
                   name={member.name}
                   imageUrl={cmsMediaUrl(member.image?.url ?? member.image?.sizes?.thumbnail?.url)}
@@ -65,7 +66,7 @@ const OmView: React.FC = () => {
                 />
                 <div>
                   <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>{member.name}</p>
-                  <p className="text-xs" style={{ color: "var(--slate, #62748e)" }}>{member.role}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] mt-1" style={{ color: "var(--slate-3, #45556c)" }}>{member.role}</p>
                 </div>
               </div>
             ))}
@@ -73,39 +74,37 @@ const OmView: React.FC = () => {
         </section>
 
         <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <span className="section-index mt-6" aria-hidden="true">02</span>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
             Historia
           </h2>
           <ol
-            className="relative flex flex-col gap-10 pl-6 md:pl-8"
+            className="relative flex flex-col gap-9 pl-7 md:pl-10 ml-1"
             style={{
-              borderLeft: "2px solid var(--border, #e2e8f0)",
+              borderLeft: "1px solid var(--slate-2, #64758c)",
             }}
           >
             {milestones.map((milestone: any, i: number) => (
               <li
                 key={milestone.id ?? `${milestone.year}-${i}`}
-                className="relative flex flex-col gap-2"
+                className="relative flex flex-col gap-1.5 md:grid md:grid-cols-[7.5rem_1fr] md:gap-8 md:items-baseline"
+                data-reveal-scroll
               >
                 <span
-                  className="absolute rounded-full"
+                  className="absolute left-[calc(-1.75rem-5px)] md:left-[calc(-2.5rem-5px)] top-[0.45rem] w-[9px] h-[9px] rotate-45"
                   style={{
-                    width: 12,
-                    height: 12,
-                    background: "var(--accent, #3774a3)",
-                    left: "calc(-1.5rem - 7px)",
-                    top: "0.4rem",
-                    boxShadow: "0 0 0 4px #fff",
+                    background: i === milestones.length - 1 ? "var(--accent, #3774a3)" : "#fff",
+                    border: "2px solid var(--accent, #3774a3)",
                   }}
                   aria-hidden="true"
                 />
                 <p
-                  className="font-serif font-bold text-2xl md:text-3xl tabular-nums leading-none"
-                  style={{ color: "var(--ink-2, #0f172b)" }}
+                  className="data-num text-xl md:text-2xl leading-none"
+                  style={{ color: "var(--accent-strong, #2a5c82)" }}
                 >
                   {milestone.year}
                 </p>
-                <p className="text-base leading-relaxed max-w-prose" style={{ color: "var(--slate-3, #45556c)" }}>
+                <p className="text-base leading-relaxed max-w-prose pb-1" style={{ color: "var(--slate-3, #45556c)" }}>
                   {milestone.text}
                 </p>
               </li>
@@ -118,27 +117,28 @@ const OmView: React.FC = () => {
              inte har records. */}
         {(clubInfo.records?.length > 0 || currentRecords.length > 0) && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-            <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+            <span className="section-index mt-6" aria-hidden="true">03</span>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Dagens rekord
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {(clubInfo.records?.length ? clubInfo.records : currentRecords).map((r: any, i: number) => (
-                <div key={i} className="flex items-baseline justify-between gap-4 p-4" style={{ border: "1px solid var(--border, #e2e8f0)" }}>
+                <div key={i} className="flex items-baseline justify-between gap-4 p-5 transition-colors hover:bg-[var(--sky,#eef4f8)]" style={{ border: "1px solid var(--border, #e2e8f0)", borderTop: "2px solid var(--ink-2, #0f172b)" }}>
                   <div>
-                    <p className="text-xs uppercase tracking-wider" style={{ color: "var(--slate, #62748e)" }}>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)" }}>
                       {r.discipline ?? r.title}
                     </p>
-                    <p className="font-serif font-bold text-2xl md:text-3xl mt-1 tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>
+                    <p className="data-num text-3xl md:text-[40px] leading-none mt-3" style={{ color: "var(--ink-2, #0f172b)" }}>
                       <CountUp value={r.value} />
                     </p>
                     {r.holder && (
-                      <p className="text-xs mt-0.5" style={{ color: "var(--slate-3, #45556c)" }}>
+                      <p className="text-xs mt-2" style={{ color: "var(--slate-3, #45556c)" }}>
                         {r.holder}
                       </p>
                     )}
                   </div>
                   {r.year && (
-                    <p className="font-serif italic text-sm tabular-nums" style={{ color: "var(--hero-accent, #3774a3)" }}>
+                    <p className="font-mono text-xs tabular-nums tracking-[0.08em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
                       {r.year}
                     </p>
                   )}
@@ -151,7 +151,8 @@ const OmView: React.FC = () => {
         {/* Club products */}
         {(clubInfo.clubProducts || clubInfo.shopUrl) && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-            <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+            <span className="section-index mt-6" aria-hidden="true">04</span>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Klubbprodukter
             </h2>
             {clubInfo.clubProducts && (
@@ -164,10 +165,9 @@ const OmView: React.FC = () => {
                 href={clubInfo.shopUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm underline hover:opacity-70 transition-opacity"
-                style={{ color: "var(--ink, #020618)" }}
+                className="text-sm underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]"
               >
-                Besök webbshopen
+                Besök webbshopen <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
               </a>
             )}
           </section>
@@ -176,7 +176,8 @@ const OmView: React.FC = () => {
         {/* Stadgar */}
         {clubInfo.stadgar && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
-            <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+            <span className="section-index mt-6" aria-hidden="true">05</span>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Stadgar
             </h2>
             <p className="text-base leading-relaxed mb-4" style={{ color: "var(--slate, #62748e)" }}>
@@ -187,10 +188,9 @@ const OmView: React.FC = () => {
                 href={cmsMediaUrl(stadgarDoc.file.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-sm underline hover:opacity-70 transition-opacity"
-                style={{ color: "var(--ink, #020618)" }}
+                className="inline-block text-sm underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]"
               >
-                Ladda ner stadgarna (PDF)
+                Ladda ner stadgarna (PDF) <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
               </a>
             )}
           </section>

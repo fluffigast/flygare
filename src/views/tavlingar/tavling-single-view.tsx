@@ -1,8 +1,10 @@
 import React from "react";
 import { useParams } from "react-router";
 import { useCompetitions } from "../../hooks/useCMS";
+import { competitions as localCompetitions } from "../../data/competitions";
 import PageView from "../page/page-view";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 function richTextToString(value: any): string {
   if (typeof value === "string") return value;
@@ -18,10 +20,10 @@ function richTextToString(value: any): string {
 
 // Om en Competitions-rad har matchande slug: rendra tävlingsdetalj (namn,
 // beskrivning, ev. anmälan-länk, vinnare-tabell). Annars: falla tillbaka på
-// PageView så platshållar-sidan (pages.ts / seeded Pages-entry) visas.
+// PageView så platshållar-sidan (pages.ts / seeded Pages-entry) visas, eller 404.
 const TavlingSingleView: React.FC = () => {
   const { slug } = useParams();
-  const { data: competitions, loading } = useCompetitions([]);
+  const { data: competitions, loading } = useCompetitions([...localCompetitions]);
   const comp = (competitions as any[]).find((c) => c.slug === slug);
 
   if (loading) {
@@ -40,48 +42,20 @@ const TavlingSingleView: React.FC = () => {
   return (
     <div className="w-full">
       <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
-      <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
-        <p
-          className="font-serif italic leading-none mb-3.5"
-          style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
+      <PageHero eyebrow="Tävling" title={comp.name} lead={comp.subtitle} titleField="name" leadField="subtitle">
+        <span
+          className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5"
+          style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}
         >
-          Tävling
-        </p>
-        <div className="flex items-baseline gap-3">
-          <h1
-            className="font-serif font-bold leading-[0.96] tracking-tight"
-            style={{
-              fontSize: "clamp(36px, 4vw, 64px)",
-              color: "var(--ink-2, #0f172b)",
-              letterSpacing: "-0.02em",
-            }}
-            data-payload-field="name"
-          >
-            {comp.name}
-          </h1>
-          <span
-            className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]"
-            style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}
-          >
-            {comp.status}
-          </span>
-        </div>
-        {comp.subtitle && (
-          <p
-            className="font-serif italic text-base md:text-lg mt-4"
-            style={{ color: "var(--slate, #62748e)" }}
-            data-payload-field="subtitle"
-          >
-            {comp.subtitle}
-          </p>
-        )}
-      </section>
+          {comp.status}
+        </span>
+      </PageHero>
 
-      <div className="max-w-[900px] mx-auto px-4 md:px-14 pb-16">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {paragraphs.length > 0 && (
           <div className="mb-10" data-payload-field="description">
             {paragraphs.map((p, i) => (
-              <p key={i} className="text-base leading-relaxed mb-4" style={{ color: "var(--slate-3, #45556c)" }}>
+              <p key={i} className="max-w-[68ch] text-base leading-relaxed mb-4" style={{ color: "var(--slate-3, #45556c)" }}>
                 {p}
               </p>
             ))}
@@ -108,7 +82,7 @@ const TavlingSingleView: React.FC = () => {
             >
               Regler
             </h2>
-            <ul className="flex flex-col gap-2 list-disc pl-5">
+            <ul className="max-w-[68ch] flex flex-col gap-2 list-disc pl-5">
               {comp.rules.map((r: any, i: number) => (
                 <li key={i} className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {r.text}
@@ -126,10 +100,10 @@ const TavlingSingleView: React.FC = () => {
             >
               Tävlingsresultat
             </h2>
-            <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)" }}>
+            <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)", borderTop: "2px solid var(--ink-2, #0f172b)" }}>
               <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
                 <thead>
-                  <tr className="text-left uppercase text-[0.72rem] tracking-[0.1em]" style={{ color: "var(--slate, #62748e)", background: "#fafbfc", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
+                  <tr className="text-left uppercase font-mono text-[0.68rem] tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)", background: "var(--sky, #eef4f8)", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
                     <th scope="col" className="py-3 px-4 font-semibold">År</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Vinnare</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Resultat</th>
@@ -139,7 +113,7 @@ const TavlingSingleView: React.FC = () => {
                   {[...comp.winners]
                     .sort((a: any, b: any) => (b.year ?? 0) - (a.year ?? 0))
                     .map((w: any, wi: number) => (
-                      <tr key={`${w.year}-${w.name}`} style={{ background: wi % 2 === 1 ? "#fafbfc" : undefined, borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
+                      <tr key={`${w.year}-${w.name}`} className={`transition-colors hover:bg-[var(--sky,#eef4f8)] ${wi % 2 === 1 ? "bg-[#fafbfc]" : ""}`} style={{ borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>{w.year}</td>
                         <td className="py-3 px-4" style={{ color: "var(--ink-2, #0f172b)" }}>{w.name}</td>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{w.result}</td>

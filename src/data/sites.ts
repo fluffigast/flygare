@@ -34,6 +34,9 @@ export type TakeoffSite = {
   title: string;
   excerpt: string;
   category: "Startplats" | "Landningsplats";
+  // Bara lokal data: sant när positionen är avstämd mot en namngiven källa (OpenStreetMap).
+  // CMS-platser saknar fältet och räknas som overifierade.
+  positionVerified?: boolean;
   updatedAt: string;
   overview: TakeoffOverview;
   description: string[];
@@ -42,6 +45,9 @@ export type TakeoffSite = {
   content: string;
 };
 
+export const hasPosition = (p: { lat: number; lon: number }): boolean =>
+  Number.isFinite(p.lat) && Number.isFinite(p.lon) && !(p.lat === 0 && p.lon === 0);
+
 function joinDescription(site: Omit<TakeoffSite, "content">): string {
   return site.description.join("\n\n");
 }
@@ -49,7 +55,7 @@ function joinDescription(site: Omit<TakeoffSite, "content">): string {
 const baseEmergency: Pick<TakeoffEmergency, "phoneNumber" | "contactNote"> = {
   phoneNumber: "112",
   contactNote:
-    "Klubbens kontaktperson för nödlägen finns under sektionen Nödlägen på webbplatsen.",
+    "Fler nödnummer (1177, Trafikverket vid kontaktledningar, flygledningen) finns under Nödkontakter på sidan Kontakt.",
 };
 
 const sitesRaw: Omit<TakeoffSite, "content">[] = [
@@ -160,6 +166,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     excerpt:
       "Öppnare sluttning söder om Åre — populär vid stabil vind från sydväst.",
     category: "Startplats",
+    positionVerified: true,
     updatedAt: "2026-01-08",
     overview: {
       position: {
@@ -211,6 +218,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     excerpt:
       "Start i anslutning till kabinbanans övre zon — kort bärväg men trångt vid högsäsong.",
     category: "Startplats",
+    positionVerified: true,
     updatedAt: "2026-01-20",
     overview: {
       position: {
@@ -351,6 +359,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     excerpt:
       "Västlig till nordvästlig start — bra komplement vid V-NV vind.",
     category: "Startplats",
+    positionVerified: true,
     updatedAt: "2026-01-10",
     overview: {
       position: {
@@ -441,6 +450,7 @@ const sitesRaw: Omit<TakeoffSite, "content">[] = [
     excerpt:
       "Officiell landningsplats — 1 km väster om torget i Åre.",
     category: "Landningsplats",
+    positionVerified: true,
     updatedAt: "2026-01-10",
     overview: {
       position: {
@@ -527,7 +537,7 @@ export const sitesIntro = {
     },
     {
       title: "Rännberg, Gevsjön",
-      description: "SO riktning, ~250 m höjdskillnad.",
+      description: "SÖ riktning, ~250 m höjdskillnad.",
     },
   ] as SiteArea[],
 };

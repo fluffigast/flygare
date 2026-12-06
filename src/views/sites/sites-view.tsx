@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import SitesGrid from "../../blocks/sites-grid/sites-grid";
 import Separator from "../../components/separator";
 
@@ -8,6 +8,7 @@ import { sites as localSites, sitesIntro } from "../../data/sites";
 import { useLaunches, useOtherSites } from "../../hooks/useCMS";
 import { mapLaunchToSite } from "../../lib/map-launch";
 import SEO from "../../components/seo";
+import PageHero from "../../components/page-hero";
 
 type OtherSiteDoc = {
   name: string;
@@ -27,12 +28,22 @@ const otherSiteSummary = (site: OtherSiteDoc): string => {
 
 const SitesView: React.FC = () => {
   const { data: cmsLaunches } = useLaunches([]);
-  const bySlug = new Map(localSites.map((s) => [s.slug, s]));
-  for (const launch of cmsLaunches) {
-    const mapped = mapLaunchToSite(launch);
-    bySlug.set(mapped.slug, mapped);
-  }
-  const sites = Array.from(bySlug.values());
+  // Stabil referens: kartan byggs om när `sites` byter identitet.
+  const sites = useMemo(() => {
+    const bySlug = new Map(localSites.map((s) => [s.slug, s]));
+    for (const launch of cmsLaunches) {
+      const mapped = mapLaunchToSite(launch);
+      bySlug.set(mapped.slug, mapped);
+    }
+    return Array.from(bySlug.values());
+  }, [cmsLaunches]);
+  const [highlightedSlug, setHighlightedSlug] = useState<string | null>(null);
+  const [selected, setSelected] = useState<{ slug: string; at: number } | null>(null);
+  const mapSectionRef = useRef<HTMLElement>(null);
+  const showOnMap = useCallback((slug: string) => {
+    mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelected({ slug, at: Date.now() });
+  }, []);
 
   const generalAreas = sitesIntro.areas.slice(0, 2);
   const otherSitesFallback: OtherSiteDoc[] = sitesIntro.areas.slice(2).map((a) => ({
@@ -48,33 +59,36 @@ const SitesView: React.FC = () => {
         path="/flyga-i-are/startplatser"
         description="Startplatser i Åre — Åreskutan, Mörvikshummeln, Tegefjäll och närliggande områden. Karta, koordinater, väderstreck och risker."
       />
-      <section className="w-full h-[clamp(340px,52vh,560px)]">
+      <section ref={mapSectionRef} className="w-full h-[clamp(340px,52vh,560px)] scroll-mt-20">
         <Suspense fallback={<div className="w-full h-full animate-pulse" style={{ background: "#fafbfc", border: "1px solid var(--border, #e2e8f0)" }} aria-hidden="true" />}>
-          <SitesMap sites={sites} className="relative bg-muted w-full h-full overflow-hidden border border-border" />
+          <SitesMap
+            sites={sites}
+            highlightedSlug={highlightedSlug}
+            selected={selected}
+            className="relative bg-muted w-full h-full overflow-hidden border border-border"
+          />
         </Suspense>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pt-10 md:pt-12 pb-16 flex flex-col gap-10">
+      <PageHero eyebrow="Flyga i Åre" title={sitesIntro.title} />
+
+      <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 flex flex-col gap-10">
         <section className="max-w-[720px] flex flex-col gap-4">
-          <p className="font-serif italic text-muted-foreground text-sm">Startplatser</p>
-          <h1 className="font-serif text-3xl tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
-            {sitesIntro.title}
-          </h1>
-          <div className="flex flex-col gap-3 text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
+          <div className="flex flex-col gap-3 text-base leading-relaxed pl-5 border-l-2 border-[var(--accent,#3774a3)]" style={{ color: "var(--slate-3, #45556c)" }}>
             {sitesIntro.rules.map((rule, i) => (
               <p key={i}>{rule}</p>
             ))}
           </div>
         </section>
 
-        <SitesGrid sites={sites} />
+        <SitesGrid sites={sites} onHighlight={setHighlightedSlug} onShowOnMap={showOnMap} />
 
         <section className="max-w-[720px] flex flex-col gap-6">
           {generalAreas.map((area) => (
             <React.Fragment key={area.title}>
               <Separator />
               <div>
-                <h3 className="font-serif text-xl mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>{area.title}</h3>
+                <h3 className="font-serif font-bold text-xl mb-2" style={{ color: "var(--ink-2, #0f172b)" }}>{area.title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {area.description}
                 </p>
@@ -85,7 +99,7 @@ const SitesView: React.FC = () => {
             <React.Fragment key={site.name}>
               <Separator />
               <div>
-                <h3 className="font-serif text-xl mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>{site.name}</h3>
+                <h3 className="font-serif font-bold text-xl mb-2" style={{ color: "var(--ink-2, #0f172b)" }}>{site.name}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--slate-3, #45556c)" }}>
                   {otherSiteSummary(site)}
                 </p>

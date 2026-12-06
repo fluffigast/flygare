@@ -2,7 +2,9 @@
  * SMHI SNOW1gv1 Forecast API utility
  * Docs: https://opendata.smhi.se/metfcst/snow1gv1
  *
- * Åreskutan coordinates: ~63.4°N, 13.1°E
+ * Fält i svaret (kontrollerat mot /api/smhi 2026-12-06): wind_speed,
+ * wind_speed_of_gust, wind_from_direction, air_temperature,
+ * precipitation_amount_mean, intervalParametersStartTime.
  */
 
 export interface SMHIForecastData {
@@ -14,11 +16,13 @@ export interface SMHIForecastData {
   };
   timeSeries: Array<{
     time: string;
+    intervalParametersStartTime?: string;
     data: {
       air_temperature?: number;
       wind_speed?: number;
+      wind_speed_of_gust?: number;
       wind_from_direction?: number;
-      mean_precipitation_intensity?: number;
+      precipitation_amount_mean?: number;
       [key: string]: number | undefined;
     };
   }>;
@@ -27,68 +31,48 @@ export interface SMHIForecastData {
 export interface WeatherForecastItem {
   day: string;
   date: Date;
-  windDirection: {
-    degrees: number;
-    label: string;
+  windFromDeg: number | null;
+  windMeanMs: { min: number; max: number } | null;
+  gustMaxMs: number | null;
+  temperatureC: number | null;
+  precipitationMm: number | null;
+}
+
+export interface SMHIForecastMeta {
+  issued: Date;
+  gridPoint: { lat: number; lon: number } | null;
+}
+
+// Lokal tid, båda timmarna inräknade. Dygnsmedel med natten inräknad säger
+// lite om flygbarheten.
+export const FLIGHT_WINDOW_HOURS = { from: 9, to: 18 } as const;
+
+const DAY_NAMES = ["Söndag", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag"];
+
+const stockholmFormat = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Stockholm",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+const stockholmDayAndHour = (date: Date): { dayKey: string; hour: number } => {
+  const parts = stockholmFormat.formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return {
+    dayKey: `${get("year")}-${get("month")}-${get("day")}`,
+    hour: Number(get("hour")),
   };
-  windStrength: string;
-  temperature: string;
-  precipitation: string;
-}
-
-function getWindDirection(degrees: number): { degrees: number; label: string } {
-  const directions = [
-    { deg: 0, label: "Nordlig" },
-    { deg: 45, label: "Nordostlig" },
-    { deg: 90, label: "Östlig" },
-    { deg: 135, label: "Sydostlig" },
-    { deg: 180, label: "Sydlig" },
-    { deg: 225, label: "Sydvästlig" },
-    { deg: 270, label: "Västlig" },
-    { deg: 315, label: "Nordvästlig" },
-  ];
-
-  const normalizedDeg = ((degrees % 360) + 360) % 360;
-
-  let closest = directions[0];
-  let minDiff = Math.abs(normalizedDeg - directions[0].deg);
-
-  for (const dir of directions) {
-    const diff = Math.min(
-      Math.abs(normalizedDeg - dir.deg),
-      Math.abs(normalizedDeg - (dir.deg + 360)),
-      Math.abs(normalizedDeg - (dir.deg - 360))
-    );
-    if (diff < minDiff) {
-      minDiff = diff;
-      closest = dir;
-    }
-  }
-
-  return { degrees: Math.round(normalizedDeg), label: closest.label };
-}
-
-function getDayName(date: Date): string {
-  const days = [
-    "Söndag",
-    "Måndag",
-    "Tisdag",
-    "Onsdag",
-    "Torsdag",
-    "Fredag",
-    "Lördag",
-  ];
-  return days[date.getDay()];
-}
+};
 
 export async function fetchSMHIForecast(
   latitude: number,
   longitude: number
 ): Promise<SMHIForecastData> {
-  const roundedLat = Math.round(latitude * 10) / 10;
-  const roundedLon = Math.round(longitude * 10) / 10;
-
-  const url = `/api/smhi?lat=${roundedLat}&lon=${roundedLon}`;
+  const url = `/api/smhi?lat=${latitude}&lon=${longitude}`;
 
   const response = await fetch(url);
   if (!response.ok) {
@@ -98,104 +82,74 @@ export async function fetchSMHIForecast(
   return response.json();
 }
 
+export const forecastMeta = (data: SMHIForecastData): SMHIForecastMeta => {
+  const [lon, lat] = data.geometry?.coordinates ?? [];
+  return {
+    issued: new Date(data.createdTime),
+    gridPoint:
+      typeof lat === "number" && typeof lon === "number" ? { lat, lon } : null,
+  };
+};
+
 /**
- * Transform SNOW1gv1 forecast data to component format.
- * New API uses flat data objects with readable field names.
+ * Sammanfattar SMHI:s tidssteg per dag inom FLIGHT_WINDOW_HOURS: lägsta och
+ * högsta medelvind, högsta byvind, huvudriktning (vektormedel av
+ * "från"-riktningen), medeltemperatur och summerad nederbörd.
  */
 export function transformSMHIData(
   data: SMHIForecastData,
-  days: number = 3
+  days: number = 3,
+  now: Date = new Date()
 ): WeatherForecastItem[] {
-  const forecastItems: WeatherForecastItem[] = [];
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = stockholmDayAndHour(now).dayKey;
+  const byDay = new Map<string, SMHIForecastData["timeSeries"]>();
 
-  // Group forecasts by day
-  const dailyData: Map<string, typeof data.timeSeries> = new Map();
-
-  for (const timePoint of data.timeSeries) {
-    const forecastDate = new Date(timePoint.time);
-    const dayKey = `${forecastDate.getFullYear()}-${String(
-      forecastDate.getMonth() + 1
-    ).padStart(2, "0")}-${String(forecastDate.getDate()).padStart(2, "0")}`;
-
-    if (!dailyData.has(dayKey)) {
-      dailyData.set(dayKey, []);
-    }
-    dailyData.get(dayKey)!.push(timePoint);
+  for (const step of data.timeSeries) {
+    const { dayKey, hour } = stockholmDayAndHour(new Date(step.time));
+    if (dayKey < todayKey) continue;
+    if (hour < FLIGHT_WINDOW_HOURS.from || hour > FLIGHT_WINDOW_HOURS.to) continue;
+    const steps = byDay.get(dayKey) ?? [];
+    steps.push(step);
+    byDay.set(dayKey, steps);
   }
 
-  const sortedDays = Array.from(dailyData.keys()).sort();
-  let dayCount = 0;
+  return Array.from(byDay.keys())
+    .sort()
+    .slice(0, days)
+    .map((dayKey) => {
+      const steps = byDay.get(dayKey) ?? [];
+      const values = (key: string) =>
+        steps
+          .map((s) => s.data[key])
+          .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
 
-  for (const dayKey of sortedDays) {
-    if (dayCount >= days) break;
+      const winds = values("wind_speed");
+      const gusts = values("wind_speed_of_gust");
+      const temps = values("air_temperature");
+      const precip = values("precipitation_amount_mean");
+      const dirs = values("wind_from_direction");
 
-    const dayForecasts = dailyData.get(dayKey)!;
-    const [year, month, day] = dayKey.split("-").map(Number);
-    const dayDate = new Date(year, month - 1, day, 12, 0, 0);
+      const sin = dirs.reduce((sum, d) => sum + Math.sin((d * Math.PI) / 180), 0);
+      const cos = dirs.reduce((sum, d) => sum + Math.cos((d * Math.PI) / 180), 0);
+      const windFromDeg = dirs.length
+        ? Math.round((((Math.atan2(sin, cos) * 180) / Math.PI) + 360) % 360)
+        : null;
 
-    if (dayDate <= today) continue;
+      const [year, month, day] = dayKey.split("-").map(Number);
+      const date = new Date(year, month - 1, day, 12);
 
-    let totalTemp = 0;
-    let totalWindSpeed = 0;
-    let windDirSinSum = 0;
-    let windDirCosSum = 0;
-    let totalPrecipitation = 0;
-    let tempCount = 0;
-    let windCount = 0;
-    let precipCount = 0;
-
-    for (const forecast of dayForecasts) {
-      const d = forecast.data;
-
-      if (d.air_temperature != null) {
-        totalTemp += d.air_temperature;
-        tempCount++;
-      }
-      if (d.wind_speed != null) {
-        totalWindSpeed += d.wind_speed;
-        windCount++;
-      }
-      if (d.wind_from_direction != null) {
-        const rad = (d.wind_from_direction * Math.PI) / 180;
-        windDirSinSum += Math.sin(rad);
-        windDirCosSum += Math.cos(rad);
-      }
-      if (d.mean_precipitation_intensity != null) {
-        totalPrecipitation += d.mean_precipitation_intensity;
-        precipCount++;
-      }
-    }
-
-    if (tempCount > 0) {
-      const avgTemp = Math.round(totalTemp / tempCount);
-      const avgWindSpeed = windCount > 0 ? totalWindSpeed / windCount : 0;
-      const avgWindDirRad = Math.atan2(windDirSinSum, windDirCosSum);
-      const avgWindDir =
-        windCount > 0
-          ? ((avgWindDirRad * 180) / Math.PI + 360) % 360
-          : 0;
-      // mean_precipitation_intensity is mm/h — average the rate for display
-      const avgPrecip =
-        precipCount > 0 ? Math.round((totalPrecipitation / precipCount) * 10) / 10 : 0;
-
-      const windDir = getWindDirection(avgWindDir);
-      const minWind = Math.round(avgWindSpeed);
-      const maxWind = Math.round(avgWindSpeed * 1.3);
-
-      forecastItems.push({
-        day: getDayName(dayDate),
-        date: dayDate,
-        windDirection: windDir,
-        windStrength: `${minWind}-${maxWind} m/s`,
-        temperature: `${avgTemp}°C`,
-        precipitation: `${avgPrecip} mm/h`,
-      });
-
-      dayCount++;
-    }
-  }
-
-  return forecastItems;
+      return {
+        day: dayKey === todayKey ? "I dag" : DAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()],
+        date,
+        windFromDeg,
+        windMeanMs: winds.length ? { min: Math.min(...winds), max: Math.max(...winds) } : null,
+        gustMaxMs: gusts.length ? Math.max(...gusts) : null,
+        temperatureC: temps.length
+          ? Math.round(temps.reduce((a, b) => a + b, 0) / temps.length)
+          : null,
+        precipitationMm: precip.length
+          ? Math.round(precip.reduce((a, b) => a + b, 0) * 10) / 10
+          : null,
+      };
+    });
 }
