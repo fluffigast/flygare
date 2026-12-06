@@ -2,15 +2,19 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=Math.PI/180,KEY='xcplan-local-1';
-const today=new Date().toISOString().slice(0,10);
+// Lokalt datum, inte UTC – annars blir standarddatumet gårdagen mellan midnatt och 01/02 svensk tid.
+const today=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
 const DEF={closed:true,date:today,start:'11:00',end:'14:00',wd:270,ws:15,cls:'23',v:23,check:{},snapR:1,maxAlt:2000,wxLevel:'850hPa',useWx:true,autoWx:true,wxHour:'pass',
- base:'esri',kk7:'thermals_all_all',kk7op:0.6,addMode:true,recCls:'standard',view:null,
+ base:'esri',kk7:'thermals_all_all',kk7op:0.6,addMode:false,recCls:'standard',view:null,
  pts:[{n:'Åreskutan start',lat:63.4275,lon:13.079,alt:1270},{n:'Duved',lat:63.392,lon:12.93,alt:400},{n:'Järpen',lat:63.348,lon:13.472,alt:330}],
  hot:null,air:null,wx:null,notam:null};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
+// På pekskärm är ett tryck på kartan oftast en zoom- eller panoreringsgest, så punktläget startar alltid avslaget där.
+const COARSE=matchMedia('(pointer:coarse)').matches,EMB=document.documentElement.classList.contains('embedded');
+if(COARSE)S.addMode=false;
 let saveNote='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveNote=''}catch(e){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{air:null})));saveNote='Luftrumsfilen är för stor för att sparas mellan besök – läs in den igen nästa gång.'}catch(e2){}}};
-const hist=[];const snap=()=>{hist.push(JSON.stringify(S.pts));if(hist.length>60)hist.shift()};
+const hist=[];const snap=()=>{hist.push(JSON.stringify({pts:S.pts,closed:S.closed,via:S.via}));if(hist.length>60)hist.shift()};
 const CHECK=['Väder: vind på höjd, molnbas och risk för överutveckling','Luftrum och NOTAM kontrollerade samma dag','Banan inlagd och kontrollerad i instrumentet','Rätt frekvenser inlagda i radion','Livetracking igång, telefon och instrument laddade','Landningsplatser längs banan utspanade','Hämtning eller hemresa planerad','Reserv packad inom intervallet','Rekordförsök: banan deklarerad enligt Flygsports regler före start'];
 
 /* ---------- geometri ---------- */
@@ -127,10 +131,11 @@ function airCheck(){const AD=airData();if(!AD)return null;const k=routeKey()+(AD
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
 const icaoT=s=>{const m=/(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(s);return m?Date.UTC(2000+ +m[1],+m[2]-1,+m[3],+m[4],+m[5]):null};
 const nc=(d,m,h,hh)=>{const deg=d.length>=6?+d.slice(0,2)+ +d.slice(2,4)/60+ +d.slice(4)/3600:+d.slice(0,2)+ +d.slice(2,4)/60;return deg};
-function notCoords(t){const out=[],re=/\b(\d{4}(?:\d{2}(?:\.\d+)?)?)\s?([NS])\s?(\d{5}(?:\d{2}(?:\.\d+)?)?)\s?([EW])\b/g;let m;
+// PIB-PDF:erna har både "5920000.3N" (sekunder med tre siffror) och rader där N har tappats i textutdraget ("583233.9 0113718.8E").
+function notCoords(t){const out=[],re=/\b(\d{4}(?:\d{2,3}(?:\.\d+)?)?)\s?([NS])\s?(\d{5}(?:\d{2}(?:\.\d+)?)?)\s?([EW])\b/g;let m;t=t.replace(/\b(\d{6}\.\d+)\s+(\d{7}(?:\.\d+)?[EW])\b/g,'$1N $2');
   while(m=re.exec(t)){const la=m[1],lo=m[3];const lat=(la.length>=6?+la.slice(0,2)+ +la.slice(2,4)/60+ +la.slice(4)/3600:+la.slice(0,2)+ +la.slice(2,4)/60)*(m[2]==='S'?-1:1);
     const lon=(lo.length>=7?+lo.slice(0,3)+ +lo.slice(3,5)/60+ +lo.slice(5)/3600:+lo.slice(0,3)+ +lo.slice(3,5)/60)*(m[4]==='W'?-1:1);out.push({lat,lon})}return out}
-function parseNotam(txt){txt=txt.replace(/\r/g,'');const ICAO=/Q\)/.test(txt);let blocks;
+function parseNotam(txt){txt=txt.replace(/\r/g,'').replace(/^\s*No information received or matching the query\s*$/gim,'');const ICAO=/Q\)/.test(txt);let blocks;
   const idRe=/\b(?:[A-Z]{2}\/)?[A-Z]\d{4}\/\d{2}\b/g;
   const pib=t=>{const out=[];let last=0,m;idRe.lastIndex=0;while(m=idRe.exec(t)){out.push(t.slice(last,m.index+m[0].length));last=m.index+m[0].length}const rest=t.slice(last).trim();if(rest)out.push(rest);return out.length<=1?t.split(/\n\s*\n/):out};
   const marked=t=>{const L=t.split('\n');if(L.filter(l=>/^\s*[+\-*]\s+\S/.test(l)).length<3)return null;const out=[];let cur=null,ctx='';
@@ -151,16 +156,26 @@ function parseNotam(txt){txt=txt.replace(/\r/g,'');const ICAO=/Q\)/.test(txt);le
     const F=/F\)\s*([^\n]+?)\s+G\)\s*([^\n]+)/.exec(b);if(F)lims=F[1].trim()+' – '+F[2].trim();
     const D=/D\)\s*([^\n]+)/.exec(b);
     return{id,txt:b.slice(0,1400),from,to,perm,est,shape,lims,sched:D?D[1].trim():''}})}
+// Flygplats-NOTAM i PIB saknar ofta koordinater men ligger under en rubrik "[ESSB STOCKHOLM/BROMMA]".
+// Flygplatsens läge tas från mitten av dess CTR/TIZ i luftrumsfilen; PIB stavar å/ä/ö som A/AE/OE.
+const FIR_CODES=/^E[SKNF](AA|MM|OS)$/;let adCache={k:null,m:new Map()};
+function adPos(txt){const m=/^\[([A-Z]{4}) ([^\]]+)\]/.exec(txt);if(!m||FIR_CODES.test(m[1]))return null;const AD=airData();if(!AD)return null;
+  if(adCache.k!==AD){adCache={k:AD,m:new Map()}}if(adCache.m.has(m[1]))return adCache.m.get(m[1]);
+  const words=m[2].split(/[\/\-\s]+/).filter(w=>w.length>=4).map(w=>w.replace(/AE/g,'A').replace(/OE/g,'O').replace(/UE/g,'U'));let hit=null;
+  for(const type of ['CTR','TIZ','ATZ','TIA']){hit=AD.list.find(a=>a.type===type&&words.includes(norm(a.name).split(' ')[0]));if(hit)break}
+  const v=hit?{c:{lat:(hit.bb[0]+hit.bb[1])/2,lon:(hit.bb[2]+hit.bb[3])/2},name:hit.name,icao:m[1]}:{icao:m[1]};adCache.m.set(m[1],v);return v}
 function notCheck(){if(!S.notam)return null;if(pibLive&&(S.notam.builtin||S.notam.auto)&&S.notam.date!==S.date)applyPibLive();S.notam.date=S.notam.date||S.date;const [d0,d1]=dayRange(),sm=samples(0.5);if(!sm.length)return{items:[]};const xy=mkXY(sm[0].lat,sm[0].lon),sx=sm.map(xy);
   const items=notamList().map(n0=>{let n=n0;const active=(n.from==null||n.from<d1)&&(n.perm||n.to==null||n.to>d0);let d=null;
     const AD=airData();if(!n.shape&&AD){const ids=[...new Set((n.txt.match(/\bE[SKN]\s?[RDP]\s?\d{1,4}[A-Z]?\b/g)||[]).map(s=>s.replace(/\s/g,'')))];
       for(const id of ids){const a=AD.list.find(a=>(a.ids||[]).includes(id)||a.name.toUpperCase().replace(/\s/g,'').includes(id));if(a){n=Object.assign({},n,{shape:{poly:a.poly.map(p=>({lat:p[0],lon:p[1]})),src:'gränser ur luftrumsfilen ('+a.name+')'}});break}}
       if(!n.shape){const m=/\b([A-ZÅÄÖ]{4,})\s+(TMA|CTR|TIZ|TIA)\b/.exec(norm(n.txt));if(m){const L=AD.list.filter(a=>norm(a.name).startsWith(m[1]+' '+m[2]));if(L.length)n=Object.assign({},n,{shape:{polys:L.map(a=>a.poly.map(p=>({lat:p[0],lon:p[1]}))),src:'gränser ur luftrumsfilen ('+L.map(a=>a.name).join(', ')+')'}})}}}
+    let ad=null;if(!n.shape){ad=adPos(n.txt);if(ad&&ad.c)n=Object.assign({},n,{shape:{c:ad.c,r:0,ad:true,src:'flygplatsens ungefärliga läge, mitt i '+ad.name}})}
     if(n.shape&&n.shape.polys){d=1e9;for(const P of n.shape.polys){const poly=P.map(xy);for(const p of sx){if(inPoly(p,poly)){d=0;break}for(let j=0;j<poly.length;j++)d=Math.min(d,segD(p,poly[j],poly[(j+1)%poly.length]))}if(d===0)break}}
     else if(n.shape){if(n.shape.poly){const poly=n.shape.poly.map(xy);d=1e9;for(const p of sx){if(inPoly(p,poly)){d=0;break}for(let j=0;j<poly.length;j++)d=Math.min(d,segD(p,poly[j],poly[(j+1)%poly.length]))}}
       else{const c=xy(n.shape.c);let m=1e9;for(let i=1;i<sx.length;i++)m=Math.min(m,segD(c,sx[i-1],sx[i]));if(sx.length===1)m=Math.hypot(c[0]-sx[0][0],c[1]-sx[0][1]);d=Math.max(0,m-n.shape.r)}}
     const nav=n.kind==='nav'||/GNSS|GPS|JAMMING|SPOOFING/.test(n.txt),area=n.kind==='list'||/\bE[SK]\s?[RDP]\s?\d|AREA|OMRÅDE|AIP SUP|PJE|PARACHUT|UAS|GLIDING|MILITARY|\bMIL\s+(ACT|EXER|FLYING|AVIATION|TRAINING)|LASER|OBST|HINDER|CRANE|KRAN|ACTIVITY/i.test(n.txt);
-    let lvl=!active?'off':d==null?(area?'warn':'misc'):d<=1?'bad':d<=5?'warn':'far';if((nav||(n.shape&&n.shape.polys))&&lvl==='bad')lvl='warn';return Object.assign({},n,{active,d,lvl,nav})});
+    // Ett område som utlöses från en flygplats kan ligga en bit ifrån den; flygplatsens egna NOTAM (ljus, NDB, öppettider) gäller bara nära den.
+    let lvl=!active?'off':n.shape&&n.shape.ad?(d<=(area?50:10)?'warn':'far'):d==null?(ad||!area?'misc':'warn'):d<=1?'bad':d<=5?'warn':'far';if((nav||(n.shape&&n.shape.polys))&&lvl==='bad')lvl='warn';return Object.assign({},n,{active,d,lvl,nav})});
   const o={bad:0,warn:1,misc:2,far:3,off:4};items.sort((a,b)=>o[a.lvl]-o[b.lvl]||(a.d??0)-(b.d??0));return{items}}
 
 
@@ -373,11 +388,12 @@ function handleQR(txt){let p=[];try{p=qrToPoints(txt)}catch(e){}
   if(p.length>=2){const closed=p.length>2&&hav(p[0],p[p.length-1])<0.3;if(closed)p.pop();const dd=p.filter((q,i)=>!i||hav(q,p[i-1])>0.05);snap();S.pts=dd.map(q=>Object.assign({n:q.n,lat:q.lat,lon:q.lon,alt:q.alt??'',auto:false},q.r!=null?{r:q.r}:{}));S.closed=closed;S.via=[];fitRoute();render();fillAlt();note(`Bana från QR-kod inläst: ${dd.length} punkter.`);return true}
   note(/^https?:\/\//.test(txt)?'QR-koden innehåller en länk, ingen bana: '+txt.slice(0,80):'QR-koden kunde inte tolkas som en bana.');return false}
 let qrStream=null,qrTimer=null;
-async function qrOpen(){const M=$('qrModal');M.hidden=false;$('qrMsg').textContent='Startar kameran …';
+async function qrOpen(){const M=$('qrModal');M.hidden=false;$('qrClose').focus();$('qrMsg').textContent='Startar kameran …';
   try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const v=$('qrVideo');v.srcObject=qrStream;await v.play();$('qrMsg').textContent='Rikta kameran mot QR-koden.';
     const tick=async()=>{if(!qrStream)return;try{const t=await decodeQRFrom(v);if(t){qrClose();handleQR(t);return}}catch(e){$('qrMsg').textContent='Kunde inte läsa QR-koder: '+e.message;return}qrTimer=setTimeout(tick,300)};tick()}
-  catch(e){$('qrMsg').textContent='Kameran gick inte att starta ('+e.message+'). Använd "Ta foto av QR-kod" i stället – det fungerar även på iPhone.'}}
-function qrClose(){if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}clearTimeout(qrTimer);$('qrModal').hidden=true}
+  catch(e){$('qrMsg').textContent='Kameran gick inte att starta ('+e.message+'). Använd "Ta foto i stället" – det fungerar även på iPhone.'}}
+function qrClose(){if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}clearTimeout(qrTimer);const M=$('qrModal'),had=M.contains(document.activeElement);M.hidden=true;if(had)$('dlTop').focus()}
+$('qrModal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const B=[$('qrPhoto'),$('qrClose')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()});
 
 
 /* ---------- svenska rekord (inbäddade 2026-11-29, källa Svenska Flygsportförbundet) ---------- */
@@ -442,7 +458,7 @@ function zoomAt(dz,mx,my){const z2=Math.max(4,Math.min(17,V.z+dz));if(z2===V.z)r
 const WGREEN='var(--wind)',arrowLen=s=>Math.max(12,Math.min(80,8+s*1.8));
 const arrow=(x,y,dir,spd)=>{const L=arrowLen(spd),h=Math.min(9,4+L/10);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})"><line y1="${L/2}" y2="${-L/2+h}" style="stroke:#fff;stroke-width:6.5;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><line y1="${L/2}" y2="${-L/2+h}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:${WGREEN}"/></g>`};
 let lastC=null,lastExtra={},lastUas=null,lastSug=[];
-function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const inView=([x,y],m=40)=>x>-m&&x<W+m&&y>-m&&y<H+m;
+function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const inView=([x,y],m=40)=>x>-m&&x<W+m&&y>-m&&y<H+m,busy=[];
   const pl=pts=>pts.map(p=>P(p).map(n=>n.toFixed(1)).join(',')).join(' ');let o='<defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--route)"/></marker></defs>';
   if(airData()){const v=proj(),tl=v.inv(0,0),br=v.inv(W,H),rel=new Set((extra.air?.hits||[]).map(h=>h.a));let k=0;
     for(const a of airData().list){const b=a.bb;if(b[0]>tl.lat||b[1]<br.lat||b[2]>br.lon||b[3]<tl.lon)continue;if(++k>400)break;const kind=airKind(a),col=kind==='rst'?'var(--rst)':kind==='ctl'?'var(--air)':'var(--air-other)',hit=rel.has(a);
@@ -450,8 +466,8 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
   if(uasData()){const v=proj(),tl=v.inv(0,0),br=v.inv(W,H),rel=new Map((extra.uas?.hits||[]).map(h=>[h.z,h]));
     for(const z of uasData().zones){const q=z.c||z.poly[0];if(q[0]>tl.lat+0.3||q[0]<br.lat-0.3||q[1]<tl.lon-0.6||q[1]>br.lon+0.6)continue;const h=rel.get(z),on=uasActive(z).on;
       o+=`<polygon points="${pl(uasPoly(z).map(p=>({lat:p[0],lon:p[1]})))}" style="fill:var(--uas);fill-opacity:${on?(h?0.18:0.08):0.03};stroke:var(--uas);stroke-width:${h?2:1.2};stroke-dasharray:2 3"/>`}}
-  if(extra.not)for(const n of extra.not.items.filter(n=>n.active&&n.shape&&n.lvl!=='far')){if(n.shape.polys)n.shape.polys.forEach(P0=>{o+=`<polygon points="${pl(P0)}" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad);stroke-width:2;stroke-dasharray:4 3"/>`});else if(n.shape.poly)o+=`<polygon points="${pl(n.shape.poly)}" style="fill:var(--bad);fill-opacity:.15;stroke:var(--bad);stroke-width:2;stroke-dasharray:4 3"/>`;
-    else{const [x,y]=P(n.shape.c);o+=`<circle cx="${x}" cy="${y}" r="${Math.max(4,n.shape.r*1000/pr.mpp)}" style="fill:var(--bad);fill-opacity:.15;stroke:var(--bad);stroke-width:2;stroke-dasharray:4 3"/>`}}
+  if(extra.not)for(const n of extra.not.items.filter(n=>n.active&&n.shape&&!n.shape.ad&&n.lvl!=='far')){if(n.shape.polys)n.shape.polys.forEach(P0=>{o+=`<polygon points="${pl(P0)}" style="fill:var(--notam);fill-opacity:.08;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`});else if(n.shape.poly)o+=`<polygon points="${pl(n.shape.poly)}" style="fill:var(--notam);fill-opacity:.12;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`;
+    else{const [x,y]=P(n.shape.c);o+=`<circle cx="${x}" cy="${y}" r="${Math.max(4,n.shape.r*1000/pr.mpp)}" style="fill:var(--notam);fill-opacity:.12;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`}}
   if(S.hot)for(const h of hotPts()){const q=P(h);if(inView(q,10)){o+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${h.prob!=null?4+h.prob/16:5}" style="fill:var(--therm);fill-opacity:.85;stroke:#fff;stroke-width:1.5"/>`;if(h.prob!=null&&proj().z>=11)o+=`<text x="${q[0]+9}" y="${q[1]+4}" class="lbl" style="font-size:11px">${h.prob}%</text>`}}
   if(S.track){const TP=S.track.pts,st=Math.max(1,Math.ceil(TP.length/1500));let s='';for(let i=0;i<TP.length;i+=st){const q=P({lat:TP[i][0],lon:TP[i][1]});s+=q[0].toFixed(1)+','+q[1].toFixed(1)+' '}const e=P({lat:TP.at(-1)[0],lon:TP.at(-1)[1]}),b0=P({lat:TP[0][0],lon:TP[0][1]});
     o+=`<polyline points="${s}" style="fill:none;stroke:#fff;stroke-width:5;opacity:.8"/><polyline points="${s}" style="fill:none;stroke:var(--track);stroke-width:2.5"/><circle cx="${b0[0]}" cy="${b0[1]}" r="6" style="fill:var(--track);stroke:#fff;stroke-width:2"/><rect x="${e[0]-6}" y="${e[1]-6}" width="12" height="12" style="fill:var(--track);stroke:#fff;stroke-width:2"/>`}
@@ -463,17 +479,22 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
   else if(S.closed&&S.pts.length>=3)o+=`<polygon points="${pl(S.pts)}" style="fill:var(--route);fill-opacity:.08"/>`;
   c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1],len=Math.hypot(x2-x1,y2-y1)||1,sh=Math.min(14,len/3),ex=x2-(x2-x1)/len*sh,ey=y2-(y2-y1)/len*sh;
     o+=`<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:#fff;stroke-width:6;opacity:.7"/><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:var(--route);stroke-width:3.5" marker-end="url(#ar)"/>`;
-    if(len>90)o+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-10}" text-anchor="middle" class="lbl" style="font-weight:700">${km(l.d)} km</text>`});
+    if(len>90){const t=km(l.d)+' km';busy.push([(x1+x2)/2-t.length*4.2,(y1+y2)/2-23,t.length*8.4,17]);o+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-10}" text-anchor="middle" class="lbl" style="font-weight:700">${t}</text>`}});
   S.pts.forEach(p=>{const R=radOf(p);if(!R)return;const [x,y]=P(p),rp=R/pr.mpp;if(rp<3)return;o+=`<circle cx="${x}" cy="${y}" r="${rp}" style="fill:var(--route);fill-opacity:.06;stroke:var(--route);stroke-width:1.5;stroke-opacity:.8"/>`});
   if((S.use==='tavling'||S.use==='rekord')&&c.opt&&c.opt.pts.length>1){const o0=c.r[0],xy0=mkXY(o0.lat,o0.lon),kx=111.32*Math.cos(o0.lat*R),inv=q=>({lat:o0.lat+q[1]/110.57,lon:o0.lon+q[0]/kx});o+=`<polyline points="${c.opt.pts.map(q=>P(inv(q)).map(n=>n.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4"/>`}
   c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1];o+=`<line data-leg="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:#000;stroke-opacity:0;stroke-width:20;cursor:grab;pointer-events:stroke"><title>Dra för att lägga in en ny punkt</title></line>`});
   const R0=(+S.snapR||1)*1000/pr.mpp;S.pts.forEach((p,i)=>{if(i&&!p.lock){const [x,y]=P(p);o+=`<circle cx="${x}" cy="${y}" r="${R0}" style="fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:4 4"/>`}});
-  if(extra.wxArrows){for(const a of extra.wxArrows){const q=P(a);if(inView(q))o+=arrow(q[0],q[1],a.dir,a.spd)+`<text x="${q[0]+10}" y="${q[1]-8}" class="lbl" style="font-size:12px;font-weight:700;fill:var(--wind-strong)">${Math.round(a.spd)}</text>`}
-    o+=`<g transform="translate(12 34)"><rect x="-4" y="-4" width="${arrowLen(30)+64}" height="62" rx="6" style="fill:var(--paper);opacity:.88"/>`+[10,20,30].map((s,k)=>`<g transform="translate(0 ${k*18+6})"><line x1="0" x2="${arrowLen(s)}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${arrowLen(s)} 0l-7 -5v10z" style="fill:${WGREEN}"/><text x="${arrowLen(s)+8}" y="4" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${s} km/h</text></g>`).join('')+'</g>'}
+  // Vindsiffrorna får vika för benens km-etiketter och punktnamnen: prova fyra lägen runt pilen, annars utelämnas siffran (den finns i vindtabellen).
+  if(extra.wxArrows){S.pts.forEach(p=>{const [x,y]=P(p);busy.push([x-12,y-12,24,24],[x+14,y-26,String(p.n).length*8.4+4,17])});if(c.tm)busy.push([c.tm[0]-14,c.tm[1]-14,140,42]);
+    const hit=(r)=>busy.some(b=>r[0]<b[0]+b[2]&&r[0]+r[2]>b[0]&&r[1]<b[1]+b[3]&&r[1]+r[3]>b[1]);
+    const drawn=[];for(const a of extra.wxArrows){const q=P(a);if(!inView(q)||drawn.some(d=>Math.hypot(d[0]-q[0],d[1]-q[1])<44))continue;drawn.push(q);o+=arrow(q[0],q[1],a.dir,a.spd);const t=String(Math.round(a.spd)),w=t.length*7.5;
+      const spot=[[q[0]+10,q[1]-8,'start'],[q[0]-10,q[1]-8,'end'],[q[0]+10,q[1]+18,'start'],[q[0]-10,q[1]+18,'end']].find(([x,y,an])=>{const r=[an==='end'?x-w:x,y-13,w,16];if(hit(r))return false;busy.push(r);return true});
+      if(spot)o+=`<text x="${spot[0]}" y="${spot[1]}" text-anchor="${spot[2]}" class="lbl" style="font-size:12px;font-weight:700;fill:var(--wind-strong)">${t}</text>`}
+    const rows=W<600?[20]:[10,20,30];o+=`<g transform="translate(12 34)"><rect x="-4" y="-4" width="${Math.max(arrowLen(rows.at(-1))+64,236)}" height="${rows.length*18+22}" style="fill:var(--paper);opacity:.9"/>`+rows.map((s,k)=>`<g transform="translate(0 ${k*18+6})"><line x1="0" x2="${arrowLen(s)}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${arrowLen(s)} 0l-7 -5v10z" style="fill:${WGREEN}"/><text x="${arrowLen(s)+8}" y="4" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${s} km/h</text></g>`).join('')+`<text y="${rows.length*18+10}" style="font:12px 'Karla Variable',sans-serif;fill:var(--ink)">Pilen visar vart vinden blåser</text></g>`}
   if(c.tm)o+=`<g id="tmark"><circle cx="${c.tm[0]}" cy="${c.tm[1]}" r="13" style="fill:none;stroke:var(--sun);stroke-width:4"/></g><text x="${c.tm[0]+18}" y="${c.tm[1]+22}" class="lbl" style="fill:var(--warn);font-weight:700">termiken slut</text>`;
   S.pts.forEach((p,i)=>{const [x,y]=P(p),sel=menuIdx===i,fill=i?'#fff':'var(--band)',tc=i?'var(--ink)':'#fff';
     const shape=p.tri?`<rect x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" style="fill:${fill};stroke:var(--route);stroke-width:3"/>`:`<circle cx="${x}" cy="${y}" r="${i?10:12}" style="fill:${fill};stroke:var(--band);stroke-width:3"/>`;
-    o+=`<g data-i="${i}" style="cursor:pointer">${sel?`<circle cx="${x}" cy="${y}" r="19" style="fill:none;stroke:var(--sun);stroke-width:4"/>`:''}<circle cx="${x}" cy="${y}" r="20" style="fill:transparent"/>${shape}<text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 11px 'JetBrains Mono Variable',monospace;fill:${tc};pointer-events:none">${i?i:'S'}</text></g><text x="${x+16}" y="${y-13}" class="lbl" style="pointer-events:none">${esc(p.n)}${p.lock?' · låst':''}</text>`});
+    o+=`<g data-i="${i}" style="cursor:pointer">${sel?`<circle cx="${x}" cy="${y}" r="19" style="fill:none;stroke:var(--sun);stroke-width:4"/>`:''}<circle cx="${x}" cy="${y}" r="20" style="fill:transparent"/>${shape}<text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 12px 'JetBrains Mono Variable',monospace;fill:${tc};pointer-events:none">${i?i:'S'}</text></g><text x="${x+16}" y="${y-13}" class="lbl" style="pointer-events:none">${esc(p.n)}${p.lock?' · låst':''}</text>`});
   const nice=x=>{const e=10**Math.floor(Math.log10(x)),m=x/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e},sk=nice(pr.mpp*110/1000),sl=sk*1000/pr.mpp;
   o+=`<g transform="translate(14 ${H-22})"><rect x="-6" y="-24" width="${sl+40}" height="32" rx="6" style="fill:var(--paper);opacity:.85"/><line x2="${sl}" style="stroke:var(--ink);stroke-width:3"/><line y1="-6" style="stroke:var(--ink);stroke-width:2"/><line x1="${sl}" x2="${sl}" y1="-6" style="stroke:var(--ink);stroke-width:2"/><text y="-9" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${km(sk,sk<1?1:0)} km</text></g>`;
   if(extra.wxLabel)o+=`<text x="12" y="22" class="lbl" style="font-size:13px;font-weight:600">${esc(extra.wxLabel)}</text>`;
@@ -484,15 +505,20 @@ function redraw(){drawTiles();if(lastC)drawOverlay(lastC,lastExtra);if(menuIdx!=
 /* ---------- Windy ---------- */
 function windyCenter(){if(!S.pts.length)return{lat:63.4,lon:13.08,z:8};let la0=90,la1=-90,lo0=180,lo1=-180;for(const p of S.pts){la0=Math.min(la0,p.lat);la1=Math.max(la1,p.lat);lo0=Math.min(lo0,p.lon);lo1=Math.max(lo1,p.lon)}const span=Math.max(la1-la0,(lo1-lo0)/2);return{lat:(la0+la1)/2,lon:(lo0+lo1)/2,z:span>2?6:span>0.8?7:span>0.3?8:9}}
 let windySrc='';
-function setWindy(){const f=$('windyFrame');const on=S.mapMode==='windy';f.hidden=!on;$('mPlan').setAttribute('aria-pressed',!on);$('mWindy').setAttribute('aria-pressed',on);if(!on)return;
+function setWindy(){const f=$('windyFrame');const on=S.mapMode==='windy';f.hidden=!on;$('windyNote').hidden=!on;$('mPlan').setAttribute('aria-pressed',!on);$('mWindy').setAttribute('aria-pressed',on);if(!on)return;
   const lvl={'850hPa':'850h','700hPa':'700h','10m':'surface'}[S.wxLevel]||'850h',c=V,s=S.pts[0]||c,z=Math.max(3,Math.min(11,V.z-1));
-  const src=`https://embed.windy.com/embed2.html?lat=${c.lat.toFixed(3)}&lon=${c.lon.toFixed(3)}&detailLat=${s.lat.toFixed(3)}&detailLon=${s.lon.toFixed(3)}&zoom=${z}&level=${lvl}&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
+  // embed2.js (v41): type=map och calendar som matchar /in|12|24/ ger timestamp = nu + forecast×1 h, annars visas "nu".
+  const hr=/^\d+$/.test(String(S.wxHour))?+S.wxHour:Math.floor(toMin(S.start)/60),at=new Date(`${S.date}T${String(isFinite(hr)?hr:12).padStart(2,'0')}:00:00`),ah=Math.round((at-Date.now())/36e5),fut=isFinite(ah)&&ah>0;
+  $('windyNote').textContent=fut?`Windy visar ${dayTxt(S.date)} kl ${String(at.getHours()).padStart(2,'0')}:00`:'Windy visar nu – vald tid har redan passerat';
+  const src=`https://embed.windy.com/embed2.html?lat=${c.lat.toFixed(3)}&lon=${c.lon.toFixed(3)}&detailLat=${s.lat.toFixed(3)}&detailLon=${s.lon.toFixed(3)}&zoom=${z}&level=${lvl}&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=${fut?'in&forecast='+ah:'now'}&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
   if(src!==windySrc){windySrc=src;f.src=src}}
 /* ---------- meny för brytpunkt ---------- */
-let menuIdx=null,menuMsg='';
-function openMenu(i){menuIdx=i;menuMsg='';buildMenu();redraw()}
-function closeMenu(){menuIdx=null;$('menu').hidden=true;redraw()}
-function buildMenu(){const m=$('menu'),i=menuIdx,p=S.pts[i];if(!p){closeMenu();return}const hc=hotCheck(),h=hc&&hc.res[i],nTri=S.pts.filter(q=>q.tri).length;
+let menuIdx=null,menuMsg='',menuOpener=null;
+const SHEET=matchMedia('(max-width:900px)');
+function openMenu(i,opener){menuIdx=i;menuMsg='';menuOpener=opener||document.activeElement;buildMenu();redraw();$('menu').focus({preventScroll:true})}
+function closeMenu(){const m=$('menu'),had=m.contains(document.activeElement);menuIdx=null;m.hidden=true;redraw();
+  if(had||document.activeElement===document.body){const o=menuOpener&&menuOpener.isConnected&&menuOpener!==document.body?menuOpener:fig;o.focus({preventScroll:true})}menuOpener=null}
+function buildMenu(){const m=$('menu'),i=menuIdx,p=S.pts[i];if(!p){closeMenu();return}const ae=m.contains(document.activeElement)?document.activeElement:null,keep=ae&&(ae.id?'#'+ae.id:ae.dataset.a?`[data-a="${ae.dataset.a}"]`:null);const hc=hotCheck(),h=hc&&hc.res[i],nTri=S.pts.filter(q=>q.tri).length;
   m.innerHTML=`<div class="mh"><b>${i?'Brytpunkt '+i:'Startplats'}</b><button type="button" class="x" data-a="close" aria-label="Stäng">✕</button></div>
   <label>Namn<input id="mName" value="${esc(p.n)}"></label>
   <div class="meta">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} · ${p.alt!==''&&p.alt!=null?esc(p.alt)+' m ö.h.':'höjd hämtas'}${h&&h.h&&h.d<=10?` · närmaste termikpunkt ${km(h.d,2)} km`:''}</div>
@@ -503,19 +529,26 @@ function buildMenu(){const m=$('menu'),i=menuIdx,p=S.pts[i];if(!p){closeMenu();r
   <div class="two-b"><button type="button" data-a="prev" ${i===0?'disabled':''}>Flytta tidigare</button><button type="button" data-a="next" ${i===S.pts.length-1?'disabled':''}>Flytta senare</button></div>
   <button type="button" class="del" data-a="del">Ta bort punkt</button>
   ${menuMsg?`<div class="meta" style="color:var(--bad)">${esc(menuMsg)}</div>`:''}`;
-  m.hidden=false;placeMenu()}
-function placeMenu(){const m=$('menu'),p=S.pts[menuIdx];if(!p||m.hidden)return;const [x,y]=proj().P(p),W=fig.clientWidth,H=fig.clientHeight,mw=m.offsetWidth,mh=m.offsetHeight;
-  if(W<600){m.style.left='8px';m.style.top=Math.max(8,H-mh-8)+'px';return}let l=x+22,t=y-20;if(l+mw>W-8)l=x-22-mw;if(l<8)l=8;if(t+mh>H-8)t=H-8-mh;if(t<8)t=8;m.style.left=l+'px';m.style.top=t+'px'}
+  m.hidden=false;placeMenu();if(keep){const el=m.querySelector(keep);if(el)el.focus({preventScroll:true})}}
+// Smal skärm: menyn är ett bottenark (position:fixed i CSS) så att alla val går att nå även när kartan är låg.
+function placeMenu(){const m=$('menu'),p=S.pts[menuIdx];if(!p||m.hidden)return;if(SHEET.matches){m.style.left=m.style.top=m.style.transform='';return}const [x,y]=proj().P(p),W=fig.clientWidth,H=fig.clientHeight,mw=m.offsetWidth,mh=m.offsetHeight;
+  let l=x+22,t=y-20;if(l+mw>W-8)l=x-22-mw;if(l<8)l=8;if(t+mh>H-8)t=H-8-mh;if(t<8)t=8;m.style.left=l+'px';m.style.top=t+'px'}
 $('menu').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a,i=menuIdx;if(!a||i==null)return;const p=S.pts[i];
   if(a==='close'){closeMenu();return}
   if(a==='lock'){p.lock=e.target.checked;render();buildMenu();return}
   if(a==='tri'){if(e.target.checked&&S.pts.filter(q=>q.tri).length>=3){e.target.checked=false;menuMsg='Max tre triangelpunkter – avmarkera en annan först.';buildMenu();return}p.tri=e.target.checked;menuMsg='';render();buildMenu();return}
   if(a==='snap'){const h=hotCheck().res[i];snap();Object.assign(p,{lat:h.h.lat,lon:h.h.lon,alt:''});render();buildMenu();fillAlt();return}
   if(a==='prev'||a==='next'){const j=i+(a==='prev'?-1:1);if(j<0||j>=S.pts.length)return;snap();[S.pts[i],S.pts[j]]=[S.pts[j],S.pts[i]];menuIdx=j;render();buildMenu();return}
-  if(a==='del'){snap();S.pts.splice(i,1);closeMenu();render()}});
+  if(a==='del'){snap();const nm=p.n;S.pts.splice(i,1);closeMenu();render();toast(`Punkten ${nm} är borttagen.`,true)}});
 $('menu').addEventListener('change',e=>{if(e.target.id==='mRad'&&menuIdx!=null){const v=parseFloat(e.target.value);snap();if(e.target.value.trim()==='')delete S.pts[menuIdx].r;else if(isFinite(v)&&v>=0)S.pts[menuIdx].r=Math.round(v);render();buildMenu();return}if(e.target.id==='mName'&&menuIdx!=null){snap();S.pts[menuIdx].n=e.target.value||'WP';S.pts[menuIdx].auto=!e.target.value;render();buildMenu()}});
 $('menu').addEventListener('pointerdown',e=>e.stopPropagation());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('qrModal').hidden)qrClose();else if(menuIdx!=null)closeMenu()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('qrModal').hidden)qrClose();else if(!$('dlMenu').hidden)dlShow(false,true);else if(menuIdx!=null)closeMenu()});
+/* ---------- toast med ångra ---------- */
+let toastT=null;
+function toast(msg,undoable){const t=$('toast');t.querySelector('span').textContent=msg;t.querySelector('button').hidden=!undoable;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},undoable?7000:4000)}
+function undo(){if(!hist.length)return;const h=JSON.parse(hist.pop());S.pts=h.pts;S.closed=h.closed;S.via=h.via||[];if(menuIdx!=null&&!S.pts[menuIdx])closeMenu();$('toast').hidden=true;render();if(menuIdx!=null)buildMenu()}
+let hintT=null;
+function hint(msg){const h=$('mapHint');h.textContent=msg;h.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>{h.hidden=true},1600)}
 
 /* ---------- live-data: väder och höjd ---------- */
 let wxBusy=false,wxTimer=null,wxReqKey='';
@@ -540,7 +573,8 @@ function status(c,hc,ac,nc){const out=[];
   else{const w=wxWarn(c);out.push([w.bad?'bad':w.warn?'warn':'ok','Väder',((w.bad||w.warn)?`${w.bad+w.warn} varning(ar) längs rutten`:'Inga vindvarningar')+` · hämtad ${ago(S.wx.at)}`+(S.wx.key!==routeKey()?' · banan ändrad':''),'#vind'])}
   if(!ac)out.push(['none','Luftrum','Ingen luftrumsfil inläst','#luftrum']);else{const b=ac.hits.filter(h=>h.lvl==='bad').length,w=ac.hits.filter(h=>h.lvl==='warn').length;out.push([b?'bad':w?'warn':'ok','Luftrum',b?`Rutten går in i ${b} luftrum som kräver tillstånd/kontroll`:w?`${w} luftrum nära eller att kontrollera`:'Inga konflikter i inläst fil','#luftrum'])}
   if(!nc)out.push(['none','NOTAM','Inte kontrollerade','#notam']);else{const N=Object.assign({},S.notam,S.notam.builtin?builtinInfo():{}),b=nc.items.filter(n=>n.lvl==='bad').length,w=nc.items.filter(n=>n.lvl==='warn').length,fd=dayRange()[0],out2=N.vf?(fd+864e5<N.vf||fd>N.vt):N.date!==S.date,old=!N.builtin&&(Date.now()-N.at)>24*36e5,stale=out2||old;
-    out.push([b?'bad':(w||stale||N.summary)?'warn':'ok','NOTAM',(b?`${b} aktiva NOTAM berör rutten`:w?`${w} aktiva NOTAM nära eller utan position – läs dem`:`Inga av ${nc.items.length} berör rutten`)+(N.builtin?' · bygger på inbäddad PIB-sammanfattning, läs in dagens PDF':'')+(out2?' · underlaget gäller inte flygdatumet':old?' · äldre än ett dygn, hämta ny PIB':''),'#notam'])}
+    const wu=nc.items.filter(n=>n.lvl==='warn'&&n.d==null).length,mi=nc.items.filter(n=>n.lvl==='misc').length;
+    out.push([b?'bad':(w||stale||N.summary)?'warn':'ok','NOTAM',(b?`${b} aktiva NOTAM berör rutten`:w?`${w} aktiva NOTAM nära rutten${wu?` (varav ${wu} område med okänd position)`:''} – läs dem`:`Inga aktiva NOTAM nära rutten`)+(mi?` · ${mi} utan position (läs vid behov)`:'')+(N.builtin?' · bygger på inbäddad PIB-sammanfattning, läs in dagens PDF':'')+(out2?' · underlaget gäller inte flygdatumet':old?' · äldre än ett dygn, hämta ny PIB':''),'#notam'])}
   const uc=lastUas;if(uc){const w=uc.hits.filter(h=>h.lvl==='warn').length;out.push([w?'warn':'ok','Drönarzoner',w?`Banan passerar ${w} aktiv(a) drönarzon(er) med drönartrafik – gäller drönare, inte skärmflyg`:'Inga aktiva drönarzoner med drönartrafik på banan (gäller drönare, inte skärmflyg)','#uas'])}
   return out}
 function wxWarn(c){let bad=0,warn=0;const msgs=[];if(!S.wx||S.wx.date!==S.date)return{bad,warn,msgs};const st=toMin(S.start),en=Math.min(toMin(S.end),isFinite(c.T)?st+c.T*60:Infinity)+60;
@@ -552,11 +586,18 @@ function wxWarn(c){let bad=0,warn=0;const msgs=[];if(!S.wx||S.wx.date!==S.date)r
   return{bad,warn,msgs}}
 const passMin=(c,p,st)=>{for(const l of c.legs)if(p.k<=l.cumD+0.01)return st+((l.cumC-l.tC)+(p.k-(l.cumD-l.d))/l.d*l.tC)*60;return null};
 
+const compass=d=>['N','NO','O','SO','S','SV','V','NV'][Math.round((((+d)%360)+360)%360/45)%8];
+const windFrom=d=>`från ${Math.round(d)}°/${compass(d)}`;
+const dayTxt=d=>new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'});
+function renderDate(){const ok=/^\d{4}-\d{2}-\d{2}$/.test(S.date||''),dd=ok?(new Date(S.date+'T12:00:00')-new Date(today+'T12:00:00'))/864e5:NaN;
+  $('dateLine').textContent=(ok?dayTxt(S.date):'Inget flygdatum')+` · ${S.start||'–'}–${S.end||'–'}`;
+  const w=$('dateWarn'),msg=!ok?'Inget flygdatum valt.':dd<0?`Flygdatumet ${dayTxt(S.date)} har redan varit – luftrum, NOTAM och väder kontrolleras för fel dag.`:dd>15?`Flygdatumet ligger ${Math.round(dd)} dagar fram – utanför prognosfönstret (16 dagar).`:'';
+  w.hidden=!msg;if(w.dataset.msg!==msg){w.dataset.msg=msg;w.innerHTML=msg?`<span>${esc(msg)}</span> <button type="button" data-today>Idag</button>`:''}}
 function renumber(){S.pts.forEach((p,i)=>{if(p.auto||/^(WP ?\d*|Start)$/.test(p.n)){p.auto=true;p.n=i?'WP '+i:'Start'}})}
 function render(){
   renumber();
   const c=calc(),st=toMin(S.start),en=toMin(S.end),avail=(en-st)/60,hc=hotCheck(),ac=airCheck(),nc=notCheck(),uc=uasCheck();lastUas=uc;lastSug=thermSuggest(c);
-  $('mOpen').setAttribute('aria-pressed',!S.closed);$('mClosed').setAttribute('aria-pressed',S.closed);
+  $('mOpen').setAttribute('aria-pressed',!S.closed);$('mClosed').setAttribute('aria-pressed',S.closed);$('addMode').setAttribute('aria-pressed',!!S.addMode);renderDate();
   $('dist').innerHTML=`${km(c.tri?c.tri.P:c.D)} <small>km</small>`;
   $('type').textContent=c.legs.length?`${c.kind}${c.tri?' (markerade punkter)':''} · ≈ ${km(c.score*c.f)} poäng (faktor ${km(c.f,1)})`+(c.tri?` · flugen bana ${km(c.D)} km`:''):'Lägg till minst två punkter';
   const land=st+c.T*60,marg=en-land,ss=S.pts[0]?sunset(S.date,S.pts[0].lat,S.pts[0].lon):{none:'–'};
@@ -565,14 +606,14 @@ function render(){
     for(const p of S.wx.pts){const min=S.wxHour==='pass'?passMin(c,p,st):+S.wxHour*60;if(min==null||!isFinite(min))continue;const h=Math.round(min/60),i=p.time.findIndex(t=>+t.slice(11,13)===h);if(i<0)continue;
       const sp=p.v['wind_speed_'+L][i],d=p.v['wind_direction_'+L][i];if(isFinite(sp)&&isFinite(d))wxArrows.push({lat:p.lat,lon:p.lon,dir:d,spd:sp,cls:sCls(sp)})}
     wxLabel=(S.wxHour==='pass'?'Vind vid beräknad passertid':'Vind kl '+String(S.wxHour).padStart(2,'0')+':00')+', '+$('wxLevel').selectedOptions[0].textContent}
-  else if(+S.ws>0)wxLabel=`Manuell vind ${S.ws} km/h från ${S.wd}°`;
+  else if(+S.ws>0)wxLabel=`Manuell vind ${S.ws} km/h ${windFrom(+S.wd)}`;
   c.tm=tmP?proj().P(tmP):null;lastC=c;lastExtra={air:ac,not:nc,uas:uc,wxArrows,wxLabel};drawTiles();drawOverlay(c,lastExtra);
   const sts=status(c,hc,ac,nc),done=sts.every(s=>s[0]!=='none'),anyBad=sts.some(s=>s[0]==='bad');
   $('safe').innerHTML=sts.map(([k,t,d,h])=>`<li><a class="${k}" href="${h}" title="${esc(d)}"><span class="chip">${{none:'SAKNAS',ok:'OK',warn:'KOLLA',bad:'STOPP'}[k]}</span><b>${t}</b><span class="d">${esc(d)}</span></a></li>`).join('');
-  const dotc={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',none:'var(--bad)'},tmap={Termik:'termik',Väder:'vind',Luftrum:'luftrum',NOTAM:'notam',Drönarzoner:'uas'};document.querySelectorAll('#tabs .dot').forEach(d=>d.remove());sts.forEach(([k,t])=>{const b=document.querySelector(`#tabs [data-tab="${tmap[t]}"]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot" style="background:${dotc[k]}"></span>`)});
-  const bn=$('banner');bn.className='alert'+(done&&!anyBad?' ok':'');bn.textContent=!done?`Säkerhetskontrollen är inte klar: ${sts.filter(s=>s[0]==='none').map(s=>s[1].toLowerCase()).join(', ')} saknas.`:anyBad?'Säkerhetskontrollen har stopp-punkter – se röda rader innan du flyger rutten.':'Inläst underlag ger inga stopp-punkter. Kontrollera ändå NOTAM och väder igen före start.';
+  const dotc={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',none:'var(--bad)'},tmap={Termik:'termik',Väder:'vind',Luftrum:'luftrum',NOTAM:'notam',Drönarzoner:'uas'};document.querySelectorAll('#tabs .dot').forEach(d=>d.remove());sts.forEach(([k,t])=>{const b=document.querySelector(`#tabs [data-tab="${tmap[t]}"]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot" style="background:${dotc[k]}"><span class="sr-only">${{none:'saknas',ok:'ok',warn:'kolla',bad:'stopp'}[k]}</span></span>`)});
+  const nWarn=sts.filter(s=>s[0]==='warn').length,bn=$('banner');bn.className='alert'+(!done||anyBad?'':nWarn?' warn':' ok');const bt=!done?`Säkerhetskontrollen är inte klar: ${sts.filter(s=>s[0]==='none').map(s=>s[1].toLowerCase()).join(', ')} saknas.`:anyBad?'Säkerhetskontrollen har stopp-punkter – se röda rader innan du flyger rutten.':nWarn?`Inga stopp – ${nWarn} ${nWarn===1?'punkt':'punkter'} att kolla innan du flyger rutten.`:'Inläst underlag ger inga stopp-punkter. Kontrollera ändå NOTAM och väder igen före start.';if(bn.textContent!==bt)bn.textContent=bt;
   const need=(c.tri?c.D:c.D)/avail;
-  $('stats').innerHTML=[['Flygtid',c.bad?'–':dur(c.T)],['Landning (beräknad)',c.bad?'–':hhmm(land)],['Termiken slutar',hhmm(en)],
+  $('stats').innerHTML=[['Flygdatum',/^\d{4}-\d{2}-\d{2}$/.test(S.date||'')?esc(dayTxt(S.date)):'–'],['Flygtid',c.bad?'–':dur(c.T)],['Landning (beräknad)',c.bad?'–':hhmm(land)],['Termiken slutar',hhmm(en)],
     ['Marginal',c.bad||!c.legs.length?'–':`<span class="${marg>=0?'pos':'neg'}">${marg>=0?'+':'−'}${dur(Math.abs(marg)/60)}</span>`],
     ['Snittfart som krävs',isFinite(need)&&avail>0?`${km(need)} km/h`:'–'],['Solnedgång vid start',ss.none||hhmm(ss.min)],['Vind i beräkningen',c.src==='prognos'?'prognos':'manuell'],...(c.opt?[['Optimerad distans (cylindrar)',`${km(c.opt.d)} km`]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const w=[];
@@ -591,7 +632,7 @@ function render(){
   wxWarn(c).msgs.forEach(m=>w.push(m));if(saveNote)w.push(['info',saveNote]);
   $('warns').innerHTML=w.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('');
   $('legs').innerHTML=`<thead><tr><th>Ben</th><th class="n">Distans</th><th class="n">Kurs</th><th class="n">Vind</th><th class="n">Med/mot</th><th class="n">Markfart</th><th class="n">Tid</th><th class="n">Ankomst</th></tr></thead><tbody>`+
-    (c.legs.length?c.legs.map((l,i)=>`<tr><td>${i+1}. ${esc(l.a.n)} → ${esc(l.b.n)}</td><td class="n">${km(l.d)} km${l.vias.length?`<br><span class="note">flygs ${km(l.df)} km via ${l.vias.length} termik</span>`:''}</td><td class="n">${Math.round(l.c)}°</td><td class="n">${Math.round(l.wd)}° ${Math.round(l.ws)} km/h</td><td class="n ${l.tw>=0?'pos':'neg'}">${l.tw>=0?'+':'−'}${km(Math.abs(l.tw),0)} km/h</td><td class="n">${isFinite(l.gs)?km(l.gs,0)+' km/h':'går ej'}</td><td class="n">${isFinite(l.t)?dur(l.t):'–'}</td><td class="n">${isFinite(l.cum)?hhmm(st+l.cum*60):'–'}</td></tr>`).join(''):`<tr><td colspan="8" class="note">Inga ben ännu.</td></tr>`)+'</tbody>';
+    (c.legs.length?c.legs.map((l,i)=>`<tr><td>${i+1}. ${esc(l.a.n)} → ${esc(l.b.n)}</td><td class="n">${km(l.d)} km${l.vias.length?`<br><span class="note">flygs ${km(l.df)} km via ${l.vias.length} termik</span>`:''}</td><td class="n">${Math.round(l.c)}°</td><td class="n">${windFrom(l.wd)} ${Math.round(l.ws)} km/h</td><td class="n ${l.tw>=0?'pos':'neg'}">${l.tw>=0?'+':'−'}${km(Math.abs(l.tw),0)} km/h</td><td class="n">${isFinite(l.gs)?km(l.gs,0)+' km/h':'går ej'}</td><td class="n">${isFinite(l.t)?dur(l.t):'–'}</td><td class="n">${isFinite(l.cum)?hhmm(st+l.cum*60):'–'}</td></tr>`).join(''):`<tr><td colspan="8" class="note">Inga ben ännu.</td></tr>`)+'</tbody>';
   $('legNote').textContent=c.src==='prognos'?`Vinden per ben är Open-Meteos prognos på ${$('wxLevel').selectedOptions[0].textContent} vid beräknad passertid i benets mitt.`:'Vinden per ben är den manuella vinden tills en prognos har hämtats.';
   renderTrack();renderWxTable(c);renderHot(hc);renderAir(ac);renderNot(nc);renderUas(uc);renderRec(recs,home);
   const wc=windyCenter();$('windyLink').href=`https://www.windy.com/?${wc.lat.toFixed(3)},${wc.lon.toFixed(3)},${wc.z}`;if(S.mapMode==='windy')setWindy();
@@ -608,9 +649,9 @@ function renderRec(recs,home){const el=$('recRes');
 function renderWxTable(c){const el=$('wxTable');if(!S.wx){el.innerHTML='<p class="note">Ingen prognos ännu. Den hämtas automatiskt när datorn är ansluten.</p>';return}
   if(S.wx.date!==S.date){el.innerHTML=`<p class="note">Prognosen gäller ${esc(S.wx.date)} – hämta en ny för ${esc(S.date)}.</p>`;return}
   const L=S.wxLevel,st=toMin(S.start),h0=Math.max(0,Math.floor(st/60)-1),h1=Math.min(23,Math.ceil(Math.max(toMin(S.end),st+(isFinite(c.T)?c.T:0)*60)/60)),pts=S.wx.pts;
-  let h='<div class="scroll"><table class="wx"><thead><tr><th>Kl</th>'+pts.map(p=>`<th>${km(p.k,0)} km</th>`).join('')+'</tr></thead><tbody>';
+  let h='<div class="scroll" tabindex="0" role="region" aria-label="Vindtabell"><table class="wx"><thead><tr><th>Kl</th>'+pts.map(p=>`<th>${km(p.k,0)} km</th>`).join('')+'</tr></thead><tbody>';
   for(let hr=h0;hr<=h1;hr++){h+=`<tr><th>${String(hr).padStart(2,'0')}</th>`+pts.map(p=>{const i=p.time.findIndex(t=>+t.slice(11,13)===hr);if(i<0)return '<td>–</td>';const s=p.v['wind_speed_'+L][i],d=p.v['wind_direction_'+L][i],pm=passMin(c,p,st);
-    return `<td class="${pm!=null&&Math.round(pm/60)===hr?'me':''}" title="${Math.round(d)}° ${Math.round(s)} km/h"><svg width="34" height="34" viewBox="-17 -17 34 34">${(()=>{const L=Math.max(8,Math.min(30,5+s*0.7)),h=Math.min(6,3+L/8);return `<g transform="rotate(${(d+180)%360})"><line y1="${L/2}" y2="${-L/2+h}" style="stroke:var(--wind);stroke-width:2.8;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:var(--wind)"/></g>`})()}</svg>${Math.round(s)}</td>`}).join('')+'</tr>'}
+    return `<td class="${pm!=null&&Math.round(pm/60)===hr?'me':''}" title="${windFrom(d)} ${Math.round(s)} km/h"><svg width="34" height="34" viewBox="-17 -17 34 34">${(()=>{const L=Math.max(8,Math.min(30,5+s*0.7)),h=Math.min(6,3+L/8);return `<g transform="rotate(${(d+180)%360})"><line y1="${L/2}" y2="${-L/2+h}" style="stroke:var(--wind);stroke-width:2.8;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:var(--wind)"/></g>`})()}</svg>${Math.round(s)}</td>`}).join('')+'</tr>'}
   el.innerHTML=h+`</tbody></table></div><p class="note">Pilarna visar vart vinden blåser på ${esc($('wxLevel').selectedOptions[0].textContent)}; längden följer vindstyrkan, siffran är km/h. Inramad ruta = där du beräknas vara den timmen. Källa: Open-Meteo, hämtad ${ago(S.wx.at)}${S.wx.key!==routeKey()?' – banan har ändrats sedan dess':''}.</p>`}
 function renderHot(hc){const el=$('hotRes');if(!hc){el.innerHTML='';return}const sg=lastSug||[],VA=viaAssign(route()).flat();
   const sgH=`<h3 style="font-size:17px;margin-top:6px">Förslag: termik längs banan (högst ${km(hc.R0)} km från benet)</h3>`+(sg.length?sg.map((s,k)=>`<div class="item ${s.block?'bad':'rec'}"><b>${esc(s.h.n)}</b>${s.h.prob!=null?` <span class="chip" style="background:var(--sun)">${s.h.prob} %</span>`:''} <span class="meta">ben ${s.leg+1}, ${km(s.t*lastC.legs[s.leg].d)} km in på benet</span><div class="meta">${km(s.d,2)} km från linjen · omväg +${km(s.extra,2)} km${s.block?` · <b>ligger i ${esc(s.block)}</b> – föreslås inte`:''} · <button type="button" data-via="${k}" style="min-height:32px">${s.block?'Lägg till ändå':'Lägg till'}</button></div></div>`).join('')+(sg.some(s=>!s.block)?'<button type="button" class="pri" id="viaAll">Lägg till alla förslag</button>':''):'<div class="item info">Inga fler termikpunkter inom fångstradien från benen.</div>')+
@@ -624,7 +665,7 @@ function renderAir(ac){const el=$('airRes');if(!ac){el.innerHTML='';return}
     <div class="meta">${h.inside&&h.under?'Banan ligger under luftrummet':h.inside?`Rutten går in ca ${km(h.firstK)} km från start`:`Passerar ${km(h.md)} km från gränsen`} · ${esc(h.lo.txt)} – ${esc(h.hi.txt||'?')}${h.under?` · golvet ligger över din maxhöjd ${esc(S.maxAlt)} m`:''}</div>
     <div class="meta">${a.af?`Frekvens ${esc(a.af)}${a.ag?' ('+esc(a.ag)+')':''}`:'Frekvens anges inte i filen'} · ${act}</div>${(()=>{const H=hoursFor(a);return H.length?`<div class="meta"><b>Öppettider enligt PIB (UTC):</b> ${H.map(esc).join('<br>')}</div>`:(['CTR','TIZ','TIA'].includes(a.type)?'<div class="meta">Inga ändrade öppettider i PIB – se AIP AD 2 för ordinarie tider.</div>':'')})()}${a.type==='GSEC'?'<div class="meta">Segelflygsektor – aktiveras enligt överenskommelse; kontrollera aktivering och villkor innan du flyger in.</div>':''}${['TIZ','TIA'].includes(a.type)?'<div class="meta">TIZ/TIA: radiokontakt med AFIS normalt krävs när den är aktiv – kontrollera frekvens i AIP/VFG.</div>':''}</div>`}).join('')}
 function renderNot(nc){const el=$('notRes');if(!nc){el.innerHTML='';return}
-  const f=t=>t==null?'?':new Date(t).toISOString().slice(0,16).replace('T',' ')+'Z',groups={bad:'Berör rutten',warn:'Nära rutten, eller områden utan position',misc:'Utan position – flygplatser och övrigt (läs vid behov)',far:'Aktiva men långt från rutten',off:'Inte aktiva på flygdatum'};
+  const f=t=>t==null?'?':new Date(t).toISOString().slice(0,16).replace('T',' ')+'Z',groups={bad:'Berör rutten',warn:'Nära rutten, eller område med okänd position',misc:'Utan position – läs vid behov',far:'Aktiva men långt från rutten',off:'Inte aktiva på flygdatum'};
   const N=S.notam,BI=builtinInfo();let h=(pibErr?`<div class="item bad">${esc(pibErr)} Läs in PDF:en från AROWeb nedan vid behov.</div>`:'')+(pibGap&&(N.builtin||N.auto)?'<div class="item bad">Ingen av de hämtade bulletinerna gäller flygdatumet – läs in PIB manuellt.</div>':'')+(N.builtin?`<div class="item warn"><b>${esc(BI.src)}</b><div class="meta">${esc(BI.txt)}. Det här är en sammanfattning – inte ordagrann NOTAM-text. Läs in själva PDF:en nedan för full kontroll. <a href="${BI.url}" target="_blank" rel="noopener">Öppna originalet</a>.</div></div>`:`<div class="item info">${nc.items.length} NOTAM tolkade från ${esc(N.src||'inklistrad text')}, inlästa ${ago(N.at)}. Bara inläst text kontrolleras.${N.urls?' '+N.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(decodeURIComponent(u.split('/').pop()).replace(/_\d+\.pdf$/,''))}</a>`).join(' · '):''}</div>`);
   for(const g of ['bad','warn','misc','far','off']){const it=nc.items.filter(n=>n.lvl===g);if(!it.length)continue;const body=it.map(n=>`<div class="item ${g==='far'||g==='off'||g==='misc'?'info':g}"><b>${esc(n.id||'NOTAM')}</b> <span class="meta">${f(n.from)} → ${n.perm?'PERM':f(n.to)}${n.est?' EST':''}${n.lims?' · '+esc(n.lims):''}</span><div class="meta">${n.shape?`${n.d===0?'Rutten går igenom området':'Avstånd '+km(n.d)+' km'} (${esc(n.shape.src)})`:'Position kunde inte tolkas – läs texten.'}${n.sched?' · Tider: '+esc(n.sched):''}${n.nav&&n.d!=null&&n.d<=1?' · Påverkar GPS i instrument och livetracking – räkna med felaktig position.':''}</div><pre>${esc(n.txt)}</pre></div>`).join('');
     h+=g==='far'||g==='off'||g==='misc'?`<details><summary>${groups[g]} (${it.length})</summary>${body}</details>`:`<h3 style="font-size:17px;margin-top:6px">${groups[g]} (${it.length})</h3>${body}`}
@@ -653,7 +694,7 @@ function briefing(){const c=lastCalc,{hc,ac,nc,sts}=lastChecks,st=toMin(S.start)
   L.push(`XC-PLANERARE – SÄKERHETSBRIEFING`,`Flygdatum: ${S.date}   Start: ${S.start}   Termik slut: ${S.end}`,`Bana: ${c.kind}, ${km(c.D)} km, beräknad flygtid ${dur(c.T)}, landning ${hhmm(st+c.T*60)}`,`Skapad: ${new Date().toLocaleString('sv-SE')}`,'');
   L.push('STATUS');sts.forEach(([k,t,d])=>L.push(`  [${{none:'SAKNAS',ok:'OK',warn:'KOLLA',bad:'STOPP'}[k]}] ${t}: ${d}`));L.push('');
   L.push('BRYTPUNKTER ('+({fri:'fri flygning',rekord:'rekordförsök',tavling:'tävling'}[S.use||'fri'])+')');S.pts.forEach((p,i)=>L.push(`  ${code(i).padEnd(6)} ${p.n}  ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}  ${p.alt||''} m  radie ${RAD(p)} m`));if(lastCalc.opt)L.push(`  Optimerad distans runt cylindrarna: ${km(lastCalc.opt.d)} km`);if(S.via.length){L.push('  Termikpassager (kk7):');S.via.forEach(v=>L.push(`    ${v.n}  ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}`))}L.push('');
-  L.push('BEN');c.legs.forEach((l,i)=>L.push(`  ${i+1}. ${l.a.n} -> ${l.b.n}: ${km(l.d)} km, kurs ${Math.round(l.c)}°, vind ${Math.round(l.wd)}°/${Math.round(l.ws)} km/h, markfart ${isFinite(l.gs)?Math.round(l.gs):'-'} km/h, ankomst ${hhmm(st+l.cum*60)}`));L.push('');
+  L.push('BEN');c.legs.forEach((l,i)=>L.push(`  ${i+1}. ${l.a.n} -> ${l.b.n}: ${km(l.d)} km, kurs ${Math.round(l.c)}°, vind ${windFrom(l.wd)} ${Math.round(l.ws)} km/h, markfart ${isFinite(l.gs)?Math.round(l.gs):'-'} km/h, ankomst ${hhmm(st+l.cum*60)}`));L.push('');
   if(ac){L.push('LUFTRUM LÄNGS RUTTEN');ac.hits.filter(h=>h.lvl!=='info'||h.inside).forEach(h=>{L.push(`  ${h.a.name} (${h.a.type||h.a.cls}) ${h.lo.txt}-${h.hi.txt}  ${h.a.af?'FRQ '+h.a.af+(h.a.ag?' '+h.a.ag:''):'frekvens saknas i filen'}  ${h.inside?'RUTTEN GÅR IN':'nära '+km(h.md)+' km'}`);hoursFor(h.a).forEach(t=>L.push('     tider: '+t))});L.push('')}
   if(nc){L.push('NOTAM SOM BERÖR ELLER LIGGER NÄRA');nc.items.filter(n=>n.lvl==='bad'||n.lvl==='warn').forEach(n=>L.push('  '+(n.id||'NOTAM')+': '+n.txt.replace(/\s+/g,' ').slice(0,300)));L.push('')}
   wxWarn(c).msgs.forEach(m=>L.push('VÄDER: '+m[1]));
@@ -706,7 +747,7 @@ $('recCls').value=S.recCls;$('recCls').onchange=e=>{S.recCls=e.target.value;rend
 $('wxLevel').value=S.wxLevel;$('wxLevel').onchange=e=>{S.wxLevel=e.target.value;render()};
 $('useWx').checked=S.useWx;$('useWx').onchange=e=>{S.useWx=e.target.checked;render()};
 $('autoWx').checked=S.autoWx;$('autoWx').onchange=e=>{S.autoWx=e.target.checked;render()};
-$('addMode').checked=S.addMode;$('addMode').onchange=e=>{S.addMode=e.target.checked;render()};
+$('addMode').onclick=()=>{S.addMode=!S.addMode;render();if(S.addMode)hint((COARSE?'Tryck':'Klicka')+' på kartan för att lägga till en punkt')};
 $('wxHour').innerHTML='<option value="pass">Vid beräknad passertid</option>'+Array.from({length:16},(_,i)=>i+6).map(h=>`<option value="${h}">Kl ${String(h).padStart(2,'0')}:00</option>`).join('');
 $('wxHour').value=S.wxHour;$('wxHour').onchange=e=>{S.wxHour=e.target.value;render()};
 $('wxGo').onclick=()=>fetchWx(true);
@@ -719,9 +760,15 @@ $('qrClose').onclick=qrClose;$('qrPhoto').onclick=()=>{qrClose();$('qrFile').cli
 $('trackRes').addEventListener('click',e=>{const t=e.target;if(t.dataset.tuse)useTrack(t.dataset.tuse);else if(t.id==='tFit'){fitTrack();redraw()}else if(t.id==='tDel'){S.track=null;render()}});
 function fitTrack(){if(!S.track)return;const P=S.track.pts,W=fig.clientWidth||800,H=fig.clientHeight||500;let la0=90,la1=-90,lo0=180,lo1=-180;for(const q of P){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])}
   let z=15;for(;z>3;z--){const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z);if(b[0]-a[0]<W-80&&b[1]-a[1]<H-80)break}const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z),c=wll((a[0]+b[0])/2,(a[1]+b[1])/2,z);Object.assign(V,{lat:c.lat,lon:c.lon,z,fit:false})}
-$('dlTop').onclick=e=>{e.stopPropagation();const m=$('dlMenu');m.hidden=!m.hidden};document.addEventListener('click',e=>{if(!e.target.closest('.dlwrap'))$('dlMenu').hidden=true});
-$('mOpen').onclick=()=>{S.closed=false;render()};$('mClosed').onclick=()=>{S.closed=true;render()};
-$('undo').onclick=()=>{if(hist.length){S.pts=JSON.parse(hist.pop());if(menuIdx!=null&&!S.pts[menuIdx])closeMenu();render()}};
+function dlShow(on,refocus){const m=$('dlMenu');m.hidden=!on;$('dlTop').setAttribute('aria-expanded',on);if(on)m.querySelector('button')?.focus();else if(refocus)$('dlTop').focus()}
+$('dlTop').onclick=e=>{e.stopPropagation();dlShow($('dlMenu').hidden)};document.addEventListener('click',e=>{if(!e.target.closest('.dlwrap')&&!$('dlMenu').hidden)dlShow(false)});
+$('mOpen').onclick=()=>{if(S.closed){snap();S.closed=false;render()}};$('mClosed').onclick=()=>{if(!S.closed){snap();S.closed=true;render()}};
+$('undo').onclick=undo;$('toast').querySelector('button').onclick=undo;
+$('newRoute').onclick=()=>{if(!S.pts.length&&!S.via.length)return;if(!confirm('Rensa banan och börja om? Du kan ångra direkt efteråt.'))return;snap();S.pts=[];S.via=[];if(menuIdx!=null)closeMenu();S.addMode=true;render();toast('Banan är rensad. Tryck på kartan för att lägga till startplatsen.',true)};
+$('dateLine').onclick=()=>{showTab('villkor');$('fDate').focus()};
+$('dateWarn').addEventListener('click',e=>{if(!e.target.closest('[data-today]'))return;S.date=today;$('fDate').value=today;render()});
+try{if(!localStorage.getItem('xcplan-intro-1'))$('intro').hidden=false}catch(e){}
+$('introX').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem('xcplan-intro-1','1')}catch(e){}};
 $('fit').onclick=()=>{fitRoute();render()};
 $('zin').onclick=()=>zoomAt(1);$('zout').onclick=()=>zoomAt(-1);
 $('wps').addEventListener('change',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!k)return;snap();
@@ -735,29 +782,44 @@ $('add').onclick=()=>{const b=$('addHow').value==='b',A=parseC($('aA').value),B=
   const p=b?dest(S.pts[S.pts.length-1],A,B):{lat:A,lon:B};if(Math.abs(p.lat)>90||Math.abs(p.lon)>180){$('addErr').textContent='Koordinaten ligger utanför giltigt intervall.';return}
   snap();S.pts.push({n,lat:p.lat,lon:p.lon,alt:''});$('aN').value=$('aA').value=$('aB').value='';$('addErr').textContent='';render();fillAlt()};
 // kartinteraktion: panorera, zooma, klicka, dra punkt
+// Inbäddad på pekskärm: ett finger scrollar sidan (touch-action:pan-y i CSS), två fingrar flyttar och zoomar kartan.
+const COOP=EMB&&COARSE;if(COOP)document.documentElement.classList.add('coop');let zoomSaveT=null;
 const ptrs=new Map();let g=null;
 const pt=e=>{const r=fig.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let panRaf=0;
-const panFrame=()=>{panRaf=0;if(!g||g.mode!=='pan')return;const c=wll(g.c0[0]-g.dx,g.c0[1]-g.dy,V.z);V.lat=c.lat;V.lon=c.lon;drawTiles();svg.style.transform=`translate(${g.dx-g.ox}px,${g.dy-g.oy}px)`;if(menuIdx!=null){const m=$('menu');m.style.transform=svg.style.transform}
+const panFrame=()=>{panRaf=0;if(!g||g.mode!=='pan')return;const c=wll(g.c0[0]-g.dx,g.c0[1]-g.dy,V.z);V.lat=c.lat;V.lon=c.lon;drawTiles();svg.style.transform=`translate(${g.dx-g.ox}px,${g.dy-g.oy}px)`;if(menuIdx!=null&&!SHEET.matches){const m=$('menu');m.style.transform=svg.style.transform}
   if(performance.now()-g.lastFull>160&&g.full!==false){g.lastFull=performance.now();svg.style.transform='';$('menu').style.transform='';g.ox=g.dx;g.oy=g.dy;drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}};
 svg.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();svg.setPointerCapture(e.pointerId);const xy=pt(e);ptrs.set(e.pointerId,xy);
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];g={mode:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1])};return}
-  const m=e.button===0?e.target.closest('[data-i]'):null,lg=e.button===0&&!m?e.target.closest('[data-leg]'):null,[cx,cy]=wpx(V.lat,V.lon,V.z);g={mode:m?'pt':lg?'ins':'pan',i:m?+m.dataset.i:null,leg:lg?+lg.dataset.leg:null,xy0:xy,c0:[cx,cy],moved:false,snapped:false,btn:e.button,dx:0,dy:0,ox:0,oy:0,lastFull:performance.now()}});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];g={mode:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1]),mid:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}
+  const m=e.button===0?e.target.closest('[data-i]'):null,lg=e.button===0&&!m?e.target.closest('[data-leg]'):null,[cx,cy]=wpx(V.lat,V.lon,V.z),coop=COOP&&e.pointerType==='touch';g={mode:m?'pt':lg?'ins':coop?'coop':'pan',i:m?+m.dataset.i:null,leg:lg?+lg.dataset.leg:null,xy0:xy,c0:[cx,cy],moved:false,snapped:false,btn:e.button,dx:0,dy:0,ox:0,oy:0,lastFull:performance.now()}});
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!g)return;const xy=pt(e);ptrs.set(e.pointerId,xy);
-  if(g.mode==='pinch'&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(d/g.d0>1.5){zoomAt(1,mx,my);g.d0=d}else if(d/g.d0<0.66){zoomAt(-1,mx,my);g.d0=d}return}
+  if(g.mode==='pinch'){if(ptrs.size!==2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if(d/g.d0>1.5){zoomAt(1,mx,my);g.d0=d}else if(d/g.d0<0.66){zoomAt(-1,mx,my);g.d0=d}
+    else{const [cx,cy]=wpx(V.lat,V.lon,V.z),c=wll(cx-(mx-g.mid[0]),cy-(my-g.mid[1]),V.z);V.lat=c.lat;V.lon=c.lon;redraw()}g.mid=[mx,my];return}
   const dx=xy[0]-g.xy0[0],dy=xy[1]-g.xy0[1];if(Math.hypot(dx,dy)>5)g.moved=true;if(!g.moved)return;
+  if(g.mode==='coop'){if(!g.hinted){g.hinted=true;hint('Använd två fingrar för att flytta kartan')}return}
   if(g.mode==='pan'){svg.classList.add('panning');g.dx=dx;g.dy=dy;if(!panRaf)panRaf=requestAnimationFrame(panFrame)}
   else if(g.mode==='ins'){snap();g.snapped=true;const p=proj().inv(xy[0],xy[1]),at=g.leg+1;S.pts.splice(at,0,{n:'WP',lat:p.lat,lon:p.lon,alt:'',auto:true});renumber();if(menuIdx!=null){menuIdx=null;$('menu').hidden=true}g.mode='pt';g.i=at;g.inserted=true;svg.classList.add('panning');lastC=calc();lastC.tm=null;drawOverlay(lastC,lastExtra)}
   else if(g.mode==='pt'){if(!g.snapped){snap();g.snapped=true}const p=proj().inv(xy[0],xy[1]);Object.assign(S.pts[g.i],{lat:p.lat,lon:p.lon,alt:''});lastC=calc();lastC.tm=null;drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}});
-const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!g)return;if(g.mode==='pinch'){if(!ptrs.size)g=null;return}
-  const G=g;g=null;svg.classList.remove('panning');if(G.mode==='ins')return;if(G.mode==='pt'){if(G.moved){render();fillAlt();if(G.inserted)note(`Ny punkt ${G.i} inlagd mellan ${G.i-1||'start'} och ${G.i+1<=S.pts.length-1?G.i+1:(S.closed?'start':'slutet')} – rutten är omnumrerad.`)}else openMenu(G.i);return}
+let lastTap=null;
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!g)return;if(g.mode==='pinch'){if(!ptrs.size){g=null;save()}return}
+  const G=g;g=null;svg.classList.remove('panning');if(G.mode==='ins')return;if(e.type==='pointercancel'&&!G.moved)return;
+  // Dubbeltryck/dubbelklick zoomar, även när andra trycket träffar punkten som första trycket nyss lade till – den tas då bort igen.
+  if(!G.moved&&G.btn===0){const [x,y]=pt(e),now=performance.now();if(lastTap&&now-lastTap.t<350&&Math.hypot(x-lastTap.x,y-lastTap.y)<30){
+    if(lastTap.added&&hist.length){const h=JSON.parse(hist.pop());S.pts=h.pts;S.closed=h.closed;S.via=h.via||[];$('toast').hidden=true}if(menuIdx!=null)closeMenu();lastTap=null;zoomAt(1,x,y);render();save();return}
+    lastTap={t:now,x,y,added:false}}
+  if(G.mode==='pt'){if(G.moved){render();fillAlt();if(G.inserted)toast(`Ny punkt ${G.i} inlagd mellan ${G.i-1||'start'} och ${G.i+1<=S.pts.length-1?G.i+1:(S.closed?'start':'slutet')} – rutten är omnumrerad.`,true)}else openMenu(G.i,fig);return}
   if(G.mode==='pan'){cancelAnimationFrame(panRaf);panRaf=0;svg.classList.remove('panning');svg.style.transform='';$('menu').style.transform='';if(G.moved){const c=wll(G.c0[0]-G.dx,G.c0[1]-G.dy,V.z);V.lat=c.lat;V.lon=c.lon;redraw();save();return}}
   if(G.btn!==0)return;
-  if(!G.moved){if(menuIdx!=null){closeMenu();return}if(S.addMode){const [x,y]=pt(e),p=proj().inv(x,y);snap();S.pts.push({n:'WP',lat:p.lat,lon:p.lon,alt:'',auto:true});render();fillAlt()}}
+  if(!G.moved){const [x,y]=pt(e);if(menuIdx!=null){closeMenu();return}
+    if(S.addMode){const p=proj().inv(x,y);snap();S.pts.push({n:'WP',lat:p.lat,lon:p.lon,alt:'',auto:true});lastTap.added=true;render();fillAlt();toast(S.pts.length===1?'Startplats inlagd.':`Punkt ${S.pts.length-1} inlagd.`,true)}}
   else render()};
+// Pekskärmens efterföljande mousedown skulle annars flytta fokus från den nyss öppnade punktmenyn till kartan.
+svg.addEventListener('mousedown',e=>{if(menuIdx!=null)e.preventDefault()});
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('contextmenu',e=>e.preventDefault());svg.addEventListener('auxclick',e=>e.preventDefault());
 fig.addEventListener('keydown',e=>{if(e.target!==fig)return;const st=120,k={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
   if(k){e.preventDefault();const [cx,cy]=wpx(V.lat,V.lon,V.z),c=wll(cx+k[0],cy+k[1],V.z);V.lat=c.lat;V.lon=c.lon;redraw();save()}else if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(1)}else if(e.key==='-'){e.preventDefault();zoomAt(-1)}});
-svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pt(e);zoomAt(e.deltaY<0?1:-1,x,y)},{passive:false});
+// Inbäddad: hjulet scrollar sidan tills kartan har fokus eller Ctrl/⌘ hålls nere.
+svg.addEventListener('wheel',e=>{if(EMB&&!e.ctrlKey&&!e.metaKey&&document.activeElement!==fig){hint('Håll Ctrl (⌘ på Mac) och scrolla för att zooma – eller klicka på kartan först');return}e.preventDefault();const [x,y]=pt(e);zoomAt(e.deltaY<0?1:-1,x,y);clearTimeout(zoomSaveT);zoomSaveT=setTimeout(save,400)},{passive:false});
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{impRoute(await f.text());S.pts.forEach(p=>{if(p.alt==null)p.alt=''});fitRoute();render();fillAlt();$('dlMsg').textContent=`Läste in ${S.pts.length} punkter från ${f.name}.`}catch(err){$('dlMsg').textContent='Kunde inte läsa filen: '+err.message}e.target.value=''};
 $('hotFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=parseWpts(await f.text());if(!p.length)throw new Error('inga punkter');S.hot=mkHot(p,f.name);render()}catch(err){$('hotRes').innerHTML=`<div class="item bad">Kunde inte läsa termikfilen: ${esc(err.message)}</div>`}e.target.value=''};
 $('hotRes').addEventListener('click',e=>{const b=e.target.closest('[data-snap]');if(!b)return;const r=hotCheck().res[+b.dataset.snap];snap();Object.assign(S.pts[r.i],{lat:r.h.lat,lon:r.h.lon,alt:''});render();fillAlt()});
@@ -796,11 +858,16 @@ $('check').addEventListener('change',e=>{S.check[e.target.dataset.c]=e.target.ch
 $('ckReset').onclick=()=>{S.check={};drawCheck();save()};
 drawCheck();setHow();
 const TABS=[...document.querySelectorAll('#tabs [data-tab]')];
-function showTab(id){if(!$('p-'+id))id='oversikt';S.tab=id;TABS.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));$('tabs').querySelector(`[data-tab="${id}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});save()}
-TABS.forEach(b=>{b.setAttribute('role','tab');b.onclick=()=>showTab(b.dataset.tab)});
+// Flikraden scrollas för hand: scrollIntoView skulle även scrolla värdsidan när planeraren är inbäddad.
+function showTab(id){if(!$('p-'+id))id='oversikt';S.tab=id;TABS.forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
+  const T=$('tabs'),b=T.querySelector(`[data-tab="${id}"]`);if(b){const l=b.getBoundingClientRect().left-T.getBoundingClientRect().left+T.scrollLeft;if(l<T.scrollLeft+24)T.scrollLeft=l-24;else if(l+b.offsetWidth>T.scrollLeft+T.clientWidth-24)T.scrollLeft=l+b.offsetWidth-T.clientWidth+24}tabEdges();save()}
+const tabEdges=()=>{const T=$('tabs');T.classList.toggle('more-l',T.scrollLeft>2);T.classList.toggle('more-r',T.scrollLeft+T.clientWidth<T.scrollWidth-2)};
+$('tabs').addEventListener('scroll',tabEdges,{passive:true});
+TABS.forEach(b=>{const id=b.dataset.tab;b.setAttribute('role','tab');b.id='tab-'+id;b.setAttribute('aria-controls','p-'+id);const p=$('p-'+id);if(p){p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','tab-'+id)}b.onclick=()=>showTab(id)});
+$('tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(e.target);if(i<0)return;const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:TABS.length-1}[e.key];if(j==null)return;e.preventDefault();const n=TABS[(j+TABS.length)%TABS.length];showTab(n.dataset.tab);n.focus()});
 $('safe').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();showTab({vind:'vind',termik:'termik',luftrum:'luftrum',notam:'notam',uas:'uas'}[a.getAttribute('href').slice(1)]||'oversikt')});
 showTab(S.tab||'oversikt');setWindy();
-let roT=null;const ro=new ResizeObserver(()=>{if(V.fit&&fig.clientWidth){fitRoute()}if(!g){clearTimeout(roT);roT=setTimeout(render,30)}});ro.observe(fig);
+let roT=null;const ro=new ResizeObserver(()=>{if(V.fit&&fig.clientWidth){fitRoute()}if(!g){clearTimeout(roT);roT=setTimeout(()=>{render();tabEdges()},30)}});ro.observe(fig);
 fillAlt();
 
 /* ---------- dagens PIB via /api/pib (LFV saknar CORS) ---------- */
