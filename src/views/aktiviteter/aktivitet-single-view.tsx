@@ -66,7 +66,10 @@ const AktivitetSingleView: React.FC = () => {
         description={bodyText.slice(0, 155) || `Aktivitet i Åre Skärm- och Drakflygklubb: ${activity.title}.`}
         type="article"
       />
-      <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
+      <section
+        className="topo max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
+        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
+      >
         <Link to="/aktiviteter" className="text-sm mb-4 inline-block hover:underline" style={{ color: "var(--slate, #62748e)" }}>
           &larr; Aktiviteter
         </Link>
@@ -79,10 +82,10 @@ const AktivitetSingleView: React.FC = () => {
           </h1>
         </div>
         <div className="flex gap-3 items-center mt-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]" style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}>
+          <span className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5" style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}>
             {TYPE_LABELS[activity.type] ?? activity.type}
           </span>
-          <span className="text-sm font-mono tabular-nums" style={{ color: "var(--slate, #62748e)" }}>
+          <span className="font-mono text-xs uppercase tabular-nums tracking-[0.1em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
             {activity.date ? format(new Date(activity.date), "d MMMM yyyy", { locale: sv }) : ""}
           </span>
         </div>
@@ -92,7 +95,7 @@ const AktivitetSingleView: React.FC = () => {
         {bodyText.split("\n\n").filter((p: string) => p.trim()).map((p: string, i: number) => (
           <p
             key={i}
-            className="text-base leading-relaxed mb-4"
+            className="max-w-[68ch] text-base md:text-[17px] leading-[1.75] mb-5"
             style={{ color: "var(--slate-3, #45556c)" }}
           >
             {p}

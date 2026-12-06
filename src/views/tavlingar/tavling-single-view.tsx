@@ -40,7 +40,10 @@ const TavlingSingleView: React.FC = () => {
   return (
     <div className="w-full">
       <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
-      <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
+      <section
+        className="topo max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-10"
+        style={{ "--topo-position": "right top", "--topo-opacity": 0.06 } as React.CSSProperties}
+      >
         <p
           className="font-serif italic leading-none mb-3.5"
           style={{ fontSize: "clamp(20px, 2.4vw, 32px)", color: "var(--slate, #62748e)" }}
@@ -60,8 +63,8 @@ const TavlingSingleView: React.FC = () => {
             {comp.name}
           </h1>
           <span
-            className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]"
-            style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}
+            className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5"
+            style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}
           >
             {comp.status}
           </span>
@@ -126,10 +129,10 @@ const TavlingSingleView: React.FC = () => {
             >
               Tävlingsresultat
             </h2>
-            <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)" }}>
+            <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)", borderTop: "2px solid var(--ink-2, #0f172b)" }}>
               <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
                 <thead>
-                  <tr className="text-left uppercase text-[0.72rem] tracking-[0.1em]" style={{ color: "var(--slate, #62748e)", background: "#fafbfc", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
+                  <tr className="text-left uppercase font-mono text-[0.68rem] tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)", background: "var(--sky, #eef4f8)", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
                     <th scope="col" className="py-3 px-4 font-semibold">År</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Vinnare</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Resultat</th>
@@ -139,7 +142,7 @@ const TavlingSingleView: React.FC = () => {
                   {[...comp.winners]
                     .sort((a: any, b: any) => (b.year ?? 0) - (a.year ?? 0))
                     .map((w: any, wi: number) => (
-                      <tr key={`${w.year}-${w.name}`} style={{ background: wi % 2 === 1 ? "#fafbfc" : undefined, borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
+                      <tr key={`${w.year}-${w.name}`} className={`transition-colors hover:bg-[var(--sky,#eef4f8)] ${wi % 2 === 1 ? "bg-[#fafbfc]" : ""}`} style={{ borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>{w.year}</td>
                         <td className="py-3 px-4" style={{ color: "var(--ink-2, #0f172b)" }}>{w.name}</td>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{w.result}</td>
