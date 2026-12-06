@@ -167,7 +167,7 @@ const OmView: React.FC = () => {
                 rel="noopener noreferrer"
                 className="text-sm underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]"
               >
-                Besök webbshopen
+                Besök webbshopen <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
               </a>
             )}
           </section>
@@ -190,7 +190,7 @@ const OmView: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-block text-sm underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]"
               >
-                Ladda ner stadgarna (PDF)
+                Ladda ner stadgarna (PDF) <span aria-hidden="true">↗</span><span className="sr-only"> (öppnas i ny flik)</span>
               </a>
             )}
           </section>

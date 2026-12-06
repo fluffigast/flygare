@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Link } from "react-router";
 import { useDocuments } from "../../hooks/useCMS";
 import { cmsMediaUrl } from "../../lib/cms";
 import SEO from "../../components/seo";
@@ -55,9 +56,10 @@ const DokumentView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>}
         {!loading && (documents as any[]).length === 0 && (
-          <p className="topo flex items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
+          <p className="topo flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
             <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--accent,#3774a3)]" aria-hidden="true" />
-            Inga dokument uppladdade ännu.
+            Inga dokument publicerade ännu.
+            <Link to="/kontakt" className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>Kontakta klubben &rarr;</Link>
           </p>
         )}
 
@@ -97,7 +99,7 @@ const DokumentView: React.FC = () => {
                     )}
                   </div>
                   <span className="text-sm font-semibold shrink-0 ml-4 link-sweep" style={{ color: "var(--accent-strong, #2a5c82)" }}>
-                    Ladda ner ↓
+                    Ladda ner ↓<span className="sr-only"> (öppnas i ny flik)</span>
                   </span>
                 </a>
               ))}
