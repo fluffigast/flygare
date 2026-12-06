@@ -58,23 +58,22 @@ const VaderView: React.FC = () => {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex flex-col gap-1.5 p-5 bg-white border border-[var(--border,#e2e8f0)] transition-colors duration-300 hover:border-[var(--accent,#3774a3)] hover:bg-[#f6f9fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
+                className="group relative flex flex-col gap-1.5 p-5 bg-white border border-[var(--border,#e2e8f0)] transition-colors duration-300 hover:border-[var(--accent,#3774a3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]"
               >
                 <span
-                  className="absolute top-5 right-5 font-mono text-xs transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  style={{ color: "var(--accent-strong, #2a5c82)" }}
+                  className="absolute top-5 right-5 text-sm transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  style={{ color: "var(--ink, #020618)" }}
                   aria-hidden="true"
                 >
                   ↗
                 </span>
                 <p
-                  className="text-sm font-semibold pr-6"
-                  style={{ color: "var(--ink, #020618)" }}
+                  className="text-sm font-semibold pr-6 transition-colors duration-200 text-[var(--ink,#020618)] group-hover:text-[var(--accent,#3774a3)]"
                 >
-                  <span className="link-sweep">{link.label}</span>
+                  <span>{link.label}</span>
                 </p>
                 <p
-                  className="text-xs font-mono truncate"
+                  className="text-sm truncate"
                   style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {(() => { try { return new URL(link.url).hostname; } catch { return link.url; } })()}

@@ -109,7 +109,7 @@ const FlyingGuideIndex: React.FC = () => {
       />
 
       <section className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16 md:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[var(--border,#e2e8f0)]">
           {TOPICS.map((topic, index) => {
             const Icon = topic.icon;
             const isSafety = topic.accent === "safety";
@@ -118,58 +118,28 @@ const FlyingGuideIndex: React.FC = () => {
                 key={topic.title}
                 to={topic.to}
                 data-reveal={String(Math.min(index + 1, 4))}
-                className={`group relative isolate flex flex-col shadow-[0_0_0_1px_var(--border,#e2e8f0)] gap-4 p-6 md:p-8 min-h-[220px] overflow-hidden transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-4 ${
-                  isSafety
-                    ? "band-ink topo focus-visible:outline-[#fbbf24]"
-                    : "bg-white hover:bg-[#f6f9fb] focus-visible:outline-[var(--accent,#3774a3)]"
+                className={`group relative flex flex-col gap-4 p-6 md:p-8 min-h-[220px] border-r border-b border-[var(--border,#e2e8f0)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--accent,#3774a3)] ${
+                  isSafety ? "bg-[#fff8ee]" : "bg-white"
                 }`}
-                style={isSafety ? ({ "--topo-position": "right 20%", "--topo-opacity": 0.09 } as React.CSSProperties) : undefined}
               >
                 <span
-                  className={`absolute inset-x-0 top-0 h-[3px] origin-left transition-transform duration-500 ease-[var(--ease-out)] ${
-                    isSafety ? "bg-[#f59e0b] scale-x-100" : "bg-[var(--accent,#3774a3)] scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                  className={`inline-flex items-center justify-center w-11 h-11 border ${
+                    isSafety ? "border-[#f3e0bd] text-[#b07700]" : "border-[var(--border,#e2e8f0)] text-[var(--ink-2,#0f172b)]"
                   }`}
                   aria-hidden="true"
-                />
-                <div className="flex items-start justify-between">
-                  <span
-                    className={`inline-flex items-center justify-center w-11 h-11 border transition-colors duration-300 ${
-                      isSafety
-                        ? "bg-[#b45309] border-[#f59e0b] text-white"
-                        : "border-[var(--border,#e2e8f0)] text-[var(--accent,#3774a3)] group-hover:border-[var(--accent,#3774a3)] group-hover:bg-[var(--accent,#3774a3)] group-hover:text-white"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <Icon size={20} strokeWidth={1.6} />
-                  </span>
-                  <span
-                    className={`font-mono text-xs tracking-[0.14em] tabular-nums ${
-                      isSafety ? "text-[#fbbf24]" : "text-[var(--slate-2,#64758c)]"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h2
-                  className="font-serif font-bold text-[22px] md:text-[26px] leading-tight mt-2"
-                  style={{ color: isSafety ? "#fff" : "var(--ink-2, #0f172b)" }}
                 >
+                  <Icon size={20} strokeWidth={1.6} />
+                </span>
+                <h2 className="font-serif font-bold text-[22px] md:text-[26px] leading-tight mt-2 text-[var(--ink-2,#0f172b)] transition-colors duration-200 group-hover:text-[var(--accent,#3774a3)]">
                   {topic.title}
                 </h2>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: isSafety ? "#dbe4ee" : "var(--slate-3, #45556c)" }}
-                >
+                <p className="text-sm leading-relaxed text-[var(--slate-3,#45556c)]">
                   {topic.lead}
                 </p>
                 <span
-                  className={`mt-auto pt-2 inline-flex items-center gap-2 text-sm transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-x-1.5 ${
-                    isSafety ? "text-[#fbbf24]" : "text-[var(--accent-strong,#2a5c82)]"
-                  }`}
+                  className="mt-auto pt-2 inline-block self-start text-[var(--ink,#020618)] transition-transform duration-200 group-hover:translate-x-1.5"
                   aria-hidden="true"
                 >
-                  <span className="h-px w-6 bg-current transition-[width] duration-300 group-hover:w-10" />
                   →
                 </span>
               </Link>

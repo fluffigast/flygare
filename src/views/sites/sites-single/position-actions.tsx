@@ -17,7 +17,7 @@ export const mapAppUrl = (p: LatLon, label: string, userAgent: string): string =
 };
 
 const actionClass =
-  "inline-flex min-h-11 items-center gap-2 border border-[var(--border,#e2e8f0)] bg-white px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-2,#0f172b)] transition-colors hover:border-[var(--accent,#3774a3)] hover:bg-[#eef4f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]";
+  "inline-flex min-h-11 items-center gap-2 border border-[var(--border,#e2e8f0)] bg-white px-3 py-2 font-sans text-sm text-[var(--ink-2,#0f172b)] transition-colors hover:border-[var(--accent,#3774a3)] hover:bg-[#fafbfc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent,#3774a3)]";
 
 export interface PositionActionsProps {
   position: LatLon;
@@ -52,7 +52,7 @@ const PositionActions: React.FC<PositionActionsProps> = ({ position, label }) =>
           Öppna i kartapp{external && <span aria-hidden="true">↗</span>}
         </a>
       </div>
-      <p className="font-mono text-xs text-[var(--slate-3,#45556c)]" role="status">
+      <p className="text-sm text-[var(--slate-3,#45556c)]" role="status">
         {status === "copied" && `Kopierat: ${coordinateClipboardText(position)}`}
         {status === "failed" && "Kunde inte kopiera. Markera koordinaterna ovan och kopiera för hand."}
       </p>

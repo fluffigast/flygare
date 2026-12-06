@@ -263,7 +263,7 @@ const markerDotClass = (site: Site): string => {
   }
   return cn(
     shape,
-    "border-2 border-white shadow-[0_0_0_1px_rgba(15,23,43,0.35)]",
+    "border-2 border-white outline outline-1 outline-[#0f172b]/35",
     landing ? "bg-[#3774a3]" : "bg-[#0f172b]"
   );
 };
@@ -284,9 +284,7 @@ function sitePopupHtml(site: Site): string {
   )} m ö.h. · vind från ${windRangeShortSv(min, max)}`;
   return [
     '<div class="flex max-w-[18rem] flex-col gap-1">',
-    `<p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#45556c]">${escapeHtml(
-      site.category
-    )}</p>`,
+    `<p><span class="badge">${escapeHtml(site.category)}</span></p>`,
     `<strong class="text-sm font-semibold text-[#0f172b]">${escapeHtml(
       site.title
     )}</strong>`,
@@ -296,10 +294,10 @@ function sitePopupHtml(site: Site): string {
     `<p class="font-mono text-[11px] tabular-nums text-[#0f172b]">${escapeHtml(facts)}</p>`,
     site.positionVerified
       ? ""
-      : '<p class="text-xs font-semibold text-[#b45309]">Position ej verifierad</p>',
+      : '<p class="self-start border border-[#f3e0bd] bg-[#fff8ee] px-1.5 py-0.5 text-xs font-semibold text-[#0f172b]">Position ej verifierad</p>',
     `<a href="/flyga-i-are/startplatser/${encodeURIComponent(
       site.slug
-    )}" data-site-link class="mt-1 self-start font-mono text-[11px] uppercase tracking-[0.12em] text-[#2a5c82] underline underline-offset-4">Öppna platssida →</a>`,
+    )}" data-site-link class="mt-1 self-start text-sm text-[#0f172b] underline underline-offset-4 hover:text-[#3774a3]">Öppna platssida →</a>`,
     "</div>",
   ].join("");
 }
@@ -484,7 +482,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
       label.setAttribute("aria-hidden", "true");
       label.textContent = site.title;
       label.className =
-        "pointer-events-none absolute left-[calc(100%-6px)] top-1/2 -translate-y-1/2 whitespace-nowrap border border-[#0f172b]/15 bg-white/95 px-1.5 py-0.5 font-sans text-[12px] font-semibold leading-none text-[#0f172b] group-data-[highlighted=true]/marker:border-[#3774a3] group-data-[highlighted=true]/marker:bg-[#eef4f8]";
+        "pointer-events-none absolute left-[calc(100%-6px)] top-1/2 -translate-y-1/2 whitespace-nowrap border border-[#e2e8f0] bg-white/95 px-1.5 py-0.5 font-sans text-[14px] font-medium leading-none text-[#0f172b] group-data-[highlighted=true]/marker:border-[#3774a3] group-data-[highlighted=true]/marker:text-[#3774a3]";
 
       button.append(dot, label);
       const marker = new maplibregl.Marker({ element: button, anchor: "center" })
@@ -674,7 +672,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
       }
     >
       <RadioGroup.Root
-        className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-px border border-[#0f172b]/15 bg-white/95 p-0.5 backdrop-blur-sm"
+        className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-px border border-[#e2e8f0] bg-white p-0.5"
         orientation="horizontal"
         value={basemap}
         onValueChange={(v) => setBasemap(v as BasemapId)}
@@ -685,10 +683,10 @@ const SitesMap: React.FC<SitesMapProps> = ({
             key={opt.id}
             value={opt.id}
             className={cn(
-              "px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+              "px-3 py-1.5 font-sans text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
               basemap === opt.id
                 ? "bg-[#0f172b] text-white"
-                : "text-[var(--slate-3,#45556c)] hover:bg-[#eef4f8] hover:text-[var(--ink-2,#0f172b)]"
+                : "text-[var(--slate-3,#45556c)] hover:bg-[#fafbfc] hover:text-[var(--ink-2,#0f172b)]"
             )}
           >
             {opt.label}
@@ -702,24 +700,24 @@ const SitesMap: React.FC<SitesMapProps> = ({
             onClick={() => setShowAirspace((v) => !v)}
             aria-pressed={showAirspace}
             className={cn(
-              "inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] backdrop-blur-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+              "inline-flex items-center gap-2 border px-3 py-1.5 font-sans text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2 focus-visible:ring-offset-white",
               showAirspace
                 ? "border-[#0f172b] bg-[#0f172b] text-white"
-                : "border-[#0f172b]/15 bg-white/95 text-[var(--slate-3,#45556c)] hover:text-[var(--ink-2,#0f172b)]"
+                : "border-[#e2e8f0] bg-white text-[var(--slate-3,#45556c)] hover:text-[var(--ink-2,#0f172b)]"
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "size-1.5 rounded-full transition-colors",
-                showAirspace ? "bg-[#f59e0b]" : "bg-[var(--slate-2,#64758c)]"
+                showAirspace ? "bg-[var(--accent,#3774a3)]" : "bg-[var(--slate-2,#64758c)]"
               )}
             />
             Luftrum
           </button>
 
           {showAirspace ? (
-            <div className="flex flex-col gap-2.5 border border-[#0f172b]/15 bg-white/95 p-3 backdrop-blur-sm" data-reveal="1" role="status">
+            <div className="flex flex-col gap-2.5 border border-[#e2e8f0] bg-white p-3" data-reveal="1" role="status">
               {airspaceNearby && airspaceNearby.inRange.length > 0 ? (
                 <>
                   <ul className="flex flex-wrap gap-1.5">
@@ -728,7 +726,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
                     ).map((entry) => (
                       <li
                         key={entry.kind}
-                        className="inline-flex items-center gap-1.5 border border-[#0f172b]/12 px-2 py-0.5 font-mono text-[11px] text-[#45556c]"
+                        className="inline-flex items-center gap-1.5 border border-[#e2e8f0] px-2 py-0.5 font-sans text-sm text-[#45556c]"
                       >
                         <span
                           aria-hidden
@@ -765,7 +763,7 @@ const SitesMap: React.FC<SitesMapProps> = ({
                   CTR och TMA ingår inte i lagret. Kontrollera NOTAM och{" "}
                   <Link
                     to="/flyga-i-are/xc-planerare"
-                    className="underline underline-offset-2 text-[#2a5c82]"
+                    className="underline underline-offset-2 text-[#0f172b] hover:text-[#3774a3]"
                   >
                     XC-planeraren
                   </Link>
@@ -778,15 +776,15 @@ const SitesMap: React.FC<SitesMapProps> = ({
       ) : null}
       <ul
         aria-label="Teckenförklaring"
-        className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 border border-[#0f172b]/15 bg-white/95 px-2.5 py-2 font-mono text-[11px] leading-none text-[#45556c]"
+        className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1.5 border border-[#e2e8f0] bg-white/95 px-2.5 py-2 font-sans text-sm leading-none text-[#45556c]"
       >
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-3 rounded-full border-2 border-white bg-[#0f172b] shadow-[0_0_0_1px_rgba(15,23,43,0.35)]" />
+          <span aria-hidden className="size-3 rounded-full border-2 border-white bg-[#0f172b] outline outline-1 outline-[#0f172b]/35" />
           Startplats
         </li>
         {hasLanding && (
           <li className="flex items-center gap-2">
-            <span aria-hidden className="size-3 border-2 border-white bg-[#3774a3] shadow-[0_0_0_1px_rgba(15,23,43,0.35)]" />
+            <span aria-hidden className="size-3 border-2 border-white bg-[#3774a3] outline outline-1 outline-[#0f172b]/35" />
             Landningsplats
           </li>
         )}
@@ -802,10 +800,9 @@ const SitesMap: React.FC<SitesMapProps> = ({
           </li>
         )}
       </ul>
-      <div
-        ref={containerRef}
-        className="h-full min-h-[min(70vh,28rem)] w-full"
-      />
+      <div className="absolute inset-0">
+        <div ref={containerRef} className="h-full w-full" />
+      </div>
     </section>
   );
 };

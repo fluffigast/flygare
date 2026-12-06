@@ -139,9 +139,9 @@ const HolfuyWidget: React.FC = () => {
             }}
             aria-hidden="true"
           >
-            <div className="h-4 w-24 rounded mb-3" style={{ background: "var(--border, #e2e8f0)" }} />
-            <div className="h-8 w-32 rounded mb-2" style={{ background: "var(--border, #e2e8f0)" }} />
-            <div className="h-3 w-full rounded" style={{ background: "var(--border, #e2e8f0)" }} />
+            <div className="h-4 w-24 mb-3" style={{ background: "var(--border, #e2e8f0)" }} />
+            <div className="h-8 w-32 mb-2" style={{ background: "var(--border, #e2e8f0)" }} />
+            <div className="h-3 w-full" style={{ background: "var(--border, #e2e8f0)" }} />
           </div>
         ))}
       </div>
@@ -165,7 +165,7 @@ const HolfuyWidget: React.FC = () => {
               style={{ color: "inherit", textDecoration: "none" }}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] font-medium" style={{ color: "var(--slate-3, #45556c)" }}>
+                <p className="inline-flex items-center gap-2 text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
                   <span
                     className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${ms != null ? "motion-safe:animate-pulse" : ""}`}
                     style={{ background: color }}
@@ -173,7 +173,7 @@ const HolfuyWidget: React.FC = () => {
                   />
                   {r.stationName}
                 </p>
-                <span className="font-mono text-xs transition-colors group-hover:text-[var(--accent-strong,#2a5c82)]" style={{ color: "var(--slate-3, #45556c)" }}>
+                <span className="text-sm transition-colors group-hover:text-[var(--accent,#3774a3)]" style={{ color: "var(--slate-3, #45556c)" }}>
                   Holfuy ↗
                 </span>
               </div>
