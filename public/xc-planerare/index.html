@@ -170,6 +170,8 @@ html,body{height:100%;overflow:hidden}
 --band:#0f172b;--accent:light-dark(#3774a3,#9fd0f5);--accent-strong:light-dark(#2a5c82,#9fd0f5);
 --route:light-dark(#0f172b,#9fd0f5);--sun:light-dark(#b45309,#f59e0b);--air:light-dark(#3774a3,#9fd0f5);
 --ok:light-dark(#16794a,#5fd396);--warn:light-dark(#b45309,#f5b046);--bad:light-dark(#b91c1c,#ff8a80);
+--wind:light-dark(#3774a3,#9fd0f5);--wind-strong:light-dark(#2a5c82,#9fd0f5);--therm:light-dark(#d97706,#f5b046);
+--track:light-dark(#64758c,#c3cfdb);--uas:light-dark(#45556c,#9fb0c3);--air-other:light-dark(#90a1b9,#64758c);--rst:light-dark(#b91c1c,#ff8a80);--air:light-dark(#2a5c82,#9fd0f5);
 --serif:"Source Serif 4 Variable",Georgia,serif;--sans:"Karla Variable","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono Variable",ui-monospace,monospace}
 body{font-family:var(--sans)}
 h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
@@ -233,7 +235,7 @@ html.embedded .hdr h1{position:absolute;width:1px;height:1px;overflow:hidden;cli
       <div class="zoom"><button type="button" id="zin" aria-label="Zooma in">+</button><button type="button" id="zout" aria-label="Zooma ut">−</button></div>
       <div class="maperr" id="mapErr"></div>
       <details class="legend"><summary>Teckenförklaring</summary>
-        <div><span><i style="background:var(--route)"></i>Bana</span><span>◆ FAI-triangelpunkt</span><span><i style="background:var(--sun)"></i>Termikpunkt (kk7)</span><span><i style="background:#e07800"></i>Termikpassage / rutt via termik</span><span><i style="background:var(--air)"></i>Kontrollerat luftrum</span><span><i style="background:var(--rst)"></i>R/D/P-område</span><span><i style="background:var(--bad);opacity:.5"></i>NOTAM</span><span><i style="background:#7b3fb8"></i>Drönarzon</span><span><i style="background:#2563eb"></i>Uppladdat spår</span>
+        <div><span><i style="background:var(--route)"></i>Bana</span><span>◆ FAI-triangelpunkt</span><span><i style="background:var(--therm)"></i>Termikpunkt (kk7)</span><span><i style="background:var(--therm)"></i>Termikpassage / rutt via termik</span><span><i style="background:var(--air)"></i>Kontrollerat luftrum</span><span><i style="background:var(--rst)"></i>R/D/P-område</span><span><i style="background:var(--bad);opacity:.5"></i>NOTAM</span><span><i style="background:var(--uas)"></i>Drönarzon</span><span><i style="background:var(--track)"></i>Uppladdat spår</span>
         <p>Dra med musknappen nere för att flytta kartan · scrollhjul zoomar · klicka på en punkt för meny · dra en punkt för att flytta den · <b>dra i ett ben för att lägga in en ny punkt</b>.</p></div></details>
       <div class="attr" id="attr"></div>
       <div class="menu" id="menu" hidden role="dialog" aria-label="Brytpunkt"></div>
