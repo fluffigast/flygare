@@ -53,7 +53,7 @@ const OmView: React.FC = () => {
 
         <section className="mb-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
           <span className="section-index mt-6" aria-hidden="true">01</span>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
             Styrelse
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 border-l border-t border-[var(--border,#e2e8f0)]">
@@ -75,7 +75,7 @@ const OmView: React.FC = () => {
 
         <section style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
           <span className="section-index mt-6" aria-hidden="true">02</span>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
             Historia
           </h2>
           <ol
@@ -118,7 +118,7 @@ const OmView: React.FC = () => {
         {(clubInfo.records?.length > 0 || currentRecords.length > 0) && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
             <span className="section-index mt-6" aria-hidden="true">03</span>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Dagens rekord
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -152,7 +152,7 @@ const OmView: React.FC = () => {
         {(clubInfo.clubProducts || clubInfo.shopUrl) && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
             <span className="section-index mt-6" aria-hidden="true">04</span>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Klubbprodukter
             </h2>
             {clubInfo.clubProducts && (
@@ -177,7 +177,7 @@ const OmView: React.FC = () => {
         {clubInfo.stadgar && (
           <section className="mt-16" style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}>
             <span className="section-index mt-6" aria-hidden="true">05</span>
-          <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mt-3 mb-8" style={{ color: "var(--ink-2, #0f172b)" }}>
               Stadgar
             </h2>
             <p className="text-base leading-relaxed mb-4" style={{ color: "var(--slate, #62748e)" }}>

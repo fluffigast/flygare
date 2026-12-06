@@ -25,7 +25,7 @@ const TavlingarView: React.FC = () => {
   return (
     <div className="w-full">
       <SEO
-        title="Tävling"
+        title="Tävlingar"
         path="/tavlingar"
         description="Klubbens tävlingar: Åre PPC, Topplandning, Sverige Cup, tävlingsstipendium. Anmälan, resultat och vinnare per år."
       />
@@ -46,7 +46,7 @@ const TavlingarView: React.FC = () => {
           >
             <span className="section-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <div className="flex flex-wrap gap-x-4 gap-y-2 items-center mt-3 mb-2">
-              <h2 data-payload-field="name" className="font-serif font-bold text-2xl md:text-[28px] leading-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+              <h2 data-payload-field="name" className="font-serif font-bold text-[22px] md:text-[26px] leading-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
                 {comp.slug ? (
                   <Link to={`/tavlingar/${comp.slug}`} className="link-sweep">{comp.name}</Link>
                 ) : (

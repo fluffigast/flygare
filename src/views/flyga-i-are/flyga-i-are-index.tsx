@@ -39,7 +39,7 @@ const TOPICS: Topic[] = [
     icon: BookOpenIcon,
   },
   {
-    title: "Starter & landningar",
+    title: "Startplatser",
     lead: "Beskrivning av startplatser med karta, koordinater och väderstreck.",
     to: "/flyga-i-are/startplatser",
     icon: MapIcon,

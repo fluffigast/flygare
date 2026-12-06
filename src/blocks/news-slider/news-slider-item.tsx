@@ -24,7 +24,7 @@ const NewsSliderItem: React.FC<NewsSliderItemProps> = ({
   const formatDate = (dateString: string) => {
     // Append T12:00:00 to date-only strings to avoid UTC timezone shift
     const safe = dateString.includes("T") ? dateString : `${dateString}T12:00:00`;
-    return format(new Date(safe), "d MMMM, yyyy", { locale: sv });
+    return format(new Date(safe), "d MMMM yyyy", { locale: sv });
   };
 
   const content = (

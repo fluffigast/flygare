@@ -63,7 +63,7 @@ const PageHero: React.FC<Props> = ({ eyebrow, title, lead, titleField, leadField
       </h1>
       {lead && (
         <p
-          className="max-w-2xl mt-5 text-base md:text-lg leading-relaxed"
+          className="max-w-[68ch] mt-5 text-base md:text-lg leading-relaxed"
           style={{ color: "var(--slate-3, #45556c)", ...easeStyle(140) }}
           data-payload-field={leadField}
         >

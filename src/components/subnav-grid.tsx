@@ -20,9 +20,9 @@ const SubnavGrid: React.FC<Props> = ({ sectionPath }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
         {children.map((child: any) => {
           const content = (
-            <h3 className="font-serif font-bold text-base" style={{ color: "var(--ink-2, #0f172b)" }}>
+            <h2 className="font-serif font-bold text-base" style={{ color: "var(--ink-2, #0f172b)" }}>
               {child.label} {child.external ? "↗" : "→"}
-            </h3>
+            </h2>
           );
           const className = "block p-5 transition-colors hover:bg-white";
           const style = {
