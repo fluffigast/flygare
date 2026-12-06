@@ -123,7 +123,7 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
     <div className="w-full">
       <SEO
         title={title}
-        path={slug ? `/${slug}` : undefined}
+        path={canonicalPath}
         description={lede ?? (typeof body === "string" ? body.slice(0, 150) : undefined)}
       />
       <section className="max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-8">
@@ -153,16 +153,22 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
           };
 
           const linkify = (text: string): React.ReactNode[] => {
-            const re = /(https?:\/\/[^\s)]+)/g;
+            const re = /(https?:\/\/[^\s)]+)|(\+\d{2}(?: ?\d){7,11}|(?<![\d-])0\d{1,3}-\d{2,3}(?: \d{2,3}){1,3}(?!\d))/g;
             const nodes: React.ReactNode[] = [];
             let last = 0;
             let match: RegExpExecArray | null;
             while ((match = re.exec(text)) !== null) {
               if (match.index > last) nodes.push(text.slice(last, match.index));
               nodes.push(
-                <a key={match.index} href={match[0]} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-70" style={{ color: "var(--ink, #020618)" }}>
-                  {match[0]}
-                </a>,
+                match[2] ? (
+                  <a key={match.index} href={`tel:${match[2].replace(/[\s-]/g, "")}`} className="font-mono tabular-nums underline hover:opacity-70 whitespace-nowrap" style={{ color: "var(--ink, #020618)" }}>
+                    {match[2]}
+                  </a>
+                ) : (
+                  <a key={match.index} href={match[0]} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-70" style={{ color: "var(--ink, #020618)" }}>
+                    {match[0]}
+                  </a>
+                ),
               );
               last = match.index + match[0].length;
             }
@@ -172,13 +178,14 @@ const PageView: React.FC<{ slug?: string }> = ({ slug: slugProp }) => {
 
           paragraphs.forEach((text: string, i: number) => {
             const trimmed = text.trim();
+            if (i === 0 && trimmed === title) return;
             if (/^[-•]\s+/.test(trimmed)) {
               listBuf.push(trimmed.replace(/^[-•]\s+/, ""));
               return;
             }
             flushList();
             const hasUrl = /https?:\/\//.test(trimmed);
-            const isHeading = !hasUrl && trimmed.length < 60 && !trimmed.includes(". ") && !trimmed.includes(",");
+            const isHeading = !hasUrl && trimmed.length < 60 && !trimmed.includes(". ") && !trimmed.includes(": ") && !/[.!?]$/.test(trimmed);
             if (isHeading) {
               out.push(
                 <h3 key={i} className="font-serif font-bold text-lg mt-10 mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>

@@ -45,7 +45,7 @@ const TavlingarView: React.FC = () => {
           >
             <div className="flex gap-3 items-center mb-2">
               <h3 data-payload-field="name" className="font-serif font-bold text-xl" style={{ color: "var(--ink-2, #0f172b)" }}>{comp.name}</h3>
-              <span className="text-xs px-2 py-0.5" style={{ background: "var(--paper, #fafbfc)", color: "var(--hero-accent, #3774a3)" }}>
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]" style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}>
                 {comp.status}
               </span>
             </div>
@@ -57,19 +57,25 @@ const TavlingarView: React.FC = () => {
             </p>
 
             {"winners" in comp && comp.winners && (
-              <div className="flex flex-col">
-                <div className="grid grid-cols-3 gap-4 py-3" style={{ borderBottom: "1px solid var(--border, #e2e8f0)" }}>
-                  <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>År</p>
-                  <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>Vinnare</p>
-                  <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>Resultat</p>
-                </div>
-                {comp.winners.map((winner: any) => (
-                  <div key={winner.year} className="grid grid-cols-3 gap-4 py-3" style={{ borderBottom: "1px solid var(--border, #e2e8f0)" }}>
-                    <p className="text-sm" style={{ color: "var(--ink, #020618)" }}>{winner.year}</p>
-                    <p className="text-sm" style={{ color: "var(--ink, #020618)" }}>{winner.name}</p>
-                    <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>{"result" in winner ? winner.result : ""}</p>
-                  </div>
-                ))}
+              <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)" }}>
+                <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr className="text-left uppercase text-[0.72rem] tracking-[0.1em]" style={{ color: "var(--slate, #62748e)", background: "#fafbfc", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
+                      <th scope="col" className="py-3 px-4 font-semibold">År</th>
+                      <th scope="col" className="py-3 px-4 font-semibold">Vinnare</th>
+                      <th scope="col" className="py-3 px-4 font-semibold">Resultat</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comp.winners.map((winner: any, wi: number) => (
+                      <tr key={winner.year} style={{ background: wi % 2 === 1 ? "#fafbfc" : undefined, borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
+                        <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>{winner.year}</td>
+                        <td className="py-3 px-4" style={{ color: "var(--ink-2, #0f172b)" }}>{winner.name}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{"result" in winner ? winner.result : ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>

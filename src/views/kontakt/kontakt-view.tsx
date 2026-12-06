@@ -56,7 +56,7 @@ const KontaktView: React.FC = () => {
           {contactInfo.organisationsnummer && (
             <p className="text-base" data-payload-field="organisationsnummer">
               <span style={{ color: "var(--slate, #62748e)" }}>Organisationsnummer: </span>
-              <span style={{ color: "var(--ink, #020618)" }}>{contactInfo.organisationsnummer}</span>
+              <span className="font-mono tabular-nums" style={{ color: "var(--ink, #020618)" }}>{contactInfo.organisationsnummer}</span>
             </p>
           )}
           <p className="text-base">
@@ -71,7 +71,7 @@ const KontaktView: React.FC = () => {
           <h2 className="font-serif font-bold text-xl md:text-[32px] leading-none mt-6 mb-6" style={{ color: "var(--ink-2, #0f172b)" }}>
             Skicka ett meddelande
           </h2>
-          <ContactForm />
+          <ContactForm email={contactInfo.email} />
         </section>
 
         {/* Social media */}
@@ -124,7 +124,6 @@ const KontaktView: React.FC = () => {
                 style={{
                   background: "rgba(220, 38, 38, 0.04)",
                   borderLeft: "3px solid var(--signal-danger, #dc2626)",
-                  borderRadius: "var(--radius, 10px)",
                 }}
               >
                 <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }}>{contact.label}</p>

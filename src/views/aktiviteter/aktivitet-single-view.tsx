@@ -17,6 +17,14 @@ function richTextToString(value: any): string {
   return "";
 }
 
+// Samma etiketter som select-options för `type` i cms/src/collections/Activities.ts.
+const TYPE_LABELS: Record<string, string> = {
+  kalender: "Kalender",
+  klubbresa: "Klubbresa",
+  arsmote: "Årsmöte",
+  ovrigt: "Övrigt",
+};
+
 const AktivitetSingleView: React.FC = () => {
   const { slug } = useParams();
   const { data: activities, loading } = useActivities([]);
@@ -33,11 +41,15 @@ const AktivitetSingleView: React.FC = () => {
 
   if (!activity) {
     return (
-      <div className="w-full px-4 py-16 flex flex-col gap-4">
-        <h1 className="font-serif font-bold text-3xl" style={{ color: "var(--ink-2, #0f172b)" }}>
+      <div className="w-full max-w-[900px] mx-auto px-4 md:px-14 pt-16 md:pt-24 pb-16 flex flex-col gap-6">
+        <SEO title="Aktiviteten hittades inte" path={`/aktiviteter/${slug ?? ""}`} />
+        <h1
+          className="font-serif font-bold leading-[0.96] tracking-tight"
+          style={{ fontSize: "clamp(36px, 4vw, 64px)", color: "var(--ink-2, #0f172b)", letterSpacing: "-0.02em" }}
+        >
           Aktiviteten hittades inte
         </h1>
-        <Link to="/aktiviteter" className="text-sm hover:underline" style={{ color: "var(--hero-accent, #3774a3)" }}>
+        <Link to="/aktiviteter" className="text-base underline hover:opacity-70 transition-opacity" style={{ color: "var(--ink, #020618)" }}>
           Tillbaka till aktiviteter
         </Link>
       </div>
@@ -67,10 +79,10 @@ const AktivitetSingleView: React.FC = () => {
           </h1>
         </div>
         <div className="flex gap-3 items-center mt-4">
-          <span className="text-xs px-2 py-0.5" style={{ background: "var(--paper, #fafbfc)", color: "var(--hero-accent, #3774a3)" }}>
-            {activity.type}
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] px-2 py-1 rounded-[2px]" style={{ background: "#f1f4f8", color: "var(--slate-3, #45556c)" }}>
+            {TYPE_LABELS[activity.type] ?? activity.type}
           </span>
-          <span className="text-sm" style={{ color: "var(--slate, #62748e)" }}>
+          <span className="text-sm font-mono tabular-nums" style={{ color: "var(--slate, #62748e)" }}>
             {activity.date ? format(new Date(activity.date), "d MMMM yyyy", { locale: sv }) : ""}
           </span>
         </div>
