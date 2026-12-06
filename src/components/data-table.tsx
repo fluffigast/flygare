@@ -21,7 +21,7 @@ type Props = {
 };
 
 /**
- * Enhetlig tabellkomponent — eyebrow-rubriker, zebra, tabular numbers,
+ * Enhetlig tabellkomponent — Karla-rubriker, zebra, tabular numbers,
  * ramkant via --border. Används på tävlingsresultat, licenskrav,
  * radiofrekvenser och nödkontakter.
  */
@@ -41,13 +41,11 @@ const DataTable: React.FC<Props> = ({ columns, rows, zebra = true }) => (
             <th
               key={col.key}
               scope="col"
-              className={`py-3 px-4 font-mono font-medium uppercase ${col.hideOnMobile ? "hidden sm:table-cell" : ""}`}
+              className={`py-3 px-4 text-sm font-medium ${col.hideOnMobile ? "hidden sm:table-cell" : ""}`}
               style={{
                 textAlign: col.align ?? "left",
-                letterSpacing: "0.14em",
-                fontSize: "0.68rem",
                 color: "var(--slate-3, #45556c)",
-                background: "var(--sky, #eef4f8)",
+                background: "var(--sky, #fafbfc)",
                 borderBottom: "1px solid var(--border, #e2e8f0)",
               }}
             >
@@ -60,7 +58,7 @@ const DataTable: React.FC<Props> = ({ columns, rows, zebra = true }) => (
         {rows.map((row, i) => (
           <tr
             key={i}
-            className={`transition-colors hover:bg-[var(--sky,#eef4f8)] ${zebra && i % 2 === 1 ? "bg-[#fafbfc]" : ""}`}
+            className={`transition-colors hover:bg-[var(--sky,#fafbfc)] ${zebra && i % 2 === 1 ? "bg-[#fafbfc]" : ""}`}
             style={{
               borderTop: i > 0 ? "1px solid var(--border, #e2e8f0)" : undefined,
             }}

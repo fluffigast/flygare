@@ -43,10 +43,7 @@ const TavlingSingleView: React.FC = () => {
     <div className="w-full">
       <SEO title={comp.name} path={`/tavlingar/${slug}`} description={paragraphs[0]} />
       <PageHero eyebrow="Tävling" title={comp.name} lead={comp.subtitle} titleField="name" leadField="subtitle">
-        <span
-          className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5"
-          style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}
-        >
+        <span className="badge">
           {comp.status}
         </span>
       </PageHero>
@@ -67,8 +64,7 @@ const TavlingSingleView: React.FC = () => {
             href={comp.signupUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center font-semibold text-sm text-white rounded-full mb-10"
-            style={{ background: "var(--ink, #020618)", padding: "9px 22px" }}
+            className="inline-flex items-center px-[22px] py-[7px] font-serif text-sm text-white bg-black rounded-full transition-[transform,background-color] hover:bg-[var(--ink-2)] hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] mb-10"
           >
             Till anmälan ↗
           </a>
@@ -77,7 +73,7 @@ const TavlingSingleView: React.FC = () => {
         {(comp.rules?.length ?? 0) > 0 && (
           <section className="mb-10" style={{ borderTop: "1px solid var(--border, #e2e8f0)", paddingTop: 24 }}>
             <h2
-              className="font-serif font-bold text-xl md:text-[28px] leading-none mb-5"
+              className="font-serif font-bold text-[26px] leading-8 mb-5"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Regler
@@ -95,7 +91,7 @@ const TavlingSingleView: React.FC = () => {
         {(comp.winners?.length ?? 0) > 0 && (
           <section style={{ borderTop: "1px solid var(--border, #e2e8f0)", paddingTop: 24 }}>
             <h2
-              className="font-serif font-bold text-xl md:text-[28px] leading-none mb-5"
+              className="font-serif font-bold text-[26px] leading-8 mb-5"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Tävlingsresultat
@@ -103,7 +99,7 @@ const TavlingSingleView: React.FC = () => {
             <div className="w-full overflow-x-auto" style={{ border: "1px solid var(--border, #e2e8f0)", borderTop: "2px solid var(--ink-2, #0f172b)" }}>
               <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
                 <thead>
-                  <tr className="text-left uppercase font-mono text-[0.68rem] tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)", background: "var(--sky, #eef4f8)", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
+                  <tr className="text-left text-sm" style={{ color: "var(--slate-3, #45556c)", background: "var(--sky, #fafbfc)", borderBottom: "1px solid var(--border, #e2e8f0)" }}>
                     <th scope="col" className="py-3 px-4 font-semibold">År</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Vinnare</th>
                     <th scope="col" className="py-3 px-4 font-semibold">Resultat</th>
@@ -113,7 +109,7 @@ const TavlingSingleView: React.FC = () => {
                   {[...comp.winners]
                     .sort((a: any, b: any) => (b.year ?? 0) - (a.year ?? 0))
                     .map((w: any, wi: number) => (
-                      <tr key={`${w.year}-${w.name}`} className={`transition-colors hover:bg-[var(--sky,#eef4f8)] ${wi % 2 === 1 ? "bg-[#fafbfc]" : ""}`} style={{ borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
+                      <tr key={`${w.year}-${w.name}`} className={`transition-colors hover:bg-[var(--sky,#fafbfc)] ${wi % 2 === 1 ? "bg-[#fafbfc]" : ""}`} style={{ borderTop: wi > 0 ? "1px solid var(--border, #e2e8f0)" : undefined }}>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--ink-2, #0f172b)" }}>{w.year}</td>
                         <td className="py-3 px-4" style={{ color: "var(--ink-2, #0f172b)" }}>{w.name}</td>
                         <td className="py-3 px-4 font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>{w.result}</td>

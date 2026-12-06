@@ -56,7 +56,7 @@ const DokumentView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 pb-16">
         {loading && <p className="text-sm" style={{ color: "var(--slate, #62748e)" }}>Laddar…</p>}
         {!loading && (documents as any[]).length === 0 && (
-          <p className="topo flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--slate-2,#64758c)]/50" style={{ color: "var(--slate-3, #45556c)", "--topo-opacity": 0.05 } as React.CSSProperties}>
+          <p className="flex flex-wrap items-center gap-3 px-5 py-8 text-sm border border-dashed border-[var(--border,#e2e8f0)]" style={{ color: "var(--slate-3, #45556c)" }}>
             <span className="shrink-0 w-[7px] h-[7px] rotate-45 border border-[var(--accent,#3774a3)]" aria-hidden="true" />
             Inga dokument publicerade ännu.
             <Link to="/kontakt" className="ml-auto link-sweep font-semibold" style={{ color: "var(--ink, #020618)" }}>Kontakta klubben &rarr;</Link>
@@ -70,7 +70,7 @@ const DokumentView: React.FC = () => {
             style={{ borderTop: "1px solid var(--border, #e2e8f0)" }}
           >
             <h2
-              className="font-serif font-bold text-xl md:text-[28px] leading-none mb-5"
+              className="font-serif font-bold text-[26px] leading-8 mb-5"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {group.label}
@@ -82,23 +82,22 @@ const DokumentView: React.FC = () => {
                   href={cmsMediaUrl(doc.file?.url) ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex justify-between items-center p-4 md:p-5 border border-[var(--border,#e2e8f0)] border-l-2 border-l-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#eef4f8)] hover:border-l-[var(--accent,#3774a3)]"
+                  className="group flex justify-between items-center p-4 md:p-5 border border-[var(--border,#e2e8f0)] border-l-2 border-l-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#fafbfc)] hover:border-l-[var(--accent,#3774a3)]"
                 >
                   <div className="flex flex-col gap-1 min-w-0">
                     <p
                       data-payload-field="title"
-                      className="text-sm font-semibold truncate"
-                      style={{ color: "var(--ink, #020618)" }}
+                      className="text-sm font-semibold truncate text-[var(--ink,#020618)] transition-colors group-hover:text-[var(--accent,#3774a3)]"
                     >
                       {doc.title}
                     </p>
                     {doc.year && (
-                      <p className="text-xs font-mono tabular-nums tracking-[0.1em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
+                      <p className="text-xs font-mono tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
                         {doc.year}
                       </p>
                     )}
                   </div>
-                  <span className="text-sm font-semibold shrink-0 ml-4 link-sweep" style={{ color: "var(--accent-strong, #2a5c82)" }}>
+                  <span className="text-sm font-semibold shrink-0 ml-4 link-sweep" style={{ color: "var(--ink, #020618)" }}>
                     Ladda ner ↓<span className="sr-only"> (öppnas i ny flik)</span>
                   </span>
                 </a>

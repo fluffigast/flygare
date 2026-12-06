@@ -23,7 +23,7 @@ const StyrelsenView: React.FC = () => {
           {boardMembers.map((member: any) => {
             const imageUrl = cmsMediaUrl(member.image?.url ?? member.image?.sizes?.thumbnail?.url);
             return (
-              <div key={member.name} className="flex flex-col items-center text-center gap-3 px-3 py-7 md:py-9 border-r border-b border-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#eef4f8)]">
+              <div key={member.name} className="flex flex-col items-center text-center gap-3 px-3 py-7 md:py-9 border-r border-b border-[var(--border,#e2e8f0)] transition-colors hover:bg-[var(--sky,#fafbfc)]">
                 <InitialsAvatar
                   name={member.name}
                   imageUrl={imageUrl}
@@ -34,13 +34,13 @@ const StyrelsenView: React.FC = () => {
                   <p className="text-sm font-semibold" style={{ color: "var(--ink, #020618)" }} data-payload-field="name">
                     {member.name}
                   </p>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em]" style={{ color: "var(--slate-3, #45556c)" }} data-payload-field="role">
+                  <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }} data-payload-field="role">
                     {member.role}
                   </p>
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="text-xs underline underline-offset-2 mt-1.5 break-all text-[var(--accent-strong,#2a5c82)] transition-colors hover:text-[var(--ink,#020618)]"
+                      className="text-xs underline underline-offset-2 mt-1.5 break-all text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent,#3774a3)]"
                     >
                       {member.email}
                     </a>

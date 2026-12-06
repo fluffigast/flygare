@@ -68,10 +68,10 @@ const AktivitetSingleView: React.FC = () => {
         type="article"
       />
       <PageHero eyebrow="Aktiviteter" title={activity.title}>
-        <span className="font-mono text-[11px] uppercase tracking-[0.1em] px-2 py-0.5" style={{ border: "1px solid var(--slate-2, #64758c)", color: "var(--slate-3, #45556c)" }}>
+        <span className="badge">
           {TYPE_LABELS[activity.type] ?? activity.type}
         </span>
-        <span className="font-mono text-xs uppercase tabular-nums tracking-[0.1em]" style={{ color: "var(--accent-strong, #2a5c82)" }}>
+        <span className="font-mono text-xs tabular-nums" style={{ color: "var(--slate-3, #45556c)" }}>
           {activity.date ? format(new Date(activity.date), "d MMMM yyyy", { locale: sv }) : ""}
         </span>
         <Link to="/aktiviteter" className="text-sm link-sweep" style={{ color: "var(--slate-3, #45556c)" }}>

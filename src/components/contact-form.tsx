@@ -29,13 +29,13 @@ const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
       className="flex flex-col gap-4"
       aria-label="Kontaktformulär"
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: "var(--slate-3, #45556c)" }}>
-        <span aria-hidden="true" style={{ color: "var(--signal-safety, #b45309)" }}>*</span> = obligatoriskt
+      <p className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+        <span aria-hidden="true" style={{ color: "var(--ink, #020618)" }}>*</span> = obligatoriskt
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] font-medium" style={{ color: "var(--slate-3, #45556c)" }}>
-            Namn <span aria-hidden="true" style={{ color: "var(--signal-safety, #b45309)" }}>*</span>
+          <span className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+            Namn <span aria-hidden="true" style={{ color: "var(--ink, #020618)" }}>*</span>
           </span>
           <input
             type="text"
@@ -48,8 +48,8 @@ const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] font-medium" style={{ color: "var(--slate-3, #45556c)" }}>
-            E-post <span aria-hidden="true" style={{ color: "var(--signal-safety, #b45309)" }}>*</span>
+          <span className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+            E-post <span aria-hidden="true" style={{ color: "var(--ink, #020618)" }}>*</span>
           </span>
           <input
             type="email"
@@ -63,8 +63,8 @@ const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
         </label>
       </div>
       <label className="flex flex-col gap-1.5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] font-medium" style={{ color: "var(--slate-3, #45556c)" }}>
-          Ämne <span className="normal-case tracking-normal font-normal">(valfritt)</span>
+        <span className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+          Ämne <span>(valfritt)</span>
         </span>
         <input
           type="text"
@@ -75,8 +75,8 @@ const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] font-medium" style={{ color: "var(--slate-3, #45556c)" }}>
-          Meddelande <span aria-hidden="true" style={{ color: "var(--signal-safety, #b45309)" }}>*</span>
+        <span className="text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
+          Meddelande <span aria-hidden="true" style={{ color: "var(--ink, #020618)" }}>*</span>
         </span>
         <textarea
           required
@@ -92,14 +92,13 @@ const ContactForm: React.FC<{ email: string }> = ({ email: recipient }) => {
           Knappen öppnar ditt e-postprogram med meddelandet ifyllt. Inget skickas förrän du skickar mejlet där.
           <br />
           Fungerar det inte? Mejla direkt till{" "}
-          <a href={`mailto:${recipient}`} className="underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent-strong,#2a5c82)]">
+          <a href={`mailto:${recipient}`} className="underline underline-offset-4 decoration-1 text-[var(--ink,#020618)] transition-colors hover:text-[var(--accent,#3774a3)]">
             {recipient}
           </a>
         </p>
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white transition-all hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#3774a3)] focus-visible:ring-offset-2"
-          style={{ background: "var(--accent, #3774a3)" }}
+          className="inline-flex items-center justify-center gap-2 px-[22px] py-[7px] min-h-11 font-serif text-sm text-white bg-black rounded-full transition-[transform,background-color] hover:bg-[var(--ink-2)] hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
           <MailIcon size={16} strokeWidth={1.8} />
           Skriv e-post

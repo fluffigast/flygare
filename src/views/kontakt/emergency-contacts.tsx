@@ -20,7 +20,7 @@ export const EmergencyContactGrid: React.FC<{ contacts: EmergencyContact[] }> = 
         {contact.phone && (
           <a
             href={`tel:${contact.phone.replace(/[\s-]/g, "")}`}
-            className="self-start data-num text-lg font-semibold underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal-danger,#dc2626)] focus-visible:ring-offset-2 rounded-sm"
+            className="self-start data-num text-lg font-semibold underline underline-offset-4 decoration-1 hover:opacity-70 transition-opacity mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal-danger,#dc2626)] focus-visible:ring-offset-2"
             style={{ color: "var(--signal-danger, #dc2626)" }}
           >
             {contact.phone}
@@ -40,7 +40,7 @@ const EmergencyContactsSection: React.FC = () => {
     <section aria-labelledby="nodkontakter" className="mb-12">
       <h2
         id="nodkontakter"
-        className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em] mb-6"
+        className="font-serif font-bold text-[26px] leading-8 tracking-[-0.01em] mb-6"
         style={{ color: "var(--ink-2, #0f172b)" }}
       >
         Nödkontakter
