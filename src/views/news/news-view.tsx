@@ -90,7 +90,7 @@ const NewsView: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10">
         {/* Filter bar */}
         <div
-          className="flex flex-wrap gap-4 md:gap-7 justify-center py-5 mb-10 md:mb-12"
+          className="flex flex-wrap gap-x-5 gap-y-2 md:gap-x-8 justify-center py-5 mb-10 md:mb-14"
           style={{
             borderBottom: "1px solid var(--border, #e2e8f0)",
           }}
@@ -99,9 +99,9 @@ const NewsView: React.FC = () => {
             <button
               key={cat}
               onClick={() => setCategory(cat)}
-              className="text-sm py-1.5 px-1 transition-colors"
+              className="font-mono uppercase text-[11px] md:text-xs tracking-[0.14em] py-1.5 px-1 transition-colors hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               style={{
-                color: activeCategory === cat ? "var(--ink, #020618)" : "var(--ink, #020618)",
+                color: activeCategory === cat ? "var(--ink, #020618)" : "var(--slate-3, #45556c)",
                 fontWeight: activeCategory === cat ? 600 : 400,
                 borderBottom: activeCategory === cat ? "2px solid var(--ink, #020618)" : "2px solid transparent",
               }}
@@ -118,49 +118,46 @@ const NewsView: React.FC = () => {
         )}
 
         {/* 2-column news grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-x-[20px] md:gap-y-[24px]">
+        <section data-reveal-scroll className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-x-[28px] md:gap-y-[56px]">
           {paged.map((item: any) => (
             <Link
               key={item.id}
               to={`/nyheter/${item.slug}`}
-              className="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
+              className="info-card-lift group flex flex-col"
             >
-              <div
-                className="w-full bg-cover bg-center"
-                style={{
-                  backgroundImage: `url(${item.imageUrl})`,
-                  aspectRatio: "730 / 380",
-                  backgroundColor: "#d6dde6",
-                }}
-              />
-              <div className="pt-[24px] flex flex-col gap-[12px]">
-                <span
-                  className="font-serif italic text-[14px] tracking-[0.04em]"
-                  style={{ color: "var(--hero-accent, #3774a3)" }}
-                >
-                  {item.category}
-                </span>
+              <div className="overflow-hidden">
+                <div
+                  className="info-card-img w-full bg-cover bg-center"
+                  style={{
+                    backgroundImage: `url(${item.imageUrl})`,
+                    aspectRatio: "730 / 380",
+                    backgroundColor: "#d6dde6",
+                  }}
+                />
+              </div>
+              <div className="pt-[22px] flex flex-col gap-[12px]">
+                <span className="section-index">{item.category}</span>
                 <h3
-                  className="font-serif font-bold text-xl md:text-[32px] leading-[1.05] tracking-[-0.005em]"
-                  style={{ color: "var(--ink, #020618)" }}
+                  className="font-serif font-bold text-[26px] md:text-[32px] leading-[1.08] tracking-[-0.01em]"
+                  style={{ color: "var(--ink, #020618)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
                 >
-                  {item.title}
+                  <span className="link-sweep">{item.title}</span>
                 </h3>
                 <p
-                  className="text-[16px] leading-[24px]"
-                  style={{ color: "var(--slate, #62748e)" }}
+                  className="text-[16px] leading-[1.6] max-w-[60ch]"
+                  style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {item.excerpt}
                 </p>
-                <div className="flex justify-between items-center mt-2">
+                <div className="flex justify-between items-center mt-2 pt-3 border-t border-[var(--border)]">
                   <span
-                    className="text-[14px]"
-                    style={{ color: "var(--slate, #62748e)" }}
+                    className="font-mono uppercase text-[11px] tracking-[0.1em]"
+                    style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {formatDate(item.publishedAt)}
                   </span>
                   <span
-                    className="transition-transform duration-200 group-hover:translate-x-1.5"
+                    className="info-card-arrow"
                     style={{ color: "var(--ink, #020618)" }}
                   >
                     <ArrowRightIcon size={20} strokeWidth={1.4} />
@@ -183,7 +180,7 @@ const NewsView: React.FC = () => {
             <button
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="text-[14px] disabled:opacity-30"
+              className="font-mono uppercase text-[12px] tracking-[0.12em] disabled:opacity-30"
               style={{ color: "var(--ink, #020618)" }}
             >
               Föregående
@@ -192,7 +189,7 @@ const NewsView: React.FC = () => {
               <button
                 key={n}
                 onClick={() => setPage(n)}
-                className="text-[14px] px-[8px] py-[4px] rounded-[4px]"
+                className="data-num text-[13px] min-w-[28px] px-[8px] py-[4px] transition-colors"
                 style={{
                   background: n === currentPage ? "var(--ink, #020618)" : "transparent",
                   color: n === currentPage ? "#fff" : "var(--ink, #020618)",
@@ -204,7 +201,7 @@ const NewsView: React.FC = () => {
             <button
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="text-[14px] disabled:opacity-30"
+              className="font-mono uppercase text-[12px] tracking-[0.12em] disabled:opacity-30"
               style={{ color: "var(--ink, #020618)" }}
             >
               Nästa sida
