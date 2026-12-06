@@ -80,7 +80,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           <button
             onClick={handlePrevious}
             disabled={currentPage === 0}
-            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[var(--ink-2)] hover:border-[var(--ink-2)] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-[var(--border)]"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#fafbfc] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:border-[var(--border)]"
             aria-label="Föregående"
           >
             <ChevronLeftIcon size={18} strokeWidth={1.6} />
@@ -88,7 +88,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages - 1}
-            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[var(--ink-2)] hover:border-[var(--ink-2)] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-[var(--border)]"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#fafbfc] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:border-[var(--border)]"
             aria-label="Nästa"
           >
             <ChevronRightIcon size={18} strokeWidth={1.6} />
@@ -127,7 +127,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
             className={`h-[3px] transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
               index === currentPage
                 ? "w-7 bg-[var(--ink)]"
-                : "w-3.5 bg-[#cacaca] hover:bg-gray-400"
+                : "w-3.5 bg-[#cacaca] hover:bg-[var(--slate)]"
             }`}
             aria-label={`Gå till sida ${index + 1}`}
           />

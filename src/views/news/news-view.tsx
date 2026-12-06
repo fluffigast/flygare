@@ -105,9 +105,8 @@ const NewsView: React.FC = () => {
               type="button"
               aria-pressed={activeCategory === cat}
               onClick={() => setCategory(cat)}
-              className="font-mono uppercase text-[11px] md:text-xs tracking-[0.14em] py-1.5 px-1 transition-colors hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="text-sm py-1.5 px-1 text-[var(--ink)] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               style={{
-                color: activeCategory === cat ? "var(--ink, #020618)" : "var(--slate-3, #45556c)",
                 fontWeight: activeCategory === cat ? 600 : 400,
                 borderBottom: activeCategory === cat ? "2px solid var(--ink, #020618)" : "2px solid transparent",
               }}
@@ -142,27 +141,27 @@ const NewsView: React.FC = () => {
                   style={{
                     backgroundImage: `url(${item.imageUrl})`,
                     aspectRatio: "730 / 380",
-                    backgroundColor: "#d6dde6",
+                    backgroundColor: "#f1f4f8",
                   }}
                 />
               </div>
               <div className="pt-[22px] flex flex-col gap-[12px]">
                 <span className="section-index">{item.category}</span>
                 <h2
-                  className="font-serif font-bold text-[26px] md:text-[32px] leading-[1.08] tracking-[-0.01em]"
-                  style={{ color: "var(--ink, #020618)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
+                  className="font-serif font-bold text-[22px] md:text-[26px] leading-[1.1] tracking-[-0.01em] text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]"
+                  style={{ textWrap: "balance" as React.CSSProperties["textWrap"] }}
                 >
-                  <span className="link-sweep">{item.title}</span>
+                  {item.title}
                 </h2>
                 <p
-                  className="text-[16px] leading-[1.6] max-w-[60ch]"
+                  className="text-[16px] leading-[24px] max-w-[60ch]"
                   style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {item.excerpt}
                 </p>
                 <div className="flex justify-between items-center mt-2 pt-3 border-t border-[var(--border)]">
                   <span
-                    className="font-mono uppercase text-[11px] tracking-[0.1em]"
+                    className="font-mono text-[12px]"
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {formatDate(item.publishedAt)}
@@ -192,7 +191,7 @@ const NewsView: React.FC = () => {
               type="button"
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="font-mono uppercase text-[12px] tracking-[0.12em] disabled:opacity-30"
+              className="text-sm transition-colors hover:text-[var(--accent)] disabled:opacity-30 disabled:hover:text-[var(--ink)]"
               style={{ color: "var(--ink, #020618)" }}
             >
               Föregående sida
@@ -204,7 +203,7 @@ const NewsView: React.FC = () => {
                 aria-label={`Sida ${n}`}
                 aria-current={n === currentPage ? "page" : undefined}
                 onClick={() => setPage(n)}
-                className="data-num text-[13px] min-w-[28px] px-[8px] py-[4px] transition-colors"
+                className="text-sm min-w-[28px] px-[8px] py-[4px] transition-colors"
                 style={{
                   background: n === currentPage ? "var(--ink, #020618)" : "transparent",
                   color: n === currentPage ? "#fff" : "var(--ink, #020618)",
@@ -217,7 +216,7 @@ const NewsView: React.FC = () => {
               type="button"
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="font-mono uppercase text-[12px] tracking-[0.12em] disabled:opacity-30"
+              className="text-sm transition-colors hover:text-[var(--accent)] disabled:opacity-30 disabled:hover:text-[var(--ink)]"
               style={{ color: "var(--ink, #020618)" }}
             >
               Nästa sida

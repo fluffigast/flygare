@@ -90,18 +90,13 @@ const NewsSingleView: React.FC = () => {
               "linear-gradient(180deg, rgba(2,6,24,.18) 0%, transparent 30%, transparent 55%, rgba(2,6,24,.45) 100%)",
           }}
         />
-        <div
-          className="topo absolute inset-0 mix-blend-screen"
-          style={{ "--topo-color": "#ffffff", "--topo-opacity": 0.12, "--topo-position": "right bottom" } as React.CSSProperties}
-          aria-hidden="true"
-        />
       </div>
 
       {/* Article shell */}
       <PageHero eyebrow={(newsItem as any).category ?? "Nyheter"} title={newsItem.title}>
         {publishedLabel && (
-          <p className="font-mono uppercase text-[11px] md:text-xs tracking-[0.12em]" style={{ color: "var(--slate-3, #45556c)" }}>
-            Publicerad {publishedLabel}
+          <p className="text-base" style={{ color: "var(--slate-2, #64758c)" }}>
+            Publicerad <span className="font-mono text-sm">{publishedLabel}</span>
           </p>
         )}
       </PageHero>
@@ -113,7 +108,7 @@ const NewsSingleView: React.FC = () => {
           {/* Article body */}
           <div className="max-w-[65ch]" data-reveal="4">
             <p
-              className="font-serif italic text-[20px] md:text-[26px] leading-[1.35] mb-[36px] pl-5 md:pl-6 border-l-2 border-[var(--accent)]"
+              className="font-serif italic text-[20px] md:text-[24px] leading-[1.3] mb-[32px]"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {description}
@@ -123,7 +118,7 @@ const NewsSingleView: React.FC = () => {
                 {bodyParagraphs.map((p: string, i: number) => (
                   <p
                     key={i}
-                    className="text-[17px] leading-[1.7]"
+                    className="text-base leading-[24px]"
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {p}
@@ -145,8 +140,7 @@ const NewsSingleView: React.FC = () => {
             {relatedArticles.map((a) => (
               <div
                 key={a.id}
-                className="topo flex flex-col gap-2 p-5 md:p-6 border border-[var(--border)] border-t-2 border-t-[var(--ink-2)] transition-colors duration-200 hover:bg-[var(--sky)] hover:border-[var(--ink-2)]"
-                style={{ "--topo-position": "right top", "--topo-opacity": 0.05 } as React.CSSProperties}
+                className="flex flex-col gap-2 p-5 md:p-6 border border-[var(--border)]"
               >
                 <h3
                   className="font-serif font-bold text-[18px] leading-[1.3]"
@@ -162,8 +156,7 @@ const NewsSingleView: React.FC = () => {
                 </p>
                 <Link
                   to={`/flyga-i-are/${a.slug}`}
-                  className="link-sweep self-start font-mono uppercase text-[11px] tracking-[0.14em] mt-2 pb-0.5"
-                  style={{ color: "var(--accent-strong, #2a5c82)" }}
+                  className="link-sweep self-start text-sm mt-1 pb-0.5 text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]"
                 >
                   Läs mer &rarr;
                 </Link>

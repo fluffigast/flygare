@@ -4,26 +4,29 @@ import { ShieldAlertIcon } from "lucide-react";
 
 const SafetyBanner: React.FC = () => (
   <section
-    className="w-full"
-    style={{
-      background: "var(--signal-safety, #b45309)",
-      color: "#fff",
-    }}
+    className="w-full max-w-[1480px] mx-auto px-4 md:px-14 mt-8 md:mt-10"
     role="region"
     aria-label="Flygregler för Åre"
   >
-    <div className="max-w-[1480px] mx-auto px-4 md:px-14 py-3 md:py-4 flex items-center gap-3 md:gap-5">
-      <ShieldAlertIcon size={22} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
-      <p className="text-sm md:text-base leading-snug flex-1 text-pretty">
-        <span className="font-serif font-bold mr-2">Innan du flyger i Åre:</span>
-        läs klubbens flygregler. De gäller alla startplatser och är tvingande.
-      </p>
+    <div className="danger-card flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+      <div className="flex items-start gap-4 flex-1">
+        <span className="ico shrink-0 mt-px">
+          <ShieldAlertIcon size={22} strokeWidth={1.6} aria-hidden="true" />
+        </span>
+        <p className="text-[15px] leading-[22px] flex-1 text-pretty" style={{ color: "var(--slate-3, #45556c)" }}>
+          <strong className="block font-serif font-bold text-base mb-1" style={{ color: "var(--ink-2, #0f172b)" }}>
+            Innan du flyger i Åre
+          </strong>
+          Läs klubbens flygregler. De gäller alla startplatser och är tvingande.
+        </p>
+      </div>
       <Link
         to="/flyga-i-are/flygregler"
-        className="group shrink-0 inline-flex items-center gap-2 border border-white/70 px-3 py-1.5 font-mono uppercase text-[11px] md:text-xs tracking-[0.12em] whitespace-nowrap transition-colors hover:bg-white hover:text-[var(--signal-safety,#b45309)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--signal-safety,#b45309)]"
+        className="group self-start sm:self-center shrink-0 inline-flex items-center gap-2 ml-10 sm:ml-0 text-sm whitespace-nowrap text-[var(--ink-2)] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
+        style={{ borderBottom: "1px solid", paddingBottom: 2 }}
       >
         Till reglerna
-        <span className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
+        <span className="motion-safe:transition-transform duration-200 group-hover:translate-x-1.5" aria-hidden="true">&rarr;</span>
       </Link>
     </div>
   </section>
