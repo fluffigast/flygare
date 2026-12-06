@@ -80,7 +80,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           <button
             onClick={handlePrevious}
             disabled={currentPage === 0}
-            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#f5f7fa] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[var(--ink-2)] hover:border-[var(--ink-2)] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-[var(--border)]"
             aria-label="Föregående"
           >
             <ChevronLeftIcon size={18} strokeWidth={1.6} />
@@ -88,7 +88,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages - 1}
-            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#f5f7fa] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[var(--ink-2)] hover:border-[var(--ink-2)] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current disabled:hover:border-[var(--border)]"
             aria-label="Nästa"
           >
             <ChevronRightIcon size={18} strokeWidth={1.6} />
@@ -102,7 +102,7 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           {currentItems.map((item) => (
             <div
               key={`${item.id}-${currentPage}`}
-              className={`flex-1 min-w-0 md:border-r md:last:border-r-0 border-[var(--border)] animate-fade-slide-${direction}`}
+              className={`flex-1 min-w-0 md:border-r md:last:border-r-0 md:px-3 md:first:pl-0 border-[var(--border)] animate-fade-slide-${direction}`}
             >
               <NewsSliderItem
                 {...item}
@@ -124,10 +124,10 @@ const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
           <RadioGroup.Item
             key={index}
             value={String(index)}
-            className={`size-[6px] rounded-full transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+            className={`h-[3px] transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
               index === currentPage
-                ? "bg-[var(--ink)] scale-[1.3]"
-                : "bg-[#cacaca] hover:bg-gray-400"
+                ? "w-7 bg-[var(--ink)]"
+                : "w-3.5 bg-[#cacaca] hover:bg-gray-400"
             }`}
             aria-label={`Gå till sida ${index + 1}`}
           />

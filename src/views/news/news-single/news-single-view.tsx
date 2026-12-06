@@ -86,54 +86,66 @@ const NewsSingleView: React.FC = () => {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0,0,0,.35) 100%)",
+              "linear-gradient(180deg, rgba(2,6,24,.18) 0%, transparent 30%, transparent 55%, rgba(2,6,24,.45) 100%)",
           }}
+        />
+        <div
+          className="topo absolute inset-0 mix-blend-screen"
+          style={{ "--topo-color": "#ffffff", "--topo-opacity": 0.12, "--topo-position": "right bottom" } as React.CSSProperties}
+          aria-hidden="true"
         />
       </div>
 
       {/* Article shell */}
-      <article className="max-w-[1200px] mx-auto px-4 md:px-8 pt-16 md:pt-24">
+      <article className="max-w-[1200px] mx-auto px-4 md:px-8 pt-12 md:pt-20">
         {/* Header */}
-        <header className="mb-10 md:mb-12">
+        <header className="mb-10 md:mb-14 pb-8 md:pb-10 border-b border-[var(--border)]">
           <span
-            className="font-serif italic text-xl md:text-[32px] leading-none block mb-[14px]"
-            style={{ color: "var(--slate, #62748e)" }}
+            className="section-index mb-[18px]"
+            data-reveal="1"
           >
             {(newsItem as any).category ?? "Nyheter"}
           </span>
           <h1
-            className="font-serif font-bold leading-none tracking-tight"
+            data-reveal="2"
+            className="font-serif font-bold leading-[1.02] tracking-tight max-w-[20ch]"
             style={{
-              fontSize: "clamp(36px, 5vw, 64px)",
+              fontSize: "clamp(36px, 5vw, 68px)",
               color: "var(--ink-2, #0f172b)",
               letterSpacing: "-0.02em",
+              paddingBottom: "0.06em",
+              textWrap: "balance" as React.CSSProperties["textWrap"],
             }}
           >
             {newsItem.title}
           </h1>
           {publishedLabel && (
-            <p className="mt-[24px] text-[16px]" style={{ color: "var(--slate, #62748e)" }}>
+            <p
+              data-reveal="3"
+              className="mt-[20px] font-mono uppercase text-[11px] md:text-xs tracking-[0.12em]"
+              style={{ color: "var(--slate-3, #45556c)" }}
+            >
               Publicerad {publishedLabel}
             </p>
           )}
         </header>
 
         {/* Two-column body */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-12 lg:gap-[100px]">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-14 lg:gap-[96px]">
           {/* Article body */}
-          <div>
+          <div className="max-w-[65ch]" data-reveal="4">
             <p
-              className="font-serif italic text-lg md:text-[24px] leading-[1.3] mb-[32px]"
+              className="font-serif italic text-[20px] md:text-[26px] leading-[1.35] mb-[36px] pl-5 md:pl-6 border-l-2 border-[var(--accent)]"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               {description}
             </p>
             {bodyParagraphs.length > 0 && (
-              <div className="flex flex-col gap-[16px]">
+              <div className="flex flex-col gap-[20px]">
                 {bodyParagraphs.map((p: string, i: number) => (
                   <p
                     key={i}
-                    className="text-[16px] leading-[24px]"
+                    className="text-[17px] leading-[1.7]"
                     style={{ color: "var(--slate-3, #45556c)" }}
                   >
                     {p}
@@ -144,31 +156,35 @@ const NewsSingleView: React.FC = () => {
           </div>
 
           {/* Aside */}
-          <aside className="flex flex-col gap-8">
+          <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+32px)] lg:self-start">
             <h2
-              className="font-serif font-bold text-xl md:text-[32px] leading-none"
+              className="font-serif font-bold text-2xl md:text-[28px] leading-none mb-1"
               style={{ color: "var(--ink-2, #0f172b)" }}
             >
               Relaterad information
             </h2>
             {articles.slice(0, 2).map((a) => (
-              <div key={a.id} className="flex flex-col gap-2">
+              <div
+                key={a.id}
+                className="topo flex flex-col gap-2 p-5 md:p-6 border border-[var(--border)] border-t-2 border-t-[var(--ink-2)] transition-colors duration-200 hover:bg-[var(--sky)] hover:border-[var(--ink-2)]"
+                style={{ "--topo-position": "right top", "--topo-opacity": 0.05 } as React.CSSProperties}
+              >
                 <h3
-                  className="font-serif font-bold text-[16px] leading-[24px]"
+                  className="font-serif font-bold text-[18px] leading-[1.3]"
                   style={{ color: "var(--ink-2, #0f172b)" }}
                 >
                   {a.title}
                 </h3>
                 <p
-                  className="text-[16px] leading-[24px]"
-                  style={{ color: "var(--slate, #62748e)" }}
+                  className="text-[15px] leading-[1.6]"
+                  style={{ color: "var(--slate-3, #45556c)" }}
                 >
                   {a.excerpt}
                 </p>
                 <Link
                   to={`/flyga-i-are/${a.slug}`}
-                  className="text-[14px] mt-1 hover:underline"
-                  style={{ color: "var(--hero-accent, #3774a3)" }}
+                  className="link-sweep self-start font-mono uppercase text-[11px] tracking-[0.14em] mt-2 pb-0.5"
+                  style={{ color: "var(--accent-strong, #2a5c82)" }}
                 >
                   Läs mer &rarr;
                 </Link>
@@ -179,8 +195,8 @@ const NewsSingleView: React.FC = () => {
       </article>
 
       {/* Related news */}
-      <div className="max-w-[1480px] mx-auto px-4 md:px-14 mt-16 md:mt-24">
-        <h2 className="font-serif font-bold text-xl md:text-[26px] leading-none mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
+      <div data-reveal-scroll className="max-w-[1480px] mx-auto px-4 md:px-14 mt-20 md:mt-28">
+        <h2 className="font-serif font-bold text-2xl md:text-[30px] leading-none tracking-[-0.01em] mb-3" style={{ color: "var(--ink-2, #0f172b)" }}>
           Fler nyheter
         </h2>
         <NewsSlider excludeSlug={newsItem.slug} />
