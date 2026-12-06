@@ -12,6 +12,12 @@ import PageHero from "../../components/page-hero";
 
 const ITEMS_PER_PAGE = 6;
 
+const formatDate = (value?: string) => {
+  if (!value) return "";
+  const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? "" : format(date, "d MMMM, yyyy", { locale: sv });
+};
+
 const NewsView: React.FC = () => {
   const { data: cmsNews } = useNews(localNews);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -86,7 +92,6 @@ const NewsView: React.FC = () => {
         <div
           className="flex flex-wrap gap-4 md:gap-7 justify-center py-5 mb-10 md:mb-12"
           style={{
-            borderTop: "1px solid var(--border, #e2e8f0)",
             borderBottom: "1px solid var(--border, #e2e8f0)",
           }}
         >
@@ -106,8 +111,14 @@ const NewsView: React.FC = () => {
           ))}
         </div>
 
+        {paged.length === 0 && (
+          <p className="text-[16px] leading-[24px] text-center py-12" style={{ color: "var(--slate, #62748e)" }}>
+            Inga nyheter i den här kategorin än.
+          </p>
+        )}
+
         {/* 2-column news grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-x-5 md:gap-y-8">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-x-[20px] md:gap-y-[24px]">
           {paged.map((item: any) => (
             <Link
               key={item.id}
@@ -122,31 +133,31 @@ const NewsView: React.FC = () => {
                   backgroundColor: "#d6dde6",
                 }}
               />
-              <div className="pt-5 flex flex-col gap-3">
+              <div className="pt-[24px] flex flex-col gap-[12px]">
                 <span
-                  className="font-serif italic text-sm tracking-wide"
+                  className="font-serif italic text-[14px] tracking-[0.04em]"
                   style={{ color: "var(--hero-accent, #3774a3)" }}
                 >
                   {item.category}
                 </span>
                 <h3
-                  className="font-serif font-bold text-xl md:text-[32px] leading-tight tracking-tight"
+                  className="font-serif font-bold text-xl md:text-[32px] leading-[1.05] tracking-[-0.005em]"
                   style={{ color: "var(--ink, #020618)" }}
                 >
                   {item.title}
                 </h3>
                 <p
-                  className="text-base leading-relaxed"
+                  className="text-[16px] leading-[24px]"
                   style={{ color: "var(--slate, #62748e)" }}
                 >
                   {item.excerpt}
                 </p>
                 <div className="flex justify-between items-center mt-2">
                   <span
-                    className="text-sm"
-                    style={{ color: "var(--slate-2, #90a1b9)" }}
+                    className="text-[14px]"
+                    style={{ color: "var(--slate, #62748e)" }}
                   >
-                    {format(new Date(item.publishedAt), "d MMMM, yyyy", { locale: sv })}
+                    {formatDate(item.publishedAt)}
                   </span>
                   <span
                     className="transition-transform duration-200 group-hover:translate-x-1.5"
@@ -163,7 +174,7 @@ const NewsView: React.FC = () => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div
-            className="flex gap-5 md:gap-7 justify-center py-8 mt-12 md:mt-16"
+            className="flex gap-5 md:gap-[28px] justify-center py-[32px] mt-12 md:mt-[60px]"
             style={{
               borderTop: "1px solid var(--border, #e2e8f0)",
               borderBottom: "1px solid var(--border, #e2e8f0)",
@@ -172,7 +183,7 @@ const NewsView: React.FC = () => {
             <button
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="text-sm disabled:opacity-30"
+              className="text-[14px] disabled:opacity-30"
               style={{ color: "var(--ink, #020618)" }}
             >
               Föregående
@@ -181,7 +192,7 @@ const NewsView: React.FC = () => {
               <button
                 key={n}
                 onClick={() => setPage(n)}
-                className="text-sm px-2 py-1 rounded"
+                className="text-[14px] px-[8px] py-[4px] rounded-[4px]"
                 style={{
                   background: n === currentPage ? "var(--ink, #020618)" : "transparent",
                   color: n === currentPage ? "#fff" : "var(--ink, #020618)",
@@ -193,7 +204,7 @@ const NewsView: React.FC = () => {
             <button
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="text-sm disabled:opacity-30"
+              className="text-[14px] disabled:opacity-30"
               style={{ color: "var(--ink, #020618)" }}
             >
               Nästa sida

@@ -180,7 +180,7 @@ const HomeView: React.FC = () => {
       {/* ═══ NEWS ═══ */}
       <section className="max-w-[1480px] mx-auto px-4 md:px-14 mt-10 md:mt-14">
         <div className="flex justify-between items-end mb-3">
-          <h2 className="font-serif font-bold text-xl md:text-[28px] leading-none tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-xl md:text-[26px] leading-none" style={{ color: "var(--ink-2, #0f172b)" }}>
             Senaste nytt
           </h2>
           <Link to="/nyheter" className="text-sm hover:underline" style={{ color: "var(--ink-2, #0f172b)", borderBottom: "1px solid", paddingBottom: 2 }}>
@@ -192,21 +192,21 @@ const HomeView: React.FC = () => {
 
       {/* ═══ WELCOME ROW ═══ */}
       <section className="relative max-w-[1480px] mx-auto px-4 md:px-14 mt-6 md:mt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-0">
           <div
             className="w-full bg-cover bg-center"
             style={{
               backgroundImage: "url(/assets/news-fjall.jpg)",
-              aspectRatio: "1200 / 340",
+              aspectRatio: "840 / 462",
               minHeight: 160,
             }}
           />
           <div className="flex flex-col justify-center py-5 sm:py-6 lg:py-8 lg:px-12">
-            <h2 className="font-serif font-bold text-xl sm:text-2xl md:text-[28px] leading-tight tracking-tight mb-3" data-payload-field="aboutTitle">
+            <h2 className="font-serif font-bold text-xl sm:text-2xl md:text-[32px] leading-[1.1] tracking-[-0.01em] mb-[24px]" style={{ color: "var(--ink, #020618)" }} data-payload-field="aboutTitle">
               {liveSite.aboutTitle}
             </h2>
             {aboutText && aboutText.split("\n\n").map((p: string, i: number) => (
-              <p key={i} className="text-sm sm:text-base leading-relaxed mb-2" style={{ color: "var(--ink-2, #0f172b)" }} {...(i === 0 ? { "data-payload-field": "aboutText" } : {})}>
+              <p key={i} className="text-[16px] leading-[24px] mb-[16px] last:mb-0" style={{ color: "var(--ink-2, #0f172b)" }} {...(i === 0 ? { "data-payload-field": "aboutText" } : {})}>
                 {p}
               </p>
             ))}
@@ -229,7 +229,7 @@ const HomeView: React.FC = () => {
               <p className="font-serif font-bold text-lg sm:text-2xl md:text-[32px] leading-none" style={{ color: "var(--ink-2, #0f172b)" }}>
                 {stat.value}
               </p>
-              <p className="text-[10px] sm:text-xs" style={{ color: "var(--slate, #62748e)" }}>{stat.label}</p>
+              <p className="text-[13px]" style={{ color: "var(--slate, #62748e)" }}>{stat.label}</p>
             </div>
           ))}
         </div>
@@ -238,7 +238,7 @@ const HomeView: React.FC = () => {
       {/* ═══ INFO CARDS ═══ */}
       <section className="max-w-[1480px] mx-auto px-4 md:px-14 mt-10 md:mt-14">
         <div className="flex justify-between items-end mb-5">
-          <h2 className="font-serif font-bold text-[26px] leading-none tracking-tight" style={{ color: "var(--ink-2, #0f172b)" }}>
+          <h2 className="font-serif font-bold text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
             Flyga i Åre
           </h2>
           <Link to="/flyga-i-are" className="text-sm hover:underline" style={{ color: "var(--ink-2, #0f172b)", borderBottom: "1px solid", paddingBottom: 2 }}>
@@ -252,9 +252,9 @@ const HomeView: React.FC = () => {
                 className="w-full bg-cover bg-center transition-[filter] duration-200 group-hover:brightness-105"
                 style={{ backgroundImage: `url(${card.img})`, aspectRatio: "480 / 260", backgroundColor: "#e9eef3" }}
               />
-              <div className="py-4 flex flex-col gap-2">
-                <h3 className="font-serif font-bold text-[22px] leading-tight tracking-tight" style={{ color: "var(--ink, #020618)" }}>{card.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--slate, #62748e)" }}>{card.desc}</p>
+              <div className="p-[20px] flex flex-col gap-[12px]">
+                <h3 className="font-serif font-bold text-[32px] leading-none tracking-[-0.005em]" style={{ color: "var(--ink, #020618)" }}>{card.title}</h3>
+                <p className="text-[16px] leading-[24px]" style={{ color: "var(--slate, #62748e)" }}>{card.desc}</p>
                 <div className="w-6 h-6 grid place-items-center transition-transform duration-200 group-hover:translate-x-1.5" style={{ color: "var(--ink, #020618)" }}>
                   <ArrowRightIcon size={18} strokeWidth={1.4} />
                 </div>

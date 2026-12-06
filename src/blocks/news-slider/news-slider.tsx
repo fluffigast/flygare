@@ -8,7 +8,9 @@ import NewsSliderItem from "./news-slider-item";
 import { useNews } from "../../hooks/useCMS";
 import { cmsMediaUrl } from "../../lib/cms";
 
-export interface NewsSliderProps {}
+export interface NewsSliderProps {
+  excludeSlug?: string;
+}
 
 /* FIX: itemsPerPage is now responsive — it was hardcoded to 3, so on mobile
    (where items stack vertically) arrows/dots paged in threes while the user
@@ -26,15 +28,18 @@ function useItemsPerPage() {
   return n;
 }
 
-const NewsSlider: React.FC<NewsSliderProps> = ({}) => {
+const NewsSlider: React.FC<NewsSliderProps> = ({ excludeSlug }) => {
   const { data: cmsNews } = useNews(localNews);
-  const newsItems = cmsNews.slice(0, 12).map((item: any) => ({
-    ...item,
-    id: item.id?.toString() ?? item.slug ?? "unknown",
-    slug: item.slug ?? item.id?.toString(),
-    publishedAt: item.publishedAt ?? item.date ?? item.createdAt,
-    excerpt: item.description ?? item.excerpt ?? "",
-  }));
+  const newsItems = cmsNews
+    .filter((item: any) => !excludeSlug || (item.slug ?? item.id?.toString()) !== excludeSlug)
+    .slice(0, 12)
+    .map((item: any) => ({
+      ...item,
+      id: item.id?.toString() ?? item.slug ?? "unknown",
+      slug: item.slug ?? item.id?.toString(),
+      publishedAt: item.publishedAt ?? item.date ?? item.createdAt,
+      excerpt: item.description ?? item.excerpt ?? "",
+    }));
   const itemsPerPage = useItemsPerPage();
   const totalPages = Math.max(1, Math.ceil(newsItems.length / itemsPerPage));
   const [currentPage, setCurrentPage] = useState(0);
@@ -71,33 +76,33 @@ const NewsSlider: React.FC<NewsSliderProps> = ({}) => {
     <section className="w-full @container flex flex-col gap-4">
       {/* Rubriken sätts av parent (t.ex. "Senaste nytt" på home). */}
       <div className="flex items-end justify-end w-full">
-        <div className="flex gap-1">
+        <div className="flex gap-[6px]">
           <button
             onClick={handlePrevious}
             disabled={currentPage === 0}
-            className="p-1.5 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary rounded transition-colors"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#f5f7fa] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed"
             aria-label="Föregående"
           >
-            <ChevronLeftIcon />
+            <ChevronLeftIcon size={18} strokeWidth={1.6} />
           </button>
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages - 1}
-            className="p-1.5 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary rounded transition-colors"
+            className="grid place-items-center size-[38px] rounded-full border border-[var(--border)] transition-colors hover:bg-[#f5f7fa] hover:border-[var(--ink-2)] disabled:opacity-35 disabled:cursor-not-allowed"
             aria-label="Nästa"
           >
-            <ChevronRightIcon />
+            <ChevronRightIcon size={18} strokeWidth={1.6} />
           </button>
         </div>
       </div>
       <Separator />
 
       <div className="relative overflow-hidden min-h-[140px]">
-        <div className="flex flex-col md:flex-row gap-4 md:gap-6">
+        <div className="flex flex-col md:flex-row gap-4 md:gap-0">
           {currentItems.map((item) => (
             <div
               key={`${item.id}-${currentPage}`}
-              className={`flex-1 min-w-0 animate-fade-slide-${direction}`}
+              className={`flex-1 min-w-0 md:border-r md:last:border-r-0 border-[var(--border)] animate-fade-slide-${direction}`}
             >
               <NewsSliderItem
                 {...item}
@@ -112,17 +117,17 @@ const NewsSlider: React.FC<NewsSliderProps> = ({}) => {
         orientation="horizontal"
         value={String(currentPage)}
         onValueChange={(v) => setCurrentPage(Number(v))}
-        className="flex justify-center gap-2"
+        className="flex justify-center gap-[8px]"
         aria-label="Nyhetskarusell, välj sida"
       >
         {Array.from({ length: totalPages }).map((_, index) => (
           <RadioGroup.Item
             key={index}
             value={String(index)}
-            className={`size-2 rounded-full transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+            className={`size-[6px] rounded-full transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
               index === currentPage
-                ? "bg-black"
-                : "bg-gray-300 hover:bg-gray-400"
+                ? "bg-[var(--ink)] scale-[1.3]"
+                : "bg-[#cacaca] hover:bg-gray-400"
             }`}
             aria-label={`Gå till sida ${index + 1}`}
           />
