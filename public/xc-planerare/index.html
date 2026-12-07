@@ -149,7 +149,9 @@ html,body{height:100%;overflow:hidden}
   .hdr h1{font-size:20px}.hdr .alert{font-size:12.5px}.side .big{font-size:30px}.safe{display:flex;overflow-x:auto;gap:6px}.safe li{flex:none}.safe a{grid-template-columns:auto auto}.safe span.d{display:none}
   .mapcol .tools{flex-wrap:nowrap;overflow-x:auto;padding:4px 6px}.mapcol .tools>*{flex:none}.tools .sm{flex:none}.fig .legend{display:none}
   .maperr{font-size:11.5px;line-height:1.35;max-height:calc(4.05em + 12px);bottom:24px;max-width:calc(100% - 70px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.maperr:empty{display:none}
-  .hdr{min-height:40px;padding:4px 10px}.side .sum{padding:6px 10px;gap:6px}.tabs{padding:4px 6px 0}.panes{padding:10px}}
+  .hdr{min-height:40px;padding:4px 10px}.side .sum{padding:6px 10px;gap:6px}.tabs{padding:4px 6px 0}.panes{padding:10px}
+  .hdr{flex-wrap:wrap;row-gap:4px}.hdr .dlwrap{margin-inline-start:auto}.hdr .alert{order:3;flex-basis:100%}.hdr .alert:empty{display:none}}
+@media(pointer:coarse){.tools button,.tools .sm select,.hdr .dlwrap>button,.safe a,.tabs button,.mbox button,.pane button,.pane .btn,.pane select,.pane input:not([type=checkbox]):not([type=range]){min-height:44px}.tools .tg input,.check input{width:22px;height:22px}}
 
 .dlwrap{position:relative;flex:none}.dlwrap>button{min-height:36px;font-size:14px;border:2px solid #fff}
 .dlmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0 / .25);padding:8px;display:grid;gap:6px;min-width:230px}
@@ -158,6 +160,7 @@ html,body{height:100%;overflow:hidden}
 .dlmenu .mhd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px 0}
 .modal{position:fixed;inset:0;z-index:50;background:rgb(0 0 0 / .6);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
 .mbox{background:var(--paper);border-radius:14px;padding:14px;width:min(520px,100%);display:grid;gap:10px}.mbox video{width:100%;max-height:60vh;border-radius:10px;background:#000;object-fit:cover}
+#qrImg svg{display:block;width:min(100%,60vh);margin:0 auto;background:#fff;border-radius:10px}
 </style>
 <script src="stack.js"></script>
 </head>
@@ -251,6 +254,7 @@ html,body{height:100%;overflow:hidden}
         <div class="row"><a class="btn" id="windyLink" href="https://www.windy.com/?63.400,13.080,8" target="_blank" rel="noopener">Öppna windy.com för området</a><a class="btn" href="https://aro.lfv.se/" target="_blank" rel="noopener">LFV MET (AROWeb)</a></div></div>
       <div class="pane" id="p-export">
         <div class="row" id="dlBtns"></div>
+        <p class="note"><b>Till XCTrack med QR-kod:</b> tryck "QR-kod för XCTrack", öppna banan (Task) i XCTrack, välj import från QR-kod och rikta telefonen mot skärmen. Kontrollera punkter, radier och starttid innan du startar.</p>
         <p class="note">CompeGPS-.wpt passar t.ex. äldre Skytraxx, FormatGEO-.wpt t.ex. Flytec/Brauniger; XCTrack läser .xctsk och .cup. Termikpassager följer med som waypoints men inte som vändpunkter. Kontrollera banan i instrumentet.</p>
         <p class="note" id="dlMsg"></p>
         <div class="row"><label style="flex:1 1 220px">Importera bana (.xctsk, .cup, .gpx, .wpt)<input type="file" id="imp" accept=".xctsk,.cup,.gpx,.wpt,.json,.txt"></label></div></div>
@@ -260,6 +264,7 @@ html,body{height:100%;overflow:hidden}
   </aside>
 </main>
 </div>
+<div class="modal" id="qrOut" hidden role="dialog" aria-label="Banan som QR-kod"><div class="mbox"><div id="qrImg"></div><p id="qrOutMsg" class="note"></p><p class="note">Skanna med XCTrack: öppna banan (Task), välj import från QR-kod och rikta kameran mot koden. Höj skärmens ljusstyrka om den inte läses. Planerar du på telefonen med XCTrack: tryck "Dela till XCTrack".</p><div class="row"><button type="button" class="pri" id="qrShare" hidden>Dela till XCTrack</button><button type="button" id="qrOutClose">Stäng</button></div></div></div>
 <div class="modal" id="qrModal" hidden role="dialog" aria-label="Skanna QR-kod"><div class="mbox"><video id="qrVideo" playsinline muted></video><p id="qrMsg" class="note"></p><div class="row"><button type="button" id="qrPhoto">Ta foto i stället</button><button type="button" id="qrClose">Stäng</button></div></div></div>
 <script src="app.js"></script>
 </body>

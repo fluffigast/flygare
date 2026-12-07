@@ -33,12 +33,12 @@ const XcPlanerareView: React.FC = () => (
         Öppna i helskärm <ExternalLinkIcon size={16} />
       </a>
     </section>
-    <div className="max-w-[1480px] mx-auto px-2 md:px-10 pb-10">
+    <div className="max-w-[1480px] mx-auto md:px-10 md:pb-10">
       <iframe
         src={XC_PLANNER_SRC}
         title="XC-planerare"
         allow="camera"
-        className="w-full rounded-xl border border-[var(--border,#e2e8f0)] h-[calc(100dvh-var(--header-height,64px)-64px)] min-h-[560px]"
+        className="block w-full md:rounded-xl md:border border-[var(--border,#e2e8f0)] h-[100dvh] md:h-[calc(100dvh-var(--header-height,64px)-64px)] min-h-[560px]"
       />
     </div>
   </div>
