@@ -92,6 +92,7 @@ Source of truth is the design template in `docs/design-handoff/` (README "Design
 - Self-hosted dependencies: site fonts in `fonts/`, pdf.js 3.11.174 and jsQR 1.4.0 in `vendor/` (licences alongside). No CDN.
 - Data is fetched automatically — there are no file uploads: weather/elevation from Open-Meteo, thermal hotspots from kk7 (`thermal.kk7.ch/api/hotspots`, for the route bbox), airspace from the embedded Swedish airspace file plus `/api/airspace`, drone zones embedded (Transportstyrelsen ED-318), NOTAM via `/api/pib`. Routes can be loaded/shared as XCTrack task codes (`tools.xcontest.org/api/xctsk/load|save`) or QR; IGC tracks are dropped onto the map.
 - The app is always light, follows the site's design system, and keeps all state in `localStorage` (`xcplan-local-1`).
+- Wind is shown in m/s by default (`S.windUnit`, toggle m/s | km/h in the wind chip and under Väder & tid); calculations stay in km/h internally. Airspeed and ground speed are always km/h.
 
 ### CSP
 
