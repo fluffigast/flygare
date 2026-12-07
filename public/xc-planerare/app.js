@@ -488,11 +488,11 @@ const WIND_RAMP=[[0,[59,111,182]],[8,[42,157,143]],[14,[63,154,58]],[20,[184,144
 const windRgb=s=>{const r=WIND_RAMP;if(!(s>r[0][0]))return r[0][1];for(let i=1;i<r.length;i++)if(s<=r[i][0]){const [a,ca]=r[i-1],[b,cb]=r[i],t=(s-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t))}return r[r.length-1][1]};
 const windColor=s=>`rgb(${windRgb(s).join(',')})`;
 const arrowLen=()=>36;
-const arrowSvg=(L,col)=>{const h=5.5,shaft=`M0 ${L/2}L0 ${-L/2+h}`,head=`M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z`;
-  return `<path d="${shaft}" style="fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round"/><path d="${head}" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><path d="${shaft}" style="fill:none;stroke:${col};stroke-width:3;stroke-linecap:round"/><path d="${head}" style="fill:${col}"/>`};
+const arrowSvg=(L,col)=>{const h=4.75,shaft=`M0 ${L/2}L0 ${-L/2+h}`,head=`M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z`;
+  return `<path d="${shaft}" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round"/><path d="${head}" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><path d="${shaft}" style="fill:none;stroke:${col};stroke-width:2.25;stroke-linecap:round"/><path d="${head}" style="fill:${col}"/>`};
 const arrow=(x,y,dir,spd)=>`<g class="wa" data-spd="${Math.round(spd)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})">${arrowSvg(arrowLen(spd),windColor(spd))}</g>`;
 const tmc=document.createElement('canvas').getContext('2d'),tw=(t,f)=>{tmc.font=f;return tmc.measureText(t).width};
-const F_LBL="600 13px 'Karla Variable',sans-serif",F_NUM="600 12.5px 'JetBrains Mono Variable',monospace",F_SM="600 11px 'JetBrains Mono Variable',monospace";
+const F_LBL="500 13px 'Karla Variable',sans-serif",F_NUM="500 12px 'JetBrains Mono Variable',monospace",F_SM="500 11px 'JetBrains Mono Variable',monospace";
 const ovl=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
 const segRect=([x1,y1,x2,y2],r)=>{let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;for(const [p,q] of [[-dx,x1-r[0]],[dx,r[0]+r[2]-x1],[-dy,y1-r[1]],[dy,r[1]+r[3]-y1]]){if(!p){if(q<0)return false}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return true};
 const psd=(px,py,[x1,y1,x2,y2])=>segD([px,py],[x1,y1],[x2,y2]);
@@ -555,10 +555,10 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
   if(c.tri)o+=`<polygon points="${pl(c.tri.pts)}" style="fill:var(--route);fill-opacity:.05;stroke:var(--route);stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:6 5"/>`;
   else if(S.closed&&S.pts.length>=3)o+=`<polygon points="${pl(S.pts)}" style="fill:var(--route);fill-opacity:.04"/>`;
   S.pts.forEach(p=>{const R=radOf(p);if(!R)return;const [x,y]=P(p),rp=R/pr.mpp;if(rp<3)return;o+=`<circle cx="${x}" cy="${y}" r="${rp}" style="fill:var(--route);fill-opacity:.04;stroke:var(--route);stroke-width:1.25;stroke-opacity:.55"/>`});
-  const lcol=c.legs.map(l=>hcat==='wind'&&isFinite(l.ws)?windColor(l.ws):{bad:'var(--bad)',warn:'var(--warn-mark)'}[legLvl(l)]||'var(--route)');
+  const lcol=c.legs.map(l=>hcat==='wind'&&isFinite(l.ws)?windColor(l.ws):'var(--route)');
   o+='<defs>'+lcol.map((col,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:${col}"/></marker>`).join('')+'</defs>';
   c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1],len=Math.hypot(x2-x1,y2-y1)||1,sh=Math.min(15,len/3),ex=x2-(x2-x1)/len*sh,ey=y2-(y2-y1)/len*sh,me=hid==='leg:'+i;
-    o+=`${me?`<line class="hl" x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:var(--accent);stroke-width:18;stroke-opacity:.3;stroke-linecap:round"/>`:''}<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:#fff;stroke-width:8;stroke-opacity:.9;stroke-linecap:round"/><line data-st="${legLvl(l)}" x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${lcol[i]};stroke-width:${me||hcat==='wind'?5:4}" marker-end="url(#ar${i})"/>`});
+    o+=`${me?`<line class="hl" x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:var(--accent);stroke-width:18;stroke-opacity:.3;stroke-linecap:round"/>`:''}<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:#fff;stroke-width:7;stroke-opacity:.85;stroke-linecap:round"/><line data-st="${legLvl(l)}" x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${lcol[i]};stroke-width:${me||hcat==='wind'?4.5:3.25}${isFinite(l.gs)?'':';stroke-dasharray:7 6'}" marker-end="url(#ar${i})"/>`});
   if(hcat==='air')(extra.air?.hits||[]).forEach((h,k)=>{if(!h.inside||(hid?hid!=='air:'+k:h.lvl==='info'))return;const q=h.a.poly.map(p=>P({lat:p[0],lon:p[1]})),col=h.kind==='rst'?'var(--rst)':'var(--air)';
     for(const sg of segs)for(let j=1;j<q.length;j++){const x=segX(sg,[...q[j-1],...q[j]]);if(x)o+=`<circle class="hl xpt" cx="${x[0].toFixed(1)}" cy="${x[1].toFixed(1)}" r="5.5" style="fill:#fff;stroke:${col};stroke-width:3;pointer-events:none"/>`}});
   if((S.use==='tavling'||S.use==='rekord')&&c.opt&&c.opt.pts.length>1){const o0=c.r[0],kx=111.32*Math.cos(o0.lat*R),inv=q=>({lat:o0.lat+q[1]/110.57,lon:o0.lon+q[0]/kx});o+=`<polyline points="${c.opt.pts.map(q=>P(inv(q)).map(n=>n.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4"/>`}
@@ -660,6 +660,23 @@ function status(c,hc,ac,nc){const out=[],pl=(n,a,b)=>`${n} ${n===1?a:b}`,first=(
     out.push([b?'bad':(w||stale||N.summary)?'warn':'ok','NOTAM',(b?`${b} aktiva NOTAM berör rutten`:w?`${w} aktiva NOTAM nära rutten${wu?` (varav ${wu} område med okänd position)`:''} – läs dem`:`Inga aktiva NOTAM nära rutten`)+(mi?` · ${mi} utan position (läs vid behov)`:'')+(N.builtin?' · bygger på inbäddad PIB-sammanfattning, läs in dagens PDF':'')+(out2?' · underlaget gäller inte flygdatumet':old?' · äldre än ett dygn, hämta ny PIB':''),'#notam',[b?`${b} berör rutten`:'',`${w} nära rutten`,mi?`${mi} utan position`:'',N.builtin?'inbyggd sammanfattning':'',out2?'gäller inte flygdatumet':old?'äldre än ett dygn':''].filter(Boolean).join(' · ')])}
   const uc=lastUas;if(uc){const Wz=uc.hits.filter(h=>h.lvl==='warn'),w=Wz.length;out.push([w?'warn':'ok','Drönarzoner',w?`Banan passerar ${w} aktiv(a) drönarzon(er) med drönartrafik – gäller drönare, inte skärmflyg`:'Inga aktiva drönarzoner med drönartrafik på banan (gäller drönare, inte skärmflyg)','#uas',w?`${w} på banan: ${first(Wz,h=>h.z.n)}`:'inga aktiva på banan'])}
   return out}
+// Beslutet i ord, härlett ur samma status som säkerhetsraderna: rubriken säger om banan går att flyga, ingressen varför.
+function verdict(c,sts,done,anyBad,nWarn,marg){
+  const NAME={Väder:'Vind'},OBJ={Väder:'vinden',Termik:'termiken',Luftrum:'luftrum',NOTAM:'NOTAM',Drönarzoner:'drönarzoner'},and=L=>L.length>1?L.slice(0,-1).join(', ')+' och '+L.at(-1):L[0]||'';
+  const nGo=c.legs.filter(l=>!isFinite(l.gs)).length,why=sts.filter(s=>s[0]==='bad').concat(sts.filter(s=>s[0]==='warn'),sts.filter(s=>s[0]==='none'));
+  const wm=wxWarn(c).msgs,say=s=>s[1]==='Väder'&&s[0]!=='none'&&wm.length?(wm.find(m=>m[0]===s[0])||wm[0])[1].replace(/\.$/,''):`${NAME[s[1]]||s[1]}: ${s[4].replaceAll(' · ',', ')}`;
+  const lead=[...(c.bad?[`${nGo} av ${c.legs.length} ben går inte att flyga mot vinden`]:[]),...why.map(say)].slice(0,2).map(t=>t+'.').join(' ');
+  if(!c.legs.length)return{k:'none',head:'Klart för planering',lead:'Tryck på Punkt under kartan och sedan på kartan för varje brytpunkt. Briefingen fylls i när banan har två punkter.'};
+  const b=sts.find(s=>s[0]==='bad');
+  if(b){const ww=wm.filter(m=>m[0]==='bad');
+    const head=b[1]==='Väder'?`Inte flygbart${S.date===today?' idag':''} – ${!ww.length?'prognosen gäller en annan dag':/^Byvind/.test(ww[0][1])?'för hård byvind vid marken':'för stark vind på flyghöjd'}`:
+      `Inte flygbar som ritad – ${b[1]==='Luftrum'?'rutten går in i luftrum som kräver tillstånd':'aktiva NOTAM berör rutten'}`;
+    return{k:'bad',head,lead}}
+  if(c.bad)return{k:'bad',head:'Inte flygbar som ritad – ett ben går inte mot vinden',lead};
+  if(marg<0)return{k:'bad',head:'Banan räcker inte på dagen – termiken tar slut före mål',lead:lead||'Korta banan eller börja tidigare.'};
+  if(!done)return{k:'warn',head:`Underlag saknas – ${and(sts.filter(s=>s[0]==='none').map(s=>OBJ[s[1]]))}`,lead};
+  if(nWarn)return{k:'warn',head:`Flygbart – kontrollera ${and(sts.filter(s=>s[0]==='warn').map(s=>OBJ[s[1]]))}`,lead};
+  return{k:'ok',head:'Flygbart enligt inläst underlag',lead:'Inga stopp i vind, luftrum eller NOTAM. Kontrollera ändå NOTAM och väder igen före start.'}}
 function wxWarn(c){let bad=0,warn=0;const msgs=[];if(!S.wx||S.wx.date!==S.date)return{bad,warn,msgs};const st=toMin(S.start),en=Math.min(toMin(S.end),isFinite(c.T)?st+c.T*60:Infinity)+60;
   let mx=0,mxg=0,mxc=0,where='';for(const p of S.wx.pts)p.time.forEach((t,i)=>{const h=+t.slice(11,13)*60;if(h<st-60||h>en)return;const s=p.v['wind_speed_'+S.wxLevel][i],g=p.v.wind_gusts_10m[i],cp=p.v.cape[i];
     if(s>mx){mx=s;where=`${km(p.k)} km in på rutten kl ${t.slice(11,16)}`}if(g>mxg)mxg=g;if(cp>mxc)mxc=cp});
@@ -673,7 +690,7 @@ const compass=d=>['N','NO','O','SO','S','SV','V','NV'][Math.round((((+d)%360)+36
 const windFrom=d=>`från ${Math.round(d)}°/${compass(d)}`;
 const dayTxt=d=>new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'});
 function renderDate(){const ok=/^\d{4}-\d{2}-\d{2}$/.test(S.date||''),dd=ok?(new Date(S.date+'T12:00:00')-new Date(today+'T12:00:00'))/864e5:NaN;
-  $('dateLine').textContent=(ok?dayTxt(S.date):'Inget flygdatum')+` · ${S.start||'–'}–${S.end||'–'}`;
+  $('dateLine').innerHTML=esc(ok?dayTxt(S.date):'Inget flygdatum')+`<span class="tm"> · ${esc(S.start||'–')}–${esc(S.end||'–')}</span>`;
   const w=$('dateWarn'),msg=!ok?'Inget flygdatum valt.':dd<0?`Flygdatumet ${dayTxt(S.date)} har redan varit – luftrum, NOTAM och väder kontrolleras för fel dag.`:dd>15?`Flygdatumet ligger ${Math.round(dd)} dagar fram – utanför prognosfönstret (16 dagar).`:'';
   w.hidden=!msg;if(w.dataset.msg!==msg){w.dataset.msg=msg;w.innerHTML=msg?`<span>${esc(msg)}</span> <button type="button" data-today>Idag</button>`:''}}
 function renumber(){S.pts.forEach((p,i)=>{if(p.auto||/^(WP ?\d*|Start)$/.test(p.n)){p.auto=true;p.n=i?'WP '+i:'Start'}})}
@@ -697,15 +714,17 @@ function render(){
     if(row.dataset.k!==k){row.dataset.k=k;row.className='srow '+k;row.querySelector('.chip').textContent={none:'Saknas',ok:'OK',warn:'Kolla',bad:'Stopp'}[k]}
     const de=row.querySelector('.d'),dt=sd||d;if(de.textContent!==dt)de.textContent=dt;if(!touched.has(id))row.open=k==='bad'||k==='warn'});
   document.querySelectorAll('#safe .srow').forEach(r=>{r.parentElement.hidden=!shown.has(r.dataset.sec)});
-  const nWarn=sts.filter(s=>s[0]==='warn').length,bn=$('banner');bn.className='alert'+(!done||anyBad?'':nWarn?' warn':' ok');const bt=!done?`Säkerhetskontrollen är inte klar: ${sts.filter(s=>s[0]==='none').map(s=>s[1].toLowerCase()).join(', ')} saknas.`:anyBad?'Säkerhetskontrollen har stopp-punkter – se röda rader innan du flyger rutten.':nWarn?`Inga stopp – ${nWarn} ${nWarn===1?'punkt':'punkter'} att kolla innan du flyger rutten.`:'Inläst underlag ger inga stopp-punkter. Kontrollera ändå NOTAM och väder igen före start.';if(bn.textContent!==bt)bn.textContent=bt;const vd=$('verdict'),vk=anyBad?'bad':!done||nWarn?'warn':'ok';vd.className='vbadge '+vk;vd.textContent={bad:'Stopp',warn:'Kolla',ok:'Klart'}[vk];vd.title=bt;
-  const bdot=$('briefDot');bdot.className='dot '+vk;bdot.firstChild.textContent=' – '+{bad:'stopp',warn:'kolla',ok:'klart'}[vk];
+  const nWarn=sts.filter(s=>s[0]==='warn').length,v=verdict(c,sts,done,anyBad,nWarn,marg),vk=v.k;
+  const [vm,...vr]=v.head.split(' – '),hh=esc(vm)+(vr.length?` <span class="why">– ${esc(vr.join(' – '))}</span>`:'');if($('banner').innerHTML!==hh)$('banner').innerHTML=hh;$('verdict').className='vword '+vk;$('verdict').title=v.lead;
+  $('vhead').innerHTML=hh;$('vdot').className='vdot '+vk;$('vlead').textContent=v.lead;
+  const bdot=$('briefDot');bdot.className='dot '+vk;bdot.firstChild.textContent=' – '+{bad:'stopp',warn:'kolla',ok:'klart',none:'ingen bana'}[vk];
   const need=(c.tri?c.D:c.D)/avail;
   const noLeg=c.bad||!c.legs.length,durS=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')},wMax=c.legs.reduce((a,l)=>isFinite(l.ws)&&l.ws>(a?a.ws:-1)?l:a,null);
-  $('inst').innerHTML=[['Flygtid',noLeg?'–':durS(c.T),c.bad?'ett ben går inte mot vinden':c.legs.length?'landning '+hhmm(land):''],
-    ['Krävd snittfart',isFinite(need)&&avail>0?`<span class="${need>+S.v?'neg':''}">${km(need)}</span> km/h`:'–',`skärm ${esc(S.v)} km/h`],
-    ['Termiken slutar',hhmm(en),`start ${esc(S.start||'–')}`],['Solnedgång',ss.none||hhmm(ss.min),'vid startplatsen'],
-    ['Vind (max)',wMax?`${Math.round(wMax.ws)} km/h`:'–',wMax?`från ${compass(wMax.wd)} · ${c.src==='prognos'?'prognos':'manuell'}`:''],
-    ['Marginal',noLeg?'–':`<span class="${marg>=0?'pos':'neg'}">${marg>=0?'+':'−'}${durS(Math.abs(marg)/60)}</span>`,'mot termikslut']].map(([a,b,d])=>`<div><dt>${a}</dt><dd>${b}${d?`<small>${d}</small>`:''}</dd></div>`).join('');
+  $('inst').innerHTML=[['Flygtid',noLeg?(c.bad?'går ej':'–'):durS(c.T)],['Landning',noLeg?'–':hhmm(land)],
+    ['Krävd snittfart',isFinite(need)&&avail>0?`${km(need)} av ${esc(S.v)} km/h`:'–'],
+    ['Termikfönster',`${esc(S.start||'–')}–${hhmm(en)}`],['Marginal mot termikslut',noLeg?'–':`${marg>=0?'+':'−'}${durS(Math.abs(marg)/60)}`],
+    ['Solnedgång vid start',ss.none||hhmm(ss.min)],
+    [c.src==='prognos'?'Starkaste vind, prognos':'Vind, manuell',wMax?`${Math.round(wMax.ws)} km/h ${compass(wMax.wd)}`:'–']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('stats').innerHTML=[...(c.opt?[['Optimerad distans (cylindrar)',`${km(c.opt.d)} km`]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const w=[];
   if(c.bad)w.push(['bad','Minst ett ben går inte att flyga mot vinden med vald snittfart.']);
@@ -726,6 +745,8 @@ function render(){
     (c.legs.length?c.legs.map((l,i)=>`<tr data-hl="leg:${i}" tabindex="0" class="${HL==='leg:'+i?'hl':''}"><td>${i+1}. ${esc(l.a.n)} → ${esc(l.b.n)}</td><td class="n">${km(l.d)} km${l.vias.length?`<br><span class="note">flygs ${km(l.df)} km via ${l.vias.length} termik</span>`:''}</td><td class="n">${Math.round(l.c)}°</td><td class="n">${windFrom(l.wd)} ${Math.round(l.ws)} km/h</td><td class="n ${l.tw>=0?'pos':'neg'}">${l.tw>=0?'+':'−'}${km(Math.abs(l.tw),0)} km/h</td><td class="n">${isFinite(l.gs)?km(l.gs,0)+' km/h':'går ej'}</td><td class="n">${isFinite(l.t)?dur(l.t):'–'}</td><td class="n">${isFinite(l.cum)?hhmm(st+l.cum*60):'–'}</td></tr>`).join(''):`<tr><td colspan="8" class="note">Inga ben ännu.</td></tr>`)+'</tbody>';
   $('legNote').textContent=c.src==='prognos'?`Vinden per ben är Open-Meteos prognos på ${$('wxLevel').selectedOptions[0].textContent} vid beräknad passertid i benets mitt.`:'Vinden per ben är den manuella vinden tills en prognos har hämtats.';
   renderTrack();renderWxTable(c);renderHot(hc);renderAir(ac);renderNot(nc);renderUas(uc);renderRec(recs,home);renderSrc();
+  // Bara den viktigaste varningen får mallens varningsruta; övriga står som vanliga listrader.
+  document.querySelectorAll('.danger').forEach(e=>e.classList.remove('danger'));const top=document.querySelector('#safe>li:not([hidden]) :is(.warns li.bad,.item.bad)')||document.querySelector('#warns li.bad');if(top)top.classList.add('danger');
   const wc=windyCenter();$('windyLink').href=`https://www.windy.com/?${wc.lat.toFixed(3)},${wc.lon.toFixed(3)},${wc.z}`;if(S.mapMode==='windy')setWindy();
   $('wps').innerHTML=`<thead><tr><th>#</th><th>Namn</th><th>Lat</th><th>Lon</th><th>Höjd (m)</th><th>Radie (m)</th><th>Egenskaper</th><th><span class="sr-only">Åtgärd</span></th></tr></thead><tbody>`+
     S.pts.map((p,i)=>`<tr data-hl="pt:${i}"><td>${i?i:'Start'}</td><td><input data-k="n" data-i="${i}" value="${esc(p.n)}" aria-label="Namn"></td><td><input data-k="lat" data-i="${i}" value="${p.lat.toFixed(5)}" inputmode="decimal" aria-label="Latitud"></td><td><input data-k="lon" data-i="${i}" value="${p.lon.toFixed(5)}" inputmode="decimal" aria-label="Longitud"></td><td><input data-k="alt" data-i="${i}" value="${esc(p.alt??'')}" inputmode="numeric" aria-label="Höjd"></td><td><input data-k="r" data-i="${i}" value="${p.r??''}" placeholder="${S.defR}" inputmode="numeric" aria-label="Radie i meter" style="${S.use==='rekord'&&radOf(p)>4000?'border-color:var(--bad)':''}"></td><td class="note">${[p.tri?'FAI-triangel':'',p.lock?'låst mot termik':''].filter(Boolean).join(', ')||'–'}</td><td class="act"><button type="button" data-menu="${i}">Meny</button></td></tr>`).join('')+'</tbody>';
