@@ -499,7 +499,7 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
   c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1];o+=`<line data-leg="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:#000;stroke-opacity:0;stroke-width:${COARSE?28:20};cursor:grab;pointer-events:stroke"><title>Dra för att lägga in en ny punkt</title></line>`});
   const R0=(+S.snapR||1)*1000/pr.mpp;S.pts.forEach((p,i)=>{if(i&&!p.lock){const [x,y]=P(p);o+=`<circle cx="${x}" cy="${y}" r="${R0}" style="fill:none;stroke:var(--therm);stroke-width:1.5;stroke-opacity:.85;stroke-dasharray:3 4;pointer-events:none"/>`}});
   o+=`<g class="lay L-wind${hcat==='wind'?' hl':''}" style="pointer-events:none">`;
-  for(const a of wa){o+=arrow(a.cx,a.cy,a.a.dir,a.a.spd);if(a.r)o+=`<text x="${a.r[0]+2}" y="${a.r[1]+11}" class="lbl num sm" style="fill:var(--ink)">${a.t}</text>`}
+  for(const a of wa){o+=arrow(a.cx,a.cy,a.a.dir,a.a.spd);if(a.r)o+=`<text x="${a.r[0]+2}" y="${a.r[1]+11}" class="lbl num sm${a.a.spd>22?' strong':''}" style="fill:${a.a.spd>22?'var(--bad)':'var(--ink)'}">${a.t}</text>`}
   o+='</g><g style="pointer-events:none">';
   for(const x of legL)o+=`<text x="${x.r[0]+3}" y="${x.r[1]+12.5}" class="lbl num${x.lv==='ok'?'':' st-'+x.lv}">${x.t}</text>`;
   if(c.tm)o+=`<g id="tmark"><circle cx="${c.tm[0]}" cy="${c.tm[1]}" r="13" style="fill:none;stroke:var(--warn-mark);stroke-width:3.5"/></g><text x="${tmL[0]+2}" y="${tmL[1]+12.5}" class="lbl" style="fill:var(--warn)">termiken slut</text>`;
