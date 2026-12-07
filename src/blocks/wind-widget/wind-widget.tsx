@@ -124,10 +124,10 @@ const WindWidget: React.FC = () => {
   const sourceLinks = (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm" style={{ color: "var(--slate-3, #45556c)" }}>
       <a href="https://meac.se/sub_2/hummeln/wind.asp" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">MEAC</a>
-      <a href="https://www.windguru.cz/" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Windguru</a>
-      <a href="https://www.yr.no/nb/detaljer/tabell/2-2720396" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Yr.no</a>
-      <a href="https://www.smhi.se/vader/prognoser-och-varningar" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">SMHI</a>
-      <a href="https://xcmeteo.com/" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">XCMeteo</a>
+      <a href="https://www.windguru.cz/533632" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Windguru</a>
+      <a href="https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/2-2725406/Sverige/J%C3%A4mtlands%20l%C3%A4n/%C3%85re%20Municipality/%C3%85reskutan" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">Yr.no</a>
+      <a href="https://www.smhi.se/vader/prognoser-och-varningar/vaderprognos/q/%C3%85reskutan/%C3%85re/2725406" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">SMHI</a>
+      <a href="https://xcmeteo.com/?p=13.092x63.431" target="_blank" rel="noopener noreferrer" className="link-sweep hover:text-[var(--accent,#3774a3)] transition-colors">XCMeteo</a>
     </div>
   );
 
