@@ -747,18 +747,19 @@ $('add').onclick=()=>{const b=$('addHow').value==='b',A=parseC($('aA').value),B=
 // kartinteraktion: panorera, zooma, klicka, dra punkt
 const ptrs=new Map();let g=null;
 const pt=e=>{const r=fig.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let panRaf=0;
+const pinchStyle=(tf,orig)=>[$('tBase'),$('tKk7'),svg].forEach(el=>{el.style.transform=tf;el.style.transformOrigin=orig});
 const panFrame=()=>{panRaf=0;if(!g||g.mode!=='pan')return;const c=wll(g.c0[0]-g.dx,g.c0[1]-g.dy,V.z);V.lat=c.lat;V.lon=c.lon;drawTiles();svg.style.transform=`translate(${g.dx-g.ox}px,${g.dy-g.oy}px)`;if(menuIdx!=null){const m=$('menu');m.style.transform=svg.style.transform}
   if(performance.now()-g.lastFull>160&&g.full!==false){g.lastFull=performance.now();svg.style.transform='';$('menu').style.transform='';g.ox=g.dx;g.oy=g.dy;drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}};
 svg.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();svg.setPointerCapture(e.pointerId);const xy=pt(e);ptrs.set(e.pointerId,xy);
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];g={mode:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1])};return}
+  if(ptrs.size===2){if(g?.mode==='pan'){cancelAnimationFrame(panRaf);panRaf=0;svg.style.transform='';$('menu').style.transform='';redraw()}const [a,b]=[...ptrs.values()];g={mode:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m0:[(a[0]+b[0])/2,(a[1]+b[1])/2],k:1,t:[0,0]};return}
   const m=e.button===0?e.target.closest('[data-i]'):null,lg=e.button===0&&!m?e.target.closest('[data-leg]'):null,[cx,cy]=wpx(V.lat,V.lon,V.z);g={mode:m?'pt':lg?'ins':'pan',i:m?+m.dataset.i:null,leg:lg?+lg.dataset.leg:null,xy0:xy,c0:[cx,cy],moved:false,snapped:false,btn:e.button,dx:0,dy:0,ox:0,oy:0,lastFull:performance.now()}});
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!g)return;const xy=pt(e);ptrs.set(e.pointerId,xy);
-  if(g.mode==='pinch'&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(d/g.d0>1.5){zoomAt(1,mx,my);g.d0=d}else if(d/g.d0<0.66){zoomAt(-1,mx,my);g.d0=d}return}
+  if(g.mode==='pinch'){if(ptrs.size===2&&!g.done){const [a,b]=[...ptrs.values()];g.k=Math.max(1/16,Math.min(16,Math.hypot(a[0]-b[0],a[1]-b[1])/g.d0));g.t=[(a[0]+b[0])/2-g.m0[0],(a[1]+b[1])/2-g.m0[1]];pinchStyle(`translate(${g.t[0]}px,${g.t[1]}px) scale(${g.k})`,`${g.m0[0]}px ${g.m0[1]}px`)}return}
   const dx=xy[0]-g.xy0[0],dy=xy[1]-g.xy0[1];if(Math.hypot(dx,dy)>5)g.moved=true;if(!g.moved)return;
   if(g.mode==='pan'){svg.classList.add('panning');g.dx=dx;g.dy=dy;if(!panRaf)panRaf=requestAnimationFrame(panFrame)}
   else if(g.mode==='ins'){snap();g.snapped=true;const p=proj().inv(xy[0],xy[1]),at=g.leg+1;S.pts.splice(at,0,{n:'WP',lat:p.lat,lon:p.lon,alt:'',auto:true});renumber();if(menuIdx!=null){menuIdx=null;$('menu').hidden=true}g.mode='pt';g.i=at;g.inserted=true;svg.classList.add('panning');lastC=calc();lastC.tm=null;drawOverlay(lastC,lastExtra)}
   else if(g.mode==='pt'){if(!g.snapped){snap();g.snapped=true}const p=proj().inv(xy[0],xy[1]);Object.assign(S.pts[g.i],{lat:p.lat,lon:p.lon,alt:''});lastC=calc();lastC.tm=null;drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}});
-const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!g)return;if(g.mode==='pinch'){if(!ptrs.size)g=null;return}
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!g)return;if(g.mode==='pinch'){if(!g.done){g.done=true;pinchStyle('','');const [cx,cy]=wpx(V.lat,V.lon,V.z),c=wll(cx-g.t[0],cy-g.t[1],V.z);Object.assign(V,{lat:c.lat,lon:c.lon});const dz=Math.round(Math.log2(g.k));if(dz)zoomAt(dz,g.m0[0]+g.t[0],g.m0[1]+g.t[1]);else redraw();save()}if(!ptrs.size)g=null;return}
   const G=g;g=null;svg.classList.remove('panning');if(G.mode==='ins')return;if(G.mode==='pt'){if(G.moved){render();fillAlt();if(G.inserted)note(`Ny punkt ${G.i} inlagd mellan ${G.i-1||'start'} och ${G.i+1<=S.pts.length-1?G.i+1:(S.closed?'start':'slutet')} – rutten är omnumrerad.`)}else openMenu(G.i);return}
   if(G.mode==='pan'){cancelAnimationFrame(panRaf);panRaf=0;svg.classList.remove('panning');svg.style.transform='';$('menu').style.transform='';if(G.moved){const c=wll(G.c0[0]-G.dx,G.c0[1]-G.dy,V.z);V.lat=c.lat;V.lon=c.lon;redraw();save();return}}
   if(G.btn!==0)return;
@@ -767,7 +768,10 @@ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!g)ret
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('contextmenu',e=>e.preventDefault());svg.addEventListener('auxclick',e=>e.preventDefault());
 fig.addEventListener('keydown',e=>{if(e.target!==fig)return;const st=120,k={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
   if(k){e.preventDefault();const [cx,cy]=wpx(V.lat,V.lon,V.z),c=wll(cx+k[0],cy+k[1],V.z);V.lat=c.lat;V.lon=c.lon;redraw();save()}else if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(1)}else if(e.key==='-'){e.preventDefault();zoomAt(-1)}});
-svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pt(e);zoomAt(e.deltaY<0?1:-1,x,y)},{passive:false});
+let wAcc=0,wT=0,wLock=0;
+svg.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wT>300)wAcc=0;wT=now;if(now<wLock)return;
+  wAcc+=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?400:1)*(e.ctrlKey?5:1);if(Math.abs(wAcc)<100)return;
+  const [x,y]=pt(e);zoomAt(wAcc<0?1:-1,x,y);wAcc=0;wLock=now+150},{passive:false});
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{impRoute(await f.text());S.pts.forEach(p=>{if(p.alt==null)p.alt=''});fitRoute();render();fillAlt();$('dlMsg').textContent=`Läste in ${S.pts.length} punkter från ${f.name}.`}catch(err){$('dlMsg').textContent='Kunde inte läsa filen: '+err.message}e.target.value=''};
 $('hotFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=parseWpts(await f.text());if(!p.length)throw new Error('inga punkter');S.hot=mkHot(p,f.name);render()}catch(err){$('hotRes').innerHTML=`<div class="item bad">Kunde inte läsa termikfilen: ${esc(err.message)}</div>`}e.target.value=''};
 $('hotRes').addEventListener('click',e=>{const b=e.target.closest('[data-snap]');if(!b)return;const r=hotCheck().res[+b.dataset.snap];snap();Object.assign(S.pts[r.i],{lat:r.h.lat,lon:r.h.lon,alt:''});render();fillAlt()});
