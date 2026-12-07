@@ -426,7 +426,9 @@ function recCheck(c){const list=REC[S.recCls]||[],n=S.pts.length,tri=!!c.fai,oar
   return list.map(r=>{const v=val[r.k];return Object.assign({},r,{mine:v,pct:v==null?null:v/r.v})}).sort((a,b)=>(b.pct??-1)-(a.pct??-1))}
 
 /* ---------- karta (Web Mercator, egna tiles) ---------- */
-const BASES={esri:{n:'Topografisk (Esri)',u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:18,a:'Karta © Esri och bidragsgivare'},
+// Standard är Esris topokarta dämpad med CSS-filter (klassen .calm) så att bana, vind och termik syns först; samma tiles i full färg som Färgkarta.
+const BASES={esri:{n:'Topografisk, dämpad (Esri)',u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:18,a:'Karta © Esri och bidragsgivare',calm:true},
+ esriColor:{n:'Färgkarta (Esri)',u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:18,a:'Karta © Esri och bidragsgivare'},
  otm:{n:'OpenTopoMap',u:'https://tile.opentopomap.org/{z}/{x}/{y}.png',max:17,a:'© OpenStreetMap-bidragsgivare, SRTM · OpenTopoMap (CC-BY-SA)'},
  osm:{n:'OpenStreetMap',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,a:'© OpenStreetMap-bidragsgivare'}};
 const KK7SRC=encodeURIComponent(location.hostname||'xc-planerare');
@@ -447,60 +449,104 @@ function tiles(el,cache,tpl,maxN,tms,op,tag){const v=vp(),tz=Math.min(v.z,maxN),
   for(const [k,im] of cache)if(!keep.has(k)){im.remove();cache.delete(k)}el.style.opacity=op}
 function mapErr(){const m=[];if(tErr.b>3)m.push('Bakgrundskartan laddas inte – är datorn ansluten till internet? Prova en annan bakgrundskarta.');
   if(tErr.k>3&&S.kk7)m.push('kk7-lagret laddas inte. kk7 kräver att sidan skickar en avsändaradress; om filen öppnas direkt från disken kan det blockeras. Öppna då filen via en lokal webbserver, t.ex. "python3 -m http.server" i mappen.');$('mapErr').textContent=m.join(' ')}
-function drawTiles(){const b=BASES[S.base]||BASES.esri;tiles($('tBase'),tCache.b,b.u,b.max,false,1,'b');
+function drawTiles(){const b=BASES[S.base]||BASES.esri;$('tBase').classList.toggle('calm',!!b.calm);tiles($('tBase'),tCache.b,b.u,b.max,false,1,'b');
   tiles($('tKk7'),tCache.k,S.kk7?`https://thermal.kk7.ch/tiles/${S.kk7}/{z}/{x}/{y}.png?src=${KK7SRC}`:'',S.kk7==='skyways_all_all'?13:12,true,+S.kk7op,'k');
   $('attr').innerHTML=esc(b.a)+(S.kk7?' · Termik: <a href="https://thermal.kk7.ch/" target="_blank" rel="noopener">thermal.kk7.ch</a> CC BY-NC-SA':'')}
-function fitRoute(){const p=S.pts;if(!p.length)return;const W=fig.clientWidth||800,H=fig.clientHeight||500;let la0=90,la1=-90,lo0=180,lo1=-180;for(const q of p){la0=Math.min(la0,q.lat);la1=Math.max(la1,q.lat);lo0=Math.min(lo0,q.lon);lo1=Math.max(lo1,q.lon)}
-  let z=15;for(;z>3;z--){const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z);if(b[0]-a[0]<W-120&&b[1]-a[1]<H-120)break}
-  const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z),c=wll((a[0]+b[0])/2,(a[1]+b[1])/2,z);Object.assign(V,{lat:c.lat,lon:c.lon,z,fit:false})}
+function fitRoute(){const p=S.pts;if(!p.length)return;const W=fig.clientWidth||800,H=fig.clientHeight||500,PX=60,PT=70,PB=SHEET.matches?100:110;let la0=90,la1=-90,lo0=180,lo1=-180;for(const q of p){la0=Math.min(la0,q.lat);la1=Math.max(la1,q.lat);lo0=Math.min(lo0,q.lon);lo1=Math.max(lo1,q.lon)}
+  let z=15;for(;z>3;z--){const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z);if(b[0]-a[0]<W-PX&&b[1]-a[1]<H-PT-PB)break}
+  const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z),c=wll((a[0]+b[0])/2,(a[1]+b[1])/2+(PB-PT)/2,z);Object.assign(V,{lat:c.lat,lon:c.lon,z,fit:false})}
 function zoomAt(dz,mx,my){const z2=Math.max(4,Math.min(17,V.z+dz));if(z2===V.z)return;const pr=proj();mx??=pr.W/2;my??=pr.H/2;const ll=pr.inv(mx,my),[px,py]=wpx(ll.lat,ll.lon,z2),c=wll(px-(mx-pr.W/2),py-(my-pr.H/2),z2);Object.assign(V,{lat:c.lat,lon:c.lon,z:z2});redraw()}
 
-const WGREEN='var(--wind)',arrowLen=s=>Math.max(12,Math.min(80,8+s*1.8));
-const arrow=(x,y,dir,spd)=>{const L=arrowLen(spd),h=Math.min(9,4+L/10);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})"><line y1="${L/2}" y2="${-L/2+h}" style="stroke:#fff;stroke-width:6.5;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><line y1="${L/2}" y2="${-L/2+h}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-2}L${h} ${-L/2+h+1}z" style="fill:${WGREEN}"/></g>`};
+// Vindstyrka som färgskala, inspirerad av Windy men mörkad för vår ljusa karta.
+// Brytpunkterna (km/h) är valda för skärmflyg: blått/grönt flygbart, gult–orange gränsfall, rött och lila för starkt.
+const WIND_RAMP=[[0,[59,111,182]],[8,[42,157,143]],[14,[63,154,58]],[20,[184,144,31]],[25,[224,123,36]],[30,[209,52,47]],[40,[156,45,143]],[55,[91,42,134]]];
+const windRgb=s=>{const r=WIND_RAMP;if(!(s>r[0][0]))return r[0][1];for(let i=1;i<r.length;i++)if(s<=r[i][0]){const [a,ca]=r[i-1],[b,cb]=r[i],t=(s-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t))}return r[r.length-1][1]};
+const windColor=s=>`rgb(${windRgb(s).join(',')})`;
+const arrowLen=()=>36;
+const arrowSvg=(L,col)=>{const h=5.5,shaft=`M0 ${L/2}L0 ${-L/2+h}`,head=`M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z`;
+  return `<path d="${shaft}" style="fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round"/><path d="${head}" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><path d="${shaft}" style="fill:none;stroke:${col};stroke-width:3;stroke-linecap:round"/><path d="${head}" style="fill:${col}"/>`};
+const arrow=(x,y,dir,spd)=>`<g class="wa" data-spd="${Math.round(spd)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})">${arrowSvg(arrowLen(spd),windColor(spd))}</g>`;
+const tmc=document.createElement('canvas').getContext('2d'),tw=(t,f)=>{tmc.font=f;return tmc.measureText(t).width};
+const F_LBL="600 13px 'Karla Variable',sans-serif",F_NUM="600 12.5px 'JetBrains Mono Variable',monospace",F_SM="600 11px 'JetBrains Mono Variable',monospace";
+const ovl=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
+const segRect=([x1,y1,x2,y2],r)=>{let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;for(const [p,q] of [[-dx,x1-r[0]],[dx,r[0]+r[2]-x1],[-dy,y1-r[1]],[dy,r[1]+r[3]-y1]]){if(!p){if(q<0)return false}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return true};
+const psd=(px,py,[x1,y1,x2,y2])=>segD([px,py],[x1,y1],[x2,y2]);
+const segSeg=(a,b)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])),A=[a[0],a[1]],B=[a[2],a[3]],C=[b[0],b[1]],D=[b[2],b[3]];
+  if(o(A,B,C)!==o(A,B,D)&&o(C,D,A)!==o(C,D,B))return 0;return Math.min(psd(a[0],a[1],b),psd(a[2],a[3],b),psd(b[0],b[1],a),psd(b[2],b[3],a))};
 let lastC=null,lastExtra={},lastUas=null,lastSug=[];
-function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const inView=([x,y],m=40)=>x>-m&&x<W+m&&y>-m&&y<H+m,busy=[];
-  const pl=pts=>pts.map(p=>P(p).map(n=>n.toFixed(1)).join(',')).join(' ');let o='<defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--route)"/></marker></defs>';
+function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const inView=([x,y],m=40)=>x>-m&&x<W+m&&y>-m&&y<H+m;
+  const pl=pts=>pts.map(p=>P(p).map(n=>n.toFixed(1)).join(',')).join(' ');
+  let o='<defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--route)"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" style="stroke:var(--notam);stroke-width:1.6;stroke-opacity:.5"/></pattern></defs>';
   if(airData()){const v=proj(),tl=v.inv(0,0),br=v.inv(W,H),rel=new Set((extra.air?.hits||[]).map(h=>h.a));let k=0;
     for(const a of airData().list){const b=a.bb;if(b[0]>tl.lat||b[1]<br.lat||b[2]>br.lon||b[3]<tl.lon)continue;if(++k>400)break;const kind=airKind(a),col=kind==='rst'?'var(--rst)':kind==='ctl'?'var(--air)':'var(--air-other)',hit=rel.has(a);
-      const lo=altM(a.lo),under=lo.m>+S.maxAlt;o+=`<polygon points="${pl(a.poly.map(p=>({lat:p[0],lon:p[1]})))}" style="fill:${col};fill-opacity:${hit?(under?0.05:0.14):0.04};stroke:${col};stroke-width:${hit?2.5:1.2};${under?'stroke-dasharray:6 4':''}"/>`}}
+      const lo=altM(a.lo),under=lo.m>+S.maxAlt,line=kind==='ctl'?`stroke-width:${hit?2.25:1.5};stroke-linecap:round;stroke-dasharray:${under?'6 4':'.5 4'}`:`stroke-width:${hit?2.25:kind==='rst'?1.25:1};${under?'stroke-dasharray:6 4':''}`;
+      o+=`<polygon points="${pl(a.poly.map(p=>({lat:p[0],lon:p[1]})))}" style="fill:${col};fill-opacity:${hit?(under?0.04:0.1):0.03};stroke:${col};${line}"/>`}}
   if(uasData()){const v=proj(),tl=v.inv(0,0),br=v.inv(W,H),rel=new Map((extra.uas?.hits||[]).map(h=>[h.z,h]));
     for(const z of uasData().zones){const q=z.c||z.poly[0];if(q[0]>tl.lat+0.3||q[0]<br.lat-0.3||q[1]<tl.lon-0.6||q[1]>br.lon+0.6)continue;const h=rel.get(z),on=uasActive(z).on;
-      o+=`<polygon points="${pl(uasPoly(z).map(p=>({lat:p[0],lon:p[1]})))}" style="fill:var(--uas);fill-opacity:${on?(h?0.18:0.08):0.03};stroke:var(--uas);stroke-width:${h?2:1.2};stroke-dasharray:2 3"/>`}}
-  if(extra.not)for(const n of extra.not.items.filter(n=>n.active&&n.shape&&!n.shape.ad&&n.lvl!=='far')){if(n.shape.polys)n.shape.polys.forEach(P0=>{o+=`<polygon points="${pl(P0)}" style="fill:var(--notam);fill-opacity:.08;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`});else if(n.shape.poly)o+=`<polygon points="${pl(n.shape.poly)}" style="fill:var(--notam);fill-opacity:.12;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`;
-    else{const [x,y]=P(n.shape.c);o+=`<circle cx="${x}" cy="${y}" r="${Math.max(4,n.shape.r*1000/pr.mpp)}" style="fill:var(--notam);fill-opacity:.12;stroke:var(--notam);stroke-width:2;stroke-dasharray:4 3"/>`}}
-  if(S.hot)for(const h of hotPts()){const q=P(h);if(inView(q,10)){o+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${h.prob!=null?4+h.prob/16:5}" style="fill:var(--therm);fill-opacity:.85;stroke:#fff;stroke-width:1.5"/>`;if(h.prob!=null&&proj().z>=11)o+=`<text x="${q[0]+9}" y="${q[1]+4}" class="lbl num" style="font-size:11px">${h.prob}%</text>`}}
+      o+=`<polygon points="${pl(uasPoly(z).map(p=>({lat:p[0],lon:p[1]})))}" style="fill:var(--uas);fill-opacity:${on?(h?0.12:0.05):0.02};stroke:var(--uas);stroke-width:${h?1.75:1};stroke-dasharray:4 3"/>`}}
+  const NS='fill:url(#hatch);stroke:var(--notam);stroke-width:1.75;stroke-dasharray:5 3';
+  if(extra.not)for(const n of extra.not.items.filter(n=>n.active&&n.shape&&!n.shape.ad&&n.lvl!=='far')){if(n.shape.polys)n.shape.polys.forEach(P0=>{o+=`<polygon points="${pl(P0)}" style="${NS}"/>`});else if(n.shape.poly)o+=`<polygon points="${pl(n.shape.poly)}" style="${NS}"/>`;
+    else{const [x,y]=P(n.shape.c);o+=`<circle cx="${x}" cy="${y}" r="${Math.max(4,n.shape.r*1000/pr.mpp)}" style="${NS}"/>`}}
+  // Etiketter placeras efter en enkel kollisionskontroll: punktnamn först, sedan benens km, termikens procent och sist vindpilarna.
+  const pp=c.r.map(P),segs=[],aseg=[],busy=[[0,0,W,58]];for(let i=1;i<pp.length;i++)segs.push([...pp[i-1],...pp[i]]);
+  const free=r=>r[0]>=4&&r[1]>=4&&r[0]+r[2]<=W-4&&r[1]+r[3]<=H-4&&!busy.some(b=>ovl(r,b))&&!segs.some(s=>segRect(s,[r[0]-2,r[1]-2,r[2]+4,r[3]+4]))&&!aseg.some(s=>segRect(s,r));
+  const cx0=pp.reduce((s,q)=>s+q[0],0)/(pp.length||1),cy0=pp.reduce((s,q)=>s+q[1],0)/(pp.length||1);
+  const hp=S.hot?hotPts().map(h=>({h,q:P(h),r:h.prob!=null?4+h.prob/16:5})).filter(x=>inView(x.q,10)):[];
+  for(const x of hp)busy.push([x.q[0]-x.r,x.q[1]-x.r,2*x.r,2*x.r]);
+  const names=S.pts.map((p,i)=>{const [x,y]=P(p),t=p.n+(p.lock?' · låst':'');busy.push([x-16,y-16,32,32]);return{x,y,t,w:tw(t,F_LBL)+4}});
+  for(const n of names){const c6=[[n.x+15,n.y-25],[n.x+15,n.y+9],[n.x-15-n.w,n.y-25],[n.x-15-n.w,n.y+9],[n.x-n.w/2,n.y-36],[n.x-n.w/2,n.y+20]],pick=c6.find(([x,y])=>free([x,y,n.w,16]))||c6[0];n.r=[pick[0],pick[1],n.w,16];busy.push(n.r)}
+  let tmL=null;if(c.tm){const [x,y]=c.tm,w=tw('termiken slut',F_LBL)+4;busy.push([x-16,y-16,32,32]);tmL=[[x+17,y+6],[x-17-w,y+6],[x+17,y-22],[x-17-w,y-22],[x-w/2,y+18],[x-w/2,y-34]].map(([a,b])=>[a,b,w,16]).find(free)||[x+17,y+6,w,16];busy.push(tmL)}
+  const legL=[];c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1],len=Math.hypot(x2-x1,y2-y1);if(len<70)return;const t=km(l.d)+' km',w=tw(t,F_NUM)+6,h=16;let nx=-(y2-y1)/len,ny=(x2-x1)/len;
+    if((x1+x2)/2*nx+(y1+y2)/2*ny<cx0*nx+cy0*ny){nx=-nx;ny=-ny}const off=(Math.abs(nx)*w+Math.abs(ny)*h)/2+7;
+    for(const f of [.5,.4,.6,.3,.7])for(const sd of [1,-1]){const px=x1+(x2-x1)*f+nx*sd*off,py=y1+(y2-y1)*f+ny*sd*off,r=[px-w/2,py-h/2,w,h];if(free(r)){busy.push(r);legL.push({t,r});return}}});
+  const hotL=[];if(proj().z>=11)for(const x of hp){if(x.h.prob==null)continue;const t=x.h.prob+'%',w=tw(t,F_SM)+4,q=x.q;
+    const r=[[q[0]+x.r+3,q[1]-7],[q[0]-x.r-3-w,q[1]-7],[q[0]-w/2,q[1]-x.r-17]].map(([a,b])=>[a,b,w,14]).find(free);if(r){busy.push(r);hotL.push({t,r})}}
+  const wa=[],minD=W<600?50:64;
+  for(const a of extra.wxArrows||[]){const q=P(a);if(!inView(q,0))continue;const L=arrowLen(a.spd),th=((a.dir+180)%360)*R,ux=Math.sin(th),uy=-Math.cos(th);
+    let best=null,bd=1e9;for(const s of segs){const d=psd(q[0],q[1],s);if(d<bd){bd=d;best=s}}let nx=0,ny=-1;
+    if(best){const dx=best[2]-best[0],dy=best[3]-best[1],ll=Math.hypot(dx,dy)||1;nx=-dy/ll;ny=dx/ll;if(q[0]*nx+q[1]*ny>cx0*nx+cy0*ny){nx=-nx;ny=-ny}}
+    const ext=Math.abs(ux*nx+uy*ny)*L/2+Math.abs(uy*nx-ux*ny)*7;let got=null;
+    for(const off of [ext+12,ext+26,ext+42]){for(const sd of [1,-1]){const cx=q[0]+nx*sd*off,cy=q[1]+ny*sd*off;if(wa.some(d=>Math.hypot(d.cx-cx,d.cy-cy)<minD))continue;
+      const s=[cx-ux*L/2,cy-uy*L/2,cx+ux*(L/2+2),cy+uy*(L/2+2)],bb=[Math.min(s[0],s[2])-6,Math.min(s[1],s[3])-6,Math.abs(s[2]-s[0])+12,Math.abs(s[3]-s[1])+12];
+      if(bb[0]<0||bb[1]<0||bb[0]+bb[2]>W||bb[1]+bb[3]>H)continue;if(busy.some(b=>segRect(s,[b[0]-5,b[1]-5,b[2]+10,b[3]+10])))continue;if(segs.some(g=>segSeg(s,g)<10)||aseg.some(g=>segSeg(s,g)<8))continue;
+      got={cx,cy,s,a};break}if(got)break}
+    if(!got)continue;aseg.push(got.s);
+    const t=String(Math.round(a.spd)),w=tw(t,F_SM)+4,px=-uy,py=ux,da=L/2+(Math.abs(ux)*w+Math.abs(uy)*14)/2+3,dp=(Math.abs(px)*w+Math.abs(py)*14)/2+5,cand=[[got.cx-ux*da,got.cy-uy*da],[got.cx+px*dp,got.cy+py*dp],[got.cx-px*dp,got.cy-py*dp]];
+    const r=cand.map(([x,y])=>[x-w/2,y-7,w,14]).find(free);if(r)busy.push(r);wa.push(Object.assign(got,{t,r}))}
+  for(const x of hp)o+=`<circle cx="${x.q[0].toFixed(1)}" cy="${x.q[1].toFixed(1)}" r="${x.r}" style="fill:var(--therm);stroke:#fff;stroke-width:1.5"/>`;
+  for(const x of hotL)o+=`<text x="${x.r[0]+2}" y="${x.r[1]+11}" class="lbl num sm">${x.t}</text>`;
   if(S.track){const TP=S.track.pts,st=Math.max(1,Math.ceil(TP.length/1500));let s='';for(let i=0;i<TP.length;i+=st){const q=P({lat:TP[i][0],lon:TP[i][1]});s+=q[0].toFixed(1)+','+q[1].toFixed(1)+' '}const e=P({lat:TP.at(-1)[0],lon:TP.at(-1)[1]}),b0=P({lat:TP[0][0],lon:TP[0][1]});
-    o+=`<polyline points="${s}" style="fill:none;stroke:#fff;stroke-width:5;opacity:.8"/><polyline points="${s}" style="fill:none;stroke:var(--track);stroke-width:2.5"/><circle cx="${b0[0]}" cy="${b0[1]}" r="6" style="fill:var(--track);stroke:#fff;stroke-width:2"/><rect x="${e[0]-6}" y="${e[1]-6}" width="12" height="12" style="fill:var(--track);stroke:#fff;stroke-width:2"/>`}
-  if(c.legs.some(l=>l.vias.length)){const fp=flownPath(c);o+=`<polyline points="${pl(fp)}" style="fill:none;stroke:var(--therm);stroke-width:3;stroke-dasharray:7 5"/>`}
-  for(const s of (lastSug||[])){const q=P(s.h);if(inView(q))o+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" style="fill:none;stroke:${s.block?'var(--bad)':'var(--therm)'};stroke-width:3"/>`}
-  for(const v of S.via){const q=P(v);if(inView(q))o+=`<circle cx="${q[0]}" cy="${q[1]}" r="7" style="fill:var(--therm);stroke:#fff;stroke-width:2"/>`}
-  const pp=c.r.map(P);
-  if(c.tri)o+=`<polygon points="${pl(c.tri.pts)}" style="fill:var(--route);fill-opacity:.1;stroke:var(--route);stroke-width:2;stroke-dasharray:8 5"/>`;
-  else if(S.closed&&S.pts.length>=3)o+=`<polygon points="${pl(S.pts)}" style="fill:var(--route);fill-opacity:.08"/>`;
-  c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1],len=Math.hypot(x2-x1,y2-y1)||1,sh=Math.min(14,len/3),ex=x2-(x2-x1)/len*sh,ey=y2-(y2-y1)/len*sh;
-    o+=`<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:#fff;stroke-width:6;opacity:.7"/><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:var(--route);stroke-width:3.5" marker-end="url(#ar)"/>`;
-    if(len>90){const t=km(l.d)+' km';busy.push([(x1+x2)/2-t.length*4.2,(y1+y2)/2-23,t.length*8.4,17]);o+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-10}" text-anchor="middle" class="lbl num" style="font-weight:700">${t}</text>`}});
-  S.pts.forEach(p=>{const R=radOf(p);if(!R)return;const [x,y]=P(p),rp=R/pr.mpp;if(rp<3)return;o+=`<circle cx="${x}" cy="${y}" r="${rp}" style="fill:var(--route);fill-opacity:.06;stroke:var(--route);stroke-width:1.5;stroke-opacity:.8"/>`});
-  if((S.use==='tavling'||S.use==='rekord')&&c.opt&&c.opt.pts.length>1){const o0=c.r[0],xy0=mkXY(o0.lat,o0.lon),kx=111.32*Math.cos(o0.lat*R),inv=q=>({lat:o0.lat+q[1]/110.57,lon:o0.lon+q[0]/kx});o+=`<polyline points="${c.opt.pts.map(q=>P(inv(q)).map(n=>n.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4"/>`}
-  c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1];o+=`<line data-leg="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:#000;stroke-opacity:0;stroke-width:20;cursor:grab;pointer-events:stroke"><title>Dra för att lägga in en ny punkt</title></line>`});
-  const R0=(+S.snapR||1)*1000/pr.mpp;S.pts.forEach((p,i)=>{if(i&&!p.lock){const [x,y]=P(p);o+=`<circle cx="${x}" cy="${y}" r="${R0}" style="fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:4 4"/>`}});
-  // Vindsiffrorna får vika för benens km-etiketter och punktnamnen: prova fyra lägen runt pilen, annars utelämnas siffran (den finns i vindtabellen).
-  if(extra.wxArrows){S.pts.forEach(p=>{const [x,y]=P(p);busy.push([x-12,y-12,24,24],[x+14,y-26,String(p.n).length*8.4+4,17])});if(c.tm)busy.push([c.tm[0]-14,c.tm[1]-14,140,42]);
-    const hit=(r)=>busy.some(b=>r[0]<b[0]+b[2]&&r[0]+r[2]>b[0]&&r[1]<b[1]+b[3]&&r[1]+r[3]>b[1]);
-    const drawn=[];for(const a of extra.wxArrows){const q=P(a);if(!inView(q)||drawn.some(d=>Math.hypot(d[0]-q[0],d[1]-q[1])<44))continue;drawn.push(q);o+=arrow(q[0],q[1],a.dir,a.spd);const t=String(Math.round(a.spd)),w=t.length*7.5;
-      const spot=[[q[0]+10,q[1]-8,'start'],[q[0]-10,q[1]-8,'end'],[q[0]+10,q[1]+18,'start'],[q[0]-10,q[1]+18,'end']].find(([x,y,an])=>{const r=[an==='end'?x-w:x,y-13,w,16];if(hit(r))return false;busy.push(r);return true});
-      if(spot)o+=`<text x="${spot[0]}" y="${spot[1]}" text-anchor="${spot[2]}" class="lbl num" style="font-size:12px;font-weight:700;fill:var(--wind-strong)">${t}</text>`}
-    const rows=W<600?[20]:[10,20,30];o+=`<g transform="translate(12 90)"><rect x="-4" y="-4" width="${Math.max(arrowLen(rows.at(-1))+64,236)}" height="${rows.length*18+22}" style="fill:var(--paper);opacity:.9"/>`+rows.map((s,k)=>`<g transform="translate(0 ${k*18+6})"><line x1="0" x2="${arrowLen(s)}" style="stroke:${WGREEN};stroke-width:3.5;stroke-linecap:round"/><path d="M${arrowLen(s)} 0l-7 -5v10z" style="fill:${WGREEN}"/><text x="${arrowLen(s)+8}" y="4" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${s} km/h</text></g>`).join('')+`<text y="${rows.length*18+10}" style="font:12px 'Karla Variable',sans-serif;fill:var(--ink)">Pilen visar vart vinden blåser</text></g>`}
-  if(c.tm)o+=`<g id="tmark"><circle cx="${c.tm[0]}" cy="${c.tm[1]}" r="13" style="fill:none;stroke:var(--sun);stroke-width:4"/></g><text x="${c.tm[0]+18}" y="${c.tm[1]+22}" class="lbl" style="fill:var(--warn);font-weight:700">termiken slut</text>`;
-  S.pts.forEach((p,i)=>{const [x,y]=P(p),sel=menuIdx===i,fill=i?'#fff':'var(--band)',tc=i?'var(--ink)':'#fff';
-    const shape=p.tri?`<rect x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" style="fill:${fill};stroke:var(--route);stroke-width:3"/>`:`<circle cx="${x}" cy="${y}" r="${i?10:12}" style="fill:${fill};stroke:var(--band);stroke-width:3"/>`;
-    o+=`<g data-i="${i}" style="cursor:pointer">${sel?`<circle cx="${x}" cy="${y}" r="19" style="fill:none;stroke:var(--sun);stroke-width:4"/>`:''}<circle cx="${x}" cy="${y}" r="20" style="fill:transparent"/>${shape}<text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 12px 'JetBrains Mono Variable',monospace;fill:${tc};pointer-events:none">${i?i:'S'}</text></g><text x="${x+16}" y="${y-13}" class="lbl" style="pointer-events:none">${esc(p.n)}${p.lock?' · låst':''}</text>`});
-  const nice=x=>{const e=10**Math.floor(Math.log10(x)),m=x/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e},sk=nice(pr.mpp*110/1000),sl=sk*1000/pr.mpp;
-  o+=`<g transform="translate(14 ${H-22})"><rect x="-6" y="-24" width="${sl+40}" height="32" rx="6" style="fill:var(--paper);opacity:.85"/><line x2="${sl}" style="stroke:var(--ink);stroke-width:3"/><line y1="-6" style="stroke:var(--ink);stroke-width:2"/><line x1="${sl}" x2="${sl}" y1="-6" style="stroke:var(--ink);stroke-width:2"/><text y="-9" style="font:12px 'JetBrains Mono Variable',monospace;fill:var(--ink)">${km(sk,sk<1?1:0)} km</text></g>`;
-  if(extra.wxLabel)o+=`<text x="12" y="78" class="lbl" style="font-size:13px;font-weight:600">${esc(extra.wxLabel)}</text>`;
-  o+=`<style>.lbl{font:600 13px 'Karla Variable',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.lbl.num{font-family:'JetBrains Mono Variable',monospace}.s1{color:var(--ok)}.s2{color:var(--warn)}.s3{color:var(--bad)}</style>`;
-  svg.innerHTML=o;svg.classList.toggle('adding',!!S.addMode)}
+    o+=`<polyline points="${s}" style="fill:none;stroke:#fff;stroke-width:5;opacity:.85"/><polyline points="${s}" style="fill:none;stroke:var(--track);stroke-width:2.5"/><circle cx="${b0[0]}" cy="${b0[1]}" r="6" style="fill:var(--track);stroke:#fff;stroke-width:2"/><rect x="${e[0]-6}" y="${e[1]-6}" width="12" height="12" style="fill:var(--track);stroke:#fff;stroke-width:2"/>`}
+  if(c.legs.some(l=>l.vias.length)){const fp=pl(flownPath(c));o+=`<polyline points="${fp}" style="fill:none;stroke:#fff;stroke-width:5;opacity:.8"/><polyline points="${fp}" style="fill:none;stroke:var(--therm);stroke-width:2.5;stroke-dasharray:7 5"/>`}
+  for(const s of (lastSug||[])){const q=P(s.h);if(inView(q))o+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" style="fill:none;stroke:${s.block?'var(--bad)':'var(--therm)'};stroke-width:2.5"/>`}
+  for(const v of S.via){const q=P(v);if(inView(q))o+=`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" style="fill:var(--therm);stroke:#fff;stroke-width:2"/>`}
+  if(c.tri)o+=`<polygon points="${pl(c.tri.pts)}" style="fill:var(--route);fill-opacity:.05;stroke:var(--route);stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:6 5"/>`;
+  else if(S.closed&&S.pts.length>=3)o+=`<polygon points="${pl(S.pts)}" style="fill:var(--route);fill-opacity:.04"/>`;
+  S.pts.forEach(p=>{const R=radOf(p);if(!R)return;const [x,y]=P(p),rp=R/pr.mpp;if(rp<3)return;o+=`<circle cx="${x}" cy="${y}" r="${rp}" style="fill:var(--route);fill-opacity:.04;stroke:var(--route);stroke-width:1.25;stroke-opacity:.55"/>`});
+  c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1],len=Math.hypot(x2-x1,y2-y1)||1,sh=Math.min(15,len/3),ex=x2-(x2-x1)/len*sh,ey=y2-(y2-y1)/len*sh;
+    o+=`<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:#fff;stroke-width:8;stroke-opacity:.9;stroke-linecap:round"/><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:var(--route);stroke-width:4" marker-end="url(#ar)"/>`});
+  if((S.use==='tavling'||S.use==='rekord')&&c.opt&&c.opt.pts.length>1){const o0=c.r[0],kx=111.32*Math.cos(o0.lat*R),inv=q=>({lat:o0.lat+q[1]/110.57,lon:o0.lon+q[0]/kx});o+=`<polyline points="${c.opt.pts.map(q=>P(inv(q)).map(n=>n.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4"/>`}
+  c.legs.forEach((l,i)=>{const [x1,y1]=pp[i],[x2,y2]=pp[i+1];o+=`<line data-leg="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:#000;stroke-opacity:0;stroke-width:${COARSE?28:20};cursor:grab;pointer-events:stroke"><title>Dra för att lägga in en ny punkt</title></line>`});
+  const R0=(+S.snapR||1)*1000/pr.mpp;S.pts.forEach((p,i)=>{if(i&&!p.lock){const [x,y]=P(p);o+=`<circle cx="${x}" cy="${y}" r="${R0}" style="fill:none;stroke:var(--therm);stroke-width:1.5;stroke-opacity:.85;stroke-dasharray:3 4;pointer-events:none"/>`}});
+  o+='<g style="pointer-events:none">';
+  for(const a of wa){o+=arrow(a.cx,a.cy,a.a.dir,a.a.spd);if(a.r)o+=`<text x="${a.r[0]+2}" y="${a.r[1]+11}" class="lbl num sm" style="fill:var(--ink)">${a.t}</text>`}
+  for(const x of legL)o+=`<text x="${x.r[0]+3}" y="${x.r[1]+12.5}" class="lbl num">${x.t}</text>`;
+  if(c.tm)o+=`<g id="tmark"><circle cx="${c.tm[0]}" cy="${c.tm[1]}" r="13" style="fill:none;stroke:var(--warn-mark);stroke-width:3.5"/></g><text x="${tmL[0]+2}" y="${tmL[1]+12.5}" class="lbl" style="fill:var(--warn)">termiken slut</text>`;
+  for(const n of names)o+=`<text x="${n.r[0]+2}" y="${n.r[1]+12.5}" class="lbl">${esc(n.t)}</text>`;
+  o+='</g>';
+  S.pts.forEach((p,i)=>{const [x,y]=P(p),sel=menuIdx===i,fill=i?'#fff':'var(--band)',tc=i?'var(--ink)':'#fff',r=i?10:12;
+    const shape=p.tri?`<rect x="${x-10}" y="${y-10}" width="20" height="20" transform="rotate(45 ${x} ${y})" style="fill:#fff;stroke:#fff;stroke-width:7"/><rect x="${x-10}" y="${y-10}" width="20" height="20" transform="rotate(45 ${x} ${y})" style="fill:${fill};stroke:var(--route);stroke-width:2.75"/>`:`<circle cx="${x}" cy="${y}" r="${r+3.5}" style="fill:#fff"/><circle cx="${x}" cy="${y}" r="${r}" style="fill:${fill};stroke:var(--band);stroke-width:2.75"/>`;
+    o+=`<g data-i="${i}" style="cursor:pointer">${sel?`<circle cx="${x}" cy="${y}" r="${r+8}" style="fill:none;stroke:var(--accent);stroke-width:3"/>`:''}<circle cx="${x}" cy="${y}" r="${COARSE?24:20}" style="fill:transparent"/>${shape}<text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 12px var(--mono);fill:${tc};pointer-events:none">${i?i:'S'}</text></g>`});
+  o+=`<style>.lbl{font:${F_LBL};fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.lbl.num{font:${F_NUM}}.lbl.sm{font:${F_SM};fill:var(--muted)}.lbl.strong{fill:var(--bad);font-weight:800}</style>`;
+  svg.innerHTML=o;svg.classList.toggle('adding',!!S.addMode);
+  const nice=x=>{const e=10**Math.floor(Math.log10(x)),m=x/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e},sk=nice(pr.mpp*(W<600?64:96)/1000),sb=$('scaleBar');
+  sb.firstElementChild.style.width=(sk*1000/pr.mpp).toFixed(1)+'px';sb.lastElementChild.textContent=km(sk,sk<1?1:0)+' km'}
 function redraw(){drawTiles();if(lastC)drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}
+// Vindchippet ersätter den stora vindrutan: rubrik, en pilskala i samma mått som kartan och vad färgen betyder. Det går att fälla ihop.
+function renderChip(label,arrows){const el=$('wchip'),b=$('wchipBody');el.hidden=!label;if(!label)return;if(S.wchipMin==null)S.wchipMin=fig.clientWidth<600;$('wchipT').textContent=label;$('wchipBtn').setAttribute('aria-expanded',String(!S.wchipMin));$('wchipBtn').disabled=!arrows;b.hidden=!!S.wchipMin||!arrows;
+  if(arrows&&!b.dataset.ok){const W=200,mx=55,stops=WIND_RAMP.map(([v,c])=>`<stop offset="${(v/mx).toFixed(3)}" stop-color="rgb(${c.join(',')})"/>`).join(''),ticks=[0,10,20,30,40,50].map(v=>{const x=(v/mx*W).toFixed(1);return `<line x1="${x}" x2="${x}" y1="12" y2="15" style="stroke:var(--muted)"/><text x="${x}" y="25" text-anchor="${v?'middle':'start'}" style="font:500 10.5px var(--mono);fill:var(--muted)">${v}</text>`}).join('');
+    b.innerHTML=`<svg width="${W+14}" height="28" viewBox="-2 0 ${W+16} 28" aria-hidden="true"><defs><linearGradient id="wgrad">${stops}</linearGradient></defs><rect x="0" y="2" width="${W}" height="10" fill="url(#wgrad)"/>${ticks}</svg><p>km/h · färgen visar styrkan, pilen vart vinden blåser</p>`;b.dataset.ok=1}
+  const f=$('mapFoot');f.style.bottom='';if(!SHEET.matches){const rb=document.querySelector('.routebar').getBoundingClientRect(),fr=f.getBoundingClientRect(),fg=fig.getBoundingClientRect();if(rb.width&&fr.right>rb.left-8&&fr.bottom>rb.top-8)f.style.bottom=Math.round(fg.bottom-rb.top+8)+'px'}}
 
 /* ---------- Windy ---------- */
 function windyCenter(){if(!S.pts.length)return{lat:63.4,lon:13.08,z:8};let la0=90,la1=-90,lo0=180,lo1=-180;for(const p of S.pts){la0=Math.min(la0,p.lat);la1=Math.max(la1,p.lat);lo0=Math.min(lo0,p.lon);lo1=Math.max(lo1,p.lon)}const span=Math.max(la1-la0,(lo1-lo0)/2);return{lat:(la0+la1)/2,lon:(lo0+lo1)/2,z:span>2?6:span>0.8?7:span>0.3?8:9}}
@@ -605,9 +651,9 @@ function render(){
   let wxArrows=null,wxLabel='';if(S.wx&&S.wx.date===S.date){const L=S.wxLevel;wxArrows=[];
     for(const p of S.wx.pts){const min=S.wxHour==='pass'?passMin(c,p,st):+S.wxHour*60;if(min==null||!isFinite(min))continue;const h=Math.round(min/60),i=p.time.findIndex(t=>+t.slice(11,13)===h);if(i<0)continue;
       const sp=p.v['wind_speed_'+L][i],d=p.v['wind_direction_'+L][i];if(isFinite(sp)&&isFinite(d))wxArrows.push({lat:p.lat,lon:p.lon,dir:d,spd:sp,cls:sCls(sp)})}
-    wxLabel=(S.wxHour==='pass'?'Vind vid beräknad passertid':'Vind kl '+String(S.wxHour).padStart(2,'0')+':00')+', '+$('wxLevel').selectedOptions[0].textContent}
+    wxLabel=`Vind ${$('wxLevel').selectedOptions[0].textContent.replace(/\s*\(.*\)/,'')} · ${S.wxHour==='pass'?'passertid':'kl '+String(S.wxHour).padStart(2,'0')+':00'}`}
   else if(+S.ws>0)wxLabel=`Manuell vind ${S.ws} km/h ${windFrom(+S.wd)}`;
-  c.tm=tmP?proj().P(tmP):null;lastC=c;lastExtra={air:ac,not:nc,uas:uc,wxArrows,wxLabel};drawTiles();drawOverlay(c,lastExtra);
+  c.tm=tmP?proj().P(tmP):null;lastC=c;lastExtra={air:ac,not:nc,uas:uc,wxArrows,wxLabel};drawTiles();drawOverlay(c,lastExtra);renderChip(wxLabel,!!wxArrows);
   const sts=status(c,hc,ac,nc),done=sts.every(s=>s[0]!=='none'),anyBad=sts.some(s=>s[0]==='bad');
   $('safe').innerHTML=sts.map(([k,t,d,h])=>`<li><a class="${k}" href="${h}" title="${esc(d)}"><span class="chip">${{none:'SAKNAS',ok:'OK',warn:'KOLLA',bad:'STOPP'}[k]}</span><b>${t}</b><span class="d">${esc(d)}</span></a></li>`).join('');
   const dotc={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',none:'var(--bad)'},tmap={Termik:'termik',Väder:'vind',Luftrum:'luftrum',NOTAM:'notam',Drönarzoner:'uas'};document.querySelectorAll('#tabs .dot').forEach(d=>d.remove());sts.forEach(([k,t])=>{const b=document.querySelector(`#tabs [data-tab="${tmap[t]}"]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot" style="background:${dotc[k]}"><span class="sr-only">${{none:'saknas',ok:'ok',warn:'kolla',bad:'stopp'}[k]}</span></span>`)});
@@ -757,6 +803,7 @@ $('wxHour').value=S.wxHour;$('wxHour').onchange=e=>{S.wxHour=e.target.value;rend
 $('wxGo').onclick=()=>fetchWx(true);
 $('useMode').value=S.use;$('useMode').onchange=e=>{S.use=e.target.value;render();if(menuIdx!=null)buildMenu()};$('defR').value=S.defR;$('defR').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0){S.defR=Math.round(v);render()}});
 $('wxModel').value=S.wxModel??'ecmwf_ifs025';$('wxModel').onchange=e=>{S.wxModel=e.target.value;S.wx=null;wxReqKey='';fetchWx(true)};
+$('wchipBtn').onclick=()=>{S.wchipMin=!S.wchipMin;save();render()};
 $('mPlan').onclick=()=>{S.mapMode='plan';setWindy();save()};$('mWindy').onclick=()=>{S.mapMode='windy';setWindy();save()};
 $('upAny').onchange=e=>{const f=e.target.files[0];if(f)handleFile(f);e.target.value=''};
 $('qrFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const bmp=await createImageBitmap(f);const t=await decodeQRFrom(bmp);if(t)handleQR(t);else note('Ingen QR-kod hittades i bilden – prova igen närmare och skarpare.')}catch(err){note('Kunde inte läsa bilden: '+err.message)}};
