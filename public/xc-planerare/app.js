@@ -457,9 +457,18 @@ function fitRoute(){const p=S.pts;if(!p.length)return;const W=fig.clientWidth||8
   const a=wpx(la1,lo0,z),b=wpx(la0,lo1,z),c=wll((a[0]+b[0])/2,(a[1]+b[1])/2+(PB-PT)/2,z);Object.assign(V,{lat:c.lat,lon:c.lon,z,fit:false})}
 function zoomAt(dz,mx,my){const z2=Math.max(4,Math.min(17,V.z+dz));if(z2===V.z)return;const pr=proj();mx??=pr.W/2;my??=pr.H/2;const ll=pr.inv(mx,my),[px,py]=wpx(ll.lat,ll.lon,z2),c=wll(px-(mx-pr.W/2),py-(my-pr.H/2),z2);Object.assign(V,{lat:c.lat,lon:c.lon,z:z2});redraw()}
 
-// Pilarna är en skala: 10 km/h ≈ 22 px, taket 56 px så att stark vind inte täcker banan.
-const arrowLen=s=>Math.max(14,Math.min(56,10+s*1.2));
-const arrow=(x,y,dir,spd)=>{const L=arrowLen(spd),h=Math.min(7,3.5+L/12);return `<g class="wa" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})"><line y1="${L/2}" y2="${-L/2+h}" style="stroke:#fff;stroke-width:5.5;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><line y1="${L/2}" y2="${-L/2+h}" style="stroke:var(--wind);stroke-width:2.25;stroke-linecap:round"/><path d="M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z" style="fill:var(--wind)"/></g>`};
+// Vindstyrka i klasser i stället för pillängd, som var svår att jämföra på kartan.
+// Klassgränserna följer sCls (12 och 22 km/h) plus en gräns för svag vind.
+// Antal fjädrar (vimpel för storm), tjocklek och färg skiljer klasserna; längden varierar bara lite.
+const windCls=s=>s<=5?0:s<=12?1:s<=22?2:s<=35?3:4;
+const WIND_CLS=[{n:'Svag',r:'0–5'},{n:'Måttlig',r:'6–12'},{n:'Frisk',r:'13–22'},{n:'Stark',r:'23–35'},{n:'Storm',r:'över 35'}];
+const windCol=c=>c<2?'var(--wind)':c<3?'var(--ink)':'var(--bad)';
+const arrowLen=s=>30+Math.min(3,windCls(s))*4;
+const arrowSvg=(L,c)=>{const w=1.75+Math.min(c,3)*.75,h=4+Math.min(c,3)*.6,col=windCol(c);let f='';for(let k=0;k<Math.min(c,3);k++){const y=L/2-1-k*5.5;f+=`M0 ${y}L${7+c} ${y+5}`}
+  if(c===4)f=`M0 ${L/2-1}L11 ${L/2+5}L0 ${L/2-9}Z`;
+  const shaft=`M0 ${L/2}L0 ${-L/2+h}`,head=`M${-h} ${-L/2+h+1}L0 ${-L/2-1.5}L${h} ${-L/2+h+1}z`;
+  const pf=c===4?col:'none',pfw=c===4?'#fff':'none';return `<path d="${shaft}" style="fill:none;stroke:#fff;stroke-width:${w+3.5};stroke-linecap:round"/><path d="${f}" style="fill:${pfw};stroke:#fff;stroke-width:${w+3.5};stroke-linecap:round;stroke-linejoin:round"/><path d="${head}" style="fill:#fff;stroke:#fff;stroke-width:3;stroke-linejoin:round"/><path d="${shaft}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round"/><path d="${f}" style="fill:${pf};stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/><path d="${head}" style="fill:${col}"/>`};
+const arrow=(x,y,dir,spd)=>{const c=windCls(spd);return `<g class="wa" data-cls="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+180)%360})">${arrowSvg(arrowLen(spd),c)}</g>`};
 const tmc=document.createElement('canvas').getContext('2d'),tw=(t,f)=>{tmc.font=f;return tmc.measureText(t).width};
 const F_LBL="600 13px 'Karla Variable',sans-serif",F_NUM="600 12.5px 'JetBrains Mono Variable',monospace",F_SM="600 11px 'JetBrains Mono Variable',monospace";
 const ovl=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
@@ -538,8 +547,7 @@ function drawOverlay(c,extra){const pr=proj(),{W,H,P}=pr;if(!W||!H)return;const 
 function redraw(){drawTiles();if(lastC)drawOverlay(lastC,lastExtra);if(menuIdx!=null)placeMenu()}
 // Vindchippet ersätter den stora vindrutan: rubrik, en pilskala i samma mått som kartan och vad färgen betyder. Det går att fälla ihop.
 function renderChip(label,arrows){const el=$('wchip'),b=$('wchipBody');el.hidden=!label;if(!label)return;if(S.wchipMin==null)S.wchipMin=fig.clientWidth<600;$('wchipT').textContent=label;$('wchipBtn').setAttribute('aria-expanded',String(!S.wchipMin));$('wchipBtn').disabled=!arrows;b.hidden=!!S.wchipMin||!arrows;
-  if(arrows&&!b.dataset.ok){let x=0,g='';for(const s of [10,20,30]){const L=arrowLen(s);g+=`<line x1="${x}" x2="${x+L-5}" y1="8" y2="8" style="stroke:var(--wind);stroke-width:2.25;stroke-linecap:round"/><path d="M${x+L-6} 3.5L${x+L+1} 8L${x+L-6} 12.5z" style="fill:var(--wind)"/><text x="${x+L+5}" y="12" style="font:500 11px var(--mono);fill:var(--ink)">${s}</text>`;x+=L+26}
-    b.innerHTML=`<svg width="${x+28}" height="16" viewBox="0 0 ${x+28} 16" aria-hidden="true">${g}<text x="${x-5}" y="12" style="font:400 11px var(--sans);fill:var(--muted)">km/h</text></svg><p>Pilen visar vart vinden blåser · röd siffra = över 22 km/h</p>`;b.dataset.ok=1}
+  if(arrows&&!b.dataset.ok){b.innerHTML=`<ul class="wcls">${WIND_CLS.map((k,c)=>{const L=arrowLen([3,10,18,30,40][c]);return `<li><svg width="${L+10}" height="22" viewBox="${-(L/2+5)} -11 ${L+10} 22" aria-hidden="true"><g transform="rotate(90)">${arrowSvg(L,c)}</g></svg><span>${k.n}</span><span class="r">${k.r}</span></li>`}).join('')}</ul><p>km/h · pilen visar vart vinden blåser</p>`;b.dataset.ok=1}
   const f=$('mapFoot');f.style.bottom='';if(!SHEET.matches){const rb=document.querySelector('.routebar').getBoundingClientRect(),fr=f.getBoundingClientRect(),fg=fig.getBoundingClientRect();if(rb.width&&fr.right>rb.left-8&&fr.bottom>rb.top-8)f.style.bottom=Math.round(fg.bottom-rb.top+8)+'px'}}
 
 /* ---------- Windy ---------- */
