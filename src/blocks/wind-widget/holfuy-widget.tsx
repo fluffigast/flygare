@@ -20,9 +20,10 @@ type HolfuyReading = {
 
 const STATIONS: Array<{ id: number; label: string; url: string }> = [
   {
-    id: 215,
+    // Holfuy-station 302 heter "Åreskutan" (215 är Skäret NO).
+    id: 302,
     label: "Åreskutan",
-    url: "https://holfuy.com/en/weather/215",
+    url: "https://holfuy.com/en/weather/302",
   },
   {
     id: 1230,
