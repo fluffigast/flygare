@@ -146,17 +146,23 @@ const HomeView: React.FC = () => {
           Nyheter, Aktuellt väder — placeras direkt efter hero.
           (Berg-silhuetten kommer från global PageBackdrop.) */}
       <section className="relative max-w-[1480px] mx-auto px-4 md:px-14 mt-8 md:mt-12">
-        <div className="mb-8 md:mb-10">
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
-              Vind nu
-            </h2>
-            <Link to="/flyga-i-are/vader" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
-              Full prognos →
-            </Link>
-          </div>
-          <HolfuyWidget />
-        </div>
+        {/* Holfuy-stationerna är ofta nere; då visas inte blocket alls på startsidan. */}
+        <HolfuyWidget
+          hideWhenUnavailable
+          wrap={(content) => (
+            <div className="mb-8 md:mb-10">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2 className="font-serif font-bold text-[26px] md:text-[32px] leading-none tracking-[-0.01em]" style={{ color: "var(--ink-2, #0f172b)" }}>
+                  Vind nu
+                </h2>
+                <Link to="/flyga-i-are/vader" className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--accent)]" style={{ borderBottom: "1px solid", paddingBottom: 2 }}>
+                  Full prognos →
+                </Link>
+              </div>
+              {content}
+            </div>
+          )}
+        />
         <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-8 md:gap-12">
           <WindWidget />
           <div className="flex flex-col gap-4 h-full">
