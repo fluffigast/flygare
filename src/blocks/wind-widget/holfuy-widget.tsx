@@ -20,9 +20,10 @@ type HolfuyReading = {
 
 const STATIONS: Array<{ id: number; label: string; url: string }> = [
   {
-    id: 215,
+    // Holfuy-station 302 heter "Åreskutan" (215 är Skäret NO).
+    id: 302,
     label: "Åreskutan",
-    url: "https://holfuy.com/en/weather/215",
+    url: "https://holfuy.com/en/weather/302",
   },
   {
     id: 1230,
@@ -43,7 +44,14 @@ const compass = (deg?: number): string =>
  * Cachar 10 minuter via localStorage. Vid fel visas senast kända värden
  * och en tyst "Live-data otillgänglig"-rad, aldrig tom ruta.
  */
-const HolfuyWidget: React.FC = () => {
+type Props = {
+  /** Visa ingenting (inte heller wrap) när ingen station har data, t.ex. på startsidan. */
+  hideWhenUnavailable?: boolean;
+  /** Omslag som bara renderas när widgeten visas, t.ex. sektionsrubrik. */
+  wrap?: (content: React.ReactNode) => React.ReactNode;
+};
+
+const HolfuyWidget: React.FC<Props> = ({ hideWhenUnavailable = false, wrap = (c) => c }) => {
   const [readings, setReadings] = useState<HolfuyReading[]>([]);
   const [loading, setLoading] = useState(true);
   const [stale, setStale] = useState(false);
@@ -125,8 +133,11 @@ const HolfuyWidget: React.FC = () => {
     };
   }, []);
 
+  const hasData = readings.some((r) => r.windKmh != null);
+  if (hideWhenUnavailable && !hasData) return null;
+
   if (loading && readings.length === 0) {
-    return (
+    return wrap(
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {[0, 1].map((i) => (
           <div
@@ -148,7 +159,7 @@ const HolfuyWidget: React.FC = () => {
     );
   }
 
-  return (
+  return wrap(
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {readings.map((r) => {
