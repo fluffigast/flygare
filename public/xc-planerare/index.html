@@ -82,16 +82,12 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
 .item.bad{border-color:var(--bad)}.item.warn{border-color:var(--warn)}.item.ok{border-color:var(--ok)}.item.info{border-color:var(--air)}.item.rec{border-color:var(--sun)}
 .item pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;margin:6px 0 0;color:var(--muted)}
 .item .meta{color:var(--muted);font-size:14px}
-.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
 details summary{cursor:pointer;min-height:32px;color:var(--muted)}
 .wx td,.wx th{padding:4px 6px;text-align:center;border:0}.wx th{font-weight:600}
 .wx td{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wx td.me{outline:2px solid var(--route);outline-offset:-2px;border-radius:6px}
 .wx svg{display:block;margin:0 auto}
 .s1{color:var(--ok)}.s2{color:var(--warn)}.s3{color:var(--bad)}
-.check{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.check label{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px}
-.check input{width:22px;min-height:22px;accent-color:var(--route)}
 .note{color:var(--muted);font-size:14px;margin:6px 0 0}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .alert{background:var(--bad);color:#fff;padding:10px max(3vw,14px);font-weight:600}.alert.ok{background:var(--ok)}
@@ -141,7 +137,7 @@ html,body{height:100%;overflow:hidden}
 body{font-family:var(--sans)}
 h1,h2,h3,.menu .mh b{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;color:var(--ink-2)}
 .big{font-family:var(--mono);font-weight:500;letter-spacing:-.03em;color:var(--ink)}.big small{font-family:var(--sans);letter-spacing:0}
-.card,.menu,.dlmenu,.mbox,.legend,.maperr,button,a.btn,input,select,textarea,.seg,.item,.warns li,.hdr .alert,.chip,.bar,.mbox video{border-radius:0}
+.card,.menu,.dlmenu,.mbox,.legend,.maperr,button,a.btn,input,select,textarea,.seg,.item,.warns li,.hdr .alert,.chip,.mbox video{border-radius:0}
 .menu,.dlmenu{box-shadow:0 6px 20px rgb(2 6 23 / .08)}
 button,a.btn{font-family:var(--sans);font-size:14px;font-weight:500;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
 button:hover{border-color:var(--ink-2)}
@@ -151,7 +147,7 @@ button.pri{font-weight:600;background:var(--paper);color:var(--ink);border-color
 label,.tools .sm,dt,th,.note,.legend,.meta,details summary{color:var(--muted)}
 label,.tools .sm,th{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
 .dlmenu .mhd{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--muted)}
-.tg,.check label,.menu label.tg{font-family:var(--sans);font-size:15px;letter-spacing:0;text-transform:none}
+.tg,.menu label.tg{font-family:var(--sans);font-size:15px;letter-spacing:0;text-transform:none}
 dd,td.n,.wx td,.wx th{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .attr,.legend,.windynote{font-family:var(--sans)}
 .chip{padding:0;background:none;font-family:var(--sans);font-weight:400;font-size:14px;letter-spacing:0;color:var(--muted)}
@@ -163,13 +159,12 @@ dd,td.n,.wx td,.wx th{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .item b{font-weight:600}
 .item pre{font-family:var(--mono)}
 .item.off,.item.off .meta{color:var(--muted)}
-.bar{height:3px;background:var(--line)}.bar i{background:var(--ink-2)}
 .fig{background:var(--badge)}
 .maperr{border-inline-start-color:var(--warn-mark)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fig:focus-visible{outline:2px solid var(--accent)}
 .wx td.me{outline-color:var(--accent);border-radius:0}
-input[type=range]{accent-color:var(--accent)}.tg input,.check input,.menu label.tg input{accent-color:var(--ink-2)}
+input[type=range]{accent-color:var(--accent)}.tg input,.menu label.tg input{accent-color:var(--ink-2)}
 label input,label select,label textarea,.tools .sm select{font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
 textarea{font-family:var(--mono)}
 /* Inbäddad på flygare.nu: sidans PageHero bär titeln */
@@ -340,7 +335,6 @@ html.embedded .side{overscroll-behavior:auto}
   & .note:empty{display:none}
   .pane > & + &{padding-top:32px;border-top:var(--hair)}
 }
-.check input{flex:none}
 .safe{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:var(--hair);
   & > li{position:relative;border-bottom:var(--hair)}
   & > li[hidden]{display:none}
@@ -428,6 +422,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
 .row:has(> .lnk){column-gap:20px}
 .dlmenu .sub{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
 .dlmenu [data-up=share]{padding-block:6px}
+.dlmenu .more>div{display:grid;gap:6px}.dlmenu .more>summary{min-height:40px;padding-inline:2px;font-size:14px}.dlmenu .more .sub{padding:2px 2px 0}
 /* Delad XCTrack-kod: stor i mono mellan hårlinjer, så att den går att läsa av från skärmen */
 .share{display:grid;gap:10px;padding-top:8px}
 .xcode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0;border-block:var(--hair);
@@ -443,7 +438,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
 .dropzone[hidden]{display:none}
 @container side (max-width:400px){.form{grid-template-columns:minmax(0,1fr)}}
 .datewarn{margin:0}
-#stats:empty{display:none}
+#warns:empty{display:none}
 
 /* Pekskärm: minst 44 px */
 @media(pointer:coarse){
@@ -553,6 +548,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
           <div class="type" id="type"></div>
         </div>
         <dl class="inst" id="inst" aria-label="Nyckeltal"></dl>
+        <ul class="warns" id="warns"></ul>
       </div>
       <section class="safety" id="safety" aria-labelledby="safeH">
         <h3 id="safeH">Säkerhetskontroll</h3>
@@ -562,7 +558,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
             <div class="sbody" id="p-vind">
               <div id="wxLegs"></div>
               <details class="more" id="wxMore"><summary>Visa timtabell</summary><div id="wxTable"></div></details>
-              <div class="src" id="wxRes"></div>
+              <div class="src" id="wxRes">Väder och höjd: Open-Meteo</div>
               <details class="opts"><summary>Inställningar</summary><div class="optbody">
                 <label class="tg"><input type="checkbox" id="useWx">Använd prognosen i tidsberäkningen</label>
                 <label class="tg"><input type="checkbox" id="autoWx">Uppdatera automatiskt när banan ändras</label>
@@ -599,15 +595,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
               <p class="src" id="uasSrc"></p></div></details></li>
         </ul>
       </section>
-      <section class="sec" id="p-oversikt" aria-labelledby="ovH">
-        <h3 id="ovH">Bedömning</h3>
-        <dl id="stats"></dl><ul class="warns" id="warns"></ul>
-      </section>
-      <section class="sec" id="p-check" aria-labelledby="ckH">
-        <h3 id="ckH">Checklista före start</h3>
-        <ul class="check" id="check"></ul><div class="row"><button type="button" id="ckReset">Nollställ listan</button></div>
-      </section>
-      <p class="note fine">Planeraren är ett hjälpmedel och ersätter inte din egen briefing. Den kontrollerar bara inläst underlag, vid den tidpunkt det lästes in. Kontrollera alltid gällande AIP, NOTAM och väder via LFV AROWeb samma dag som du flyger. Höjdgränser i AGL jämförs som om marken låg på havsnivå. Kartor: Esri, OpenTopoMap, OpenStreetMap; termik: thermal.kk7.ch; väder och höjd: Open-Meteo.</p>
+      <p class="note fine">Hjälpmedel – kontrollera alltid AIP, NOTAM och väder samma dag.</p>
     </section>
     <section class="pane" id="p-bana" aria-labelledby="banaH" tabindex="-1">
       <h2 class="part" id="banaH">Bana</h2>
@@ -625,12 +613,6 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
       <section class="sec" id="p-ben" aria-labelledby="benH">
         <h3 id="benH">Ben</h3>
         <div class="scroll" tabindex="0" role="region" aria-label="Bentabell"><table class="stack" id="legs"></table></div><p class="note" id="legNote"></p>
-      </section>
-      <section class="sec" id="p-rekord" aria-labelledby="recH">
-        <h3 id="recH">Rekord</h3>
-        <div class="res" id="recRes"></div><p class="note" id="recNote"></p>
-        <details class="opts"><summary>Inställningar</summary><div class="optbody">
-          <div class="row"><label style="flex:0 1 240px">Rekordklass<select id="recCls"><option value="standard">Standard (singelpilot)</option><option value="kvinna">Kvinna</option><option value="tandem">Tandem</option></select></label></div></div></details>
       </section>
     </section>
     <section class="pane" id="p-tid" aria-labelledby="tidH" tabindex="-1">
@@ -662,7 +644,7 @@ button.lnk{min-height:32px;padding:0;border:0;background:none;color:var(--accent
       <section class="sec" id="p-export" aria-labelledby="expH">
         <h3 id="expH">Exportera</h3>
         <div class="row" id="dlBtns"></div>
-        <p class="note">CompeGPS-.wpt passar t.ex. äldre Skytraxx, FormatGEO-.wpt t.ex. Flytec/Brauniger; XCTrack läser .xctsk och .cup. Termikpassager följer med som waypoints men inte som vändpunkter. Kontrollera banan i instrumentet.</p>
+        <details class="more" id="dlMore"><summary>Fler format</summary><div class="row" id="dlMoreBtns"></div><p class="note">Äldre Skytraxx: CompeGPS · Flytec/Brauniger: FormatGEO</p></details>
         <p class="note" id="dlMsg"></p>
         <div class="share">
           <h4>Dela som XCTrack-kod</h4>

@@ -4,20 +4,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const R=Math.PI/180,KEY='xcplan-local-1';
 // Lokalt datum, inte UTC – annars blir standarddatumet gårdagen mellan midnatt och 01/02 svensk tid.
 const today=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
-const DEF={closed:true,date:today,start:'11:00',end:'14:00',wd:270,ws:15,cls:'23',v:23,check:{},snapR:1,maxAlt:2000,wxLevel:'850hPa',useWx:true,autoWx:true,wxHour:'pass',
- base:'esri',kk7:'thermals_all_all',kk7op:0.6,addMode:false,recCls:'standard',view:null,
+const DEF={closed:true,date:today,start:'11:00',end:'14:00',wd:270,ws:15,cls:'23',v:23,snapR:1,maxAlt:2000,wxLevel:'850hPa',useWx:true,autoWx:true,wxHour:'pass',
+ base:'esri',kk7:'thermals_all_all',kk7op:0.6,addMode:false,view:null,
  pts:[{n:'Åreskutan start',lat:63.4275,lon:13.079,alt:1270},{n:'Duved',lat:63.392,lon:12.93,alt:400},{n:'Järpen',lat:63.348,lon:13.472,alt:330}],
  hot:null,wx:null,notam:null};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 // På pekskärm är ett tryck på kartan oftast en zoom- eller panoreringsgest, så punktläget startar alltid avslaget där.
 const COARSE=matchMedia('(pointer:coarse)').matches,EMB=document.documentElement.classList.contains('embedded');
 if(COARSE)S.addMode=false;
-// Äldre versioner kunde spara egna luftrums- och drönarzonfiler; nu används alltid de automatiska källorna.
-delete S.air;delete S.uasCustom;
+// Äldre versioner kunde spara egna luftrums- och drönarzonfiler, en checklista och en rekordklass; inget av det används längre.
+delete S.air;delete S.uasCustom;delete S.check;delete S.recCls;
 const touched=new Set();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const hist=[];const snap=()=>{hist.push(JSON.stringify({pts:S.pts,closed:S.closed,via:S.via}));if(hist.length>60)hist.shift()};
-const CHECK=['Väder: vind på höjd, molnbas och risk för överutveckling','Luftrum och NOTAM kontrollerade samma dag','Banan inlagd och kontrollerad i instrumentet','Rätt frekvenser inlagda i radion','Livetracking igång, telefon och instrument laddade','Landningsplatser längs banan utspanade','Hämtning eller hemresa planerad','Reserv packad inom intervallet','Rekordförsök: banan deklarerad enligt Flygsports regler före start'];
 
 /* ---------- geometri ---------- */
 const hav=(a,b)=>{const dl=(b.lat-a.lat)*R,dn=(b.lon-a.lon)*R,x=Math.sin(dl/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,x)))};
@@ -381,35 +380,6 @@ function qrClose(){if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStre
 $('qrModal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const B=[$('qrPhoto'),$('qrClose')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()});
 
 
-/* ---------- svenska rekord (inbäddade 2026-11-29, källa Svenska Flygsportförbundet) ---------- */
-const REC_URL='https://flygsport.se/grenar/skarmflyg/paragliding/tavling/rekord/xc-sverige-standard';
-const REC={
- standard:[
-  {k:'free',n:'Fri distans',v:269.1,u:'km',who:'Gillis Bengtsson',where:'Ålleberg',when:'2020-05-13'},
-  {k:'free3',n:'Fri distans via upp till 3 vändpunkter',v:275.6,u:'km',who:'Gillis Bengtsson',where:'Ålleberg',when:'2020-05-13'},
-  {k:'decl',n:'Deklarerad distans till angivet mål',v:252.3,u:'km',who:'Gillis Bengtsson',where:'Ålleberg',when:'2020-05-13'},
-  {k:'decl3',n:'Deklarerad distans, 3 brytpunkter',v:49.6,u:'km',who:'Lag om 11 piloter',where:'Falköpings flygplats',when:'2024-04-11'},
-  {k:'oar',n:'Fri distans, tur och retur',v:102.8,u:'km',who:'Johan Sjöström',where:'Kittelfjäll',when:'2024-06-22'},
-  {k:'oarDecl',n:'Deklarerad distans, tur och retur',v:51.4,u:'km',who:'Lars-Anders Jonsson',where:'Åre',when:'2015-04-28'},
-  {k:'oarSpeed',n:'Hastighet, tur och retur > 100 km',v:22.5,u:'km/h',who:'Johan Sjöström',where:'Kittelfjäll',when:'2024-06-22'},
-  {k:'tri',n:'Fri distans, triangel',v:91.6,u:'km',who:'Love Lundgren och Fredrik Lindholm',where:'Åre',when:'2025-07-09'},
-  {k:'triDecl',n:'Deklarerad distans, triangel',v:86.1,u:'km',who:'Love Lundgren och Fredrik Lindholm',where:'Åre',when:'2025-07-09'},
-  {k:'triSpeed',n:'Hastighet, triangel > 50 km',v:19.8,u:'km/h',who:'Lars-Anders Jonsson',where:'Åre',when:'2016-06-11'}],
- kvinna:[
-  {k:'free',n:'Fri distans',v:81.4,u:'km',who:'Cecilia Granerot',where:'Åre',when:'2017-05-13'},
-  {k:'free3',n:'Fri distans via upp till 3 vändpunkter',v:87.2,u:'km',who:'Cecilia Granerot',where:'Åre',when:'2017-05-13'},
-  {k:'decl',n:'Deklarerad distans till angivet mål',v:78.9,u:'km',who:'Cecilia Granerot',where:'Åre',when:'2017-05-13'}],
- tandem:[
-  {k:'free',n:'Fri distans',v:64.1,u:'km',who:'Oliver Thurman',where:'Kolbäck',when:'2004-05-16'},
-  {k:'decl',n:'Deklarerad distans till ett mål',v:30.8,u:'km',who:'Gillis Bengtsson med Ellis Norlin',where:'Ålleberg',when:'2024-05-17'}]};
-const inSweden=p=>p&&p.lat>55.2&&p.lat<69.2&&p.lon>10.8&&p.lon<24.3;
-function recCheck(c){const list=REC[S.recCls]||[],n=S.pts.length,tri=!!c.fai,oar=S.closed&&n===2&&!c.tri,open=!S.closed;
-  const straight=n>=2?hav(S.pts[0],S.pts[n-1]):0,T=c.T;
-  const val={free:open?straight:null,decl:open?straight:null,free3:open&&n<=5?c.D:null,decl3:open&&n<=5?c.D:null,
-    oar:oar?c.D:null,oarDecl:oar?c.D:null,oarSpeed:oar&&c.D>=100&&isFinite(T)?c.D/T:null,
-    tri:tri?c.fai.P:null,triDecl:tri?c.fai.P:null,triSpeed:tri&&c.fai.P>50&&isFinite(T)?c.fai.P/T:null};
-  return list.map(r=>{const v=val[r.k];return Object.assign({},r,{mine:v,pct:v==null?null:v/r.v})}).sort((a,b)=>(b.pct??-1)-(a.pct??-1))}
-
 /* ---------- karta (Web Mercator, egna tiles) ---------- */
 // Standard är Esris topokarta dämpad med CSS-filter (klassen .calm) så att bana, vind och termik syns först; samma tiles i full färg som Färgkarta.
 const BASES={esri:{n:'Topografisk, dämpad (Esri)',u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:18,a:'Karta © Esri och bidragsgivare',calm:true},
@@ -599,8 +569,8 @@ const wxDateOk=()=>{const d=(new Date(S.date+'T12:00:00')-new Date(today+'T12:00
 async function fetchWx(manual){if(wxBusy||!S.pts.length)return;if(!wxDateOk()){$('wxRes').innerHTML=`<div class="item warn">Open-Meteo ger prognos högst 16 dagar framåt. Välj ett närmare flygdatum.</div>`;return}
   wxBusy=true;const req=wxPoints(),key=routeKey()+S.date;wxReqKey=key;$('wxRes').innerHTML='<div class="item info">Hämtar prognos från Open-Meteo …</div>';
   try{let r=await fetch(wxUrl()),j=await r.json(),model=S.wxModel??'ecmwf_ifs025';if((!r.ok||j.error)&&model){r=await fetch(wxUrl(''));j=await r.json();model='best_match'}if(!r.ok||j.error)throw new Error(j.reason||('HTTP '+r.status));wxApply(j,req);S.wx.key=routeKey();S.wx.model=model||'best_match';
-    $('wxRes').innerHTML=`<div class="item ok">Prognos: Open-Meteo, modell ${S.wx.model==='ecmwf_ifs025'?'ECMWF IFS (samma som Windy visar som standard)':'bästa tillgängliga'} · hämtad ${new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} för ${esc(S.wx.date)} · ${S.wx.pts.length} punkter längs rutten.</div>`}
-  catch(err){$('wxRes').innerHTML=`<div class="item bad">Kunde inte hämta prognosen (${esc(err.message)}). Kontrollera internetanslutningen och försök igen.</div>`}
+    const ifs=S.wx.model==='ecmwf_ifs025';$('wxRes').innerHTML=`<div class="item ok" title="Prognos för ${esc(S.wx.date)}, modell ${ifs?'ECMWF IFS (samma som Windy visar som standard)':'Open-Meteos bästa tillgängliga'}, ${S.wx.pts.length} punkter längs rutten. Höjd över havet för punkterna: Open-Meteo.">Väder och höjd: Open-Meteo, ${ifs?'ECMWF IFS':'bästa modell'} · hämtad ${new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} · ${S.wx.pts.length} punkter</div>`}
+  catch(err){$('wxRes').innerHTML=`<div class="item bad">Kunde inte hämta prognosen (${esc(err.message)}) – försök igen.</div>`}
   wxBusy=false;render()}
 function maybeWx(){if(!S.autoWx||wxBusy||!S.pts.length||!wxDateOk())return;const key=routeKey()+S.date;if(S.wx&&S.wx.key===routeKey()&&S.wx.date===S.date&&Date.now()-S.wx.at<3*36e5)return;if(key===wxReqKey&&!S.wx)return;
   clearTimeout(wxTimer);wxTimer=setTimeout(()=>fetchWx(false),1500)}
@@ -661,7 +631,7 @@ function render(){
   $('dist').innerHTML=`${km(c.tri?c.tri.P:c.D)} <small>km</small>`;
   $('type').textContent=c.legs.length?`${c.kind}${c.tri?' (markerade punkter)':''} · ≈ ${km(c.score*c.f)} poäng (faktor ${km(c.f,1)})`+(c.tri?` · flugen bana ${km(c.D)} km`:''):'Lägg till minst två punkter';
   const land=st+c.T*60,marg=en-land,ss=S.pts[0]?sunset(S.date,S.pts[0].lat,S.pts[0].lon):{none:'–'};
-  let tmP=null,tmKm=null;if(isFinite(avail)&&avail>0&&!c.bad&&c.T>avail){for(const l of c.legs)if(l.cum>=avail){const f=(avail-(l.cum-l.t))/l.t;tmP=dest(l.a,brg(l.a,l.b),l.d*f);tmKm=l.cumD-l.d+l.d*f;break}}
+  let tmP=null;if(isFinite(avail)&&avail>0&&!c.bad&&c.T>avail){for(const l of c.legs)if(l.cum>=avail){const f=(avail-(l.cum-l.t))/l.t;tmP=dest(l.a,brg(l.a,l.b),l.d*f);break}}
   let wxArrows=null,wxLabel='';if(S.wx&&S.wx.date===S.date){const L=S.wxLevel;wxArrows=[];
     for(const p of S.wx.pts){const min=S.wxHour==='pass'?passMin(c,p,st):+S.wxHour*60;if(min==null||!isFinite(min))continue;const h=Math.round(min/60),i=p.time.findIndex(t=>+t.slice(11,13)===h);if(i<0)continue;
       const sp=p.v['wind_speed_'+L][i],d=p.v['wind_direction_'+L][i];if(isFinite(sp)&&isFinite(d))wxArrows.push({lat:p.lat,lon:p.lon,dir:d,spd:sp,cls:sCls(sp)})}
@@ -684,27 +654,20 @@ function render(){
     ['Krävd snittfart',isFinite(need)&&avail>0?`${km(need)} av ${esc(S.v)} km/h`:'–'],
     ['Termikfönster',`${esc(S.start||'–')}–${hhmm(en)}`],['Marginal mot termikslut',noLeg?'–':`${marg>=0?'+':'−'}${durS(Math.abs(marg)/60)}`],
     ['Solnedgång vid start',ss.none||hhmm(ss.min)],
-    [c.src==='prognos'?'Starkaste vind, prognos':'Vind, manuell',wMax?`${Math.round(wMax.ws)} km/h ${compass(wMax.wd)}`:'–']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  $('stats').innerHTML=[...(c.opt?[['Optimerad distans (cylindrar)',`${km(c.opt.d)} km`]]:[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+    [c.src==='prognos'?'Starkaste vind, prognos':'Vind, manuell',wMax?`${Math.round(wMax.ws)} km/h ${compass(wMax.wd)}`:'–'],
+    ['Optimerad distans (cylindrar)',c.opt?`${km(c.opt.d)} km`:'–']].filter(([,b])=>b&&b!=='–').map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  // Bara det som inte redan står i beslutet eller säkerhetskontrollen: solnedgång, FAI-triangeln och rekordförsökets cylindrar.
   const w=[];
-  if(c.bad)w.push(['bad','Minst ett ben går inte att flyga mot vinden med vald snittfart.']);
-  else if(c.legs.length&&marg<0)w.push(['bad',`Banan räcker inte på dagen: termiken tar slut efter ca ${km(tmKm??0)} km.`]);
-  else if(c.legs.length)w.push(['good','Banan ryms inom termikfönstret med vald snittfart.']);
   if(!ss.none&&isFinite(en)&&en>ss.min)w.push(['bad',`Termikslut (${hhmm(en)}) är satt efter solnedgång (${hhmm(ss.min)}).`]);
   else if(!ss.none&&!c.bad&&c.legs.length&&land>ss.min-30)w.push(['bad','Beräknad landning ligger nära eller efter solnedgång.']);
   if(c.tpMarked&&c.tpMarked<3)w.push(['info',`${c.tpMarked} av 3 FAI-triangelpunkter markerade. Klicka på en punkt och välj "Punkt i FAI-triangel".`]);
   if(c.fai&&!c.fai.ok)w.push(['info',`FAI-triangel kräver att kortaste sidan är minst 28 % (${km(c.fai.need)} km). Nu ${km(c.fai.min)} km.`]);
-  if(c.fai&&c.fai.ok)w.push(['good',`Triangeln uppfyller FAI-kravet: kortaste sidan ${km(c.fai.min)} km ≥ 28 %.`]);
-  const recs=recCheck(c),home=inSweden(S.pts[0]);
-  if(home)recs.filter(r=>r.pct!=null&&r.pct>=0.75).forEach(r=>w.push(['rec',r.pct>=1?`Svenskt rekord inom räckhåll: ${r.n} – banan ger ${km(r.mine)} ${r.u}, rekordet är ${km(r.v)} ${r.u}.`:`Nära svenskt rekord: ${r.n} ${km(r.v)} ${r.u}. Banan ger ${km(r.mine)} ${r.u} (${Math.round(r.pct*100)} %).`]));
   if(S.use==='rekord'){const big=S.pts.map((p,i)=>[p,i]).filter(([p])=>radOf(p)>4000);if(big.length)w.push(['bad',`Rekordförsök: cylinder över 4 km vid ${big.map(([p,i])=>i?'punkt '+i:'start').join(', ')} – högst 4 km enligt reglerna från 2026.`]);else w.push(['info','Rekordförsök: alla cylindrar ≤ 4 km. Deklarera banan via Flygsport före start och ha giltig FAI-licens.'])}
-  if(S.use==='tavling')w.push(['info',`Tävling: optimerad distans runt cylindrarna ${c.opt?km(c.opt.d):'–'} km (mittpunkter ${km(c.D)} km). Kontrollera mot tävlingsledningens uppgift.`]);
-  wxWarn(c).msgs.forEach(m=>w.push(m));
   $('warns').innerHTML=w.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('');
   $('legs').innerHTML=`<thead><tr><th>Ben</th><th class="n">Distans</th><th class="n">Kurs</th><th class="n">Vind</th><th class="n">Med/mot</th><th class="n">Markfart</th><th class="n">Tid</th><th class="n">Ankomst</th></tr></thead><tbody>`+
     (c.legs.length?c.legs.map((l,i)=>`<tr data-hl="leg:${i}" tabindex="0" class="${HL==='leg:'+i?'hl':''}"><td>${i+1}. ${esc(l.a.n)} → ${esc(l.b.n)}</td><td class="n">${km(l.d)} km${l.vias.length?`<br><span class="note">flygs ${km(l.df)} km via ${l.vias.length} termik</span>`:''}</td><td class="n">${Math.round(l.c)}°</td><td class="n">${windFrom(l.wd)} ${Math.round(l.ws)} km/h</td><td class="n ${l.tw>=0?'pos':'neg'}">${l.tw>=0?'+':'−'}${km(Math.abs(l.tw),0)} km/h</td><td class="n">${isFinite(l.gs)?km(l.gs,0)+' km/h':'går ej'}</td><td class="n">${isFinite(l.t)?dur(l.t):'–'}</td><td class="n">${isFinite(l.cum)?hhmm(st+l.cum*60):'–'}</td></tr>`).join(''):`<tr><td colspan="8" class="note">Inga ben ännu.</td></tr>`)+'</tbody>';
   $('legNote').textContent=c.src==='prognos'?`Vinden per ben är Open-Meteos prognos på ${$('wxLevel').selectedOptions[0].textContent} vid beräknad passertid i benets mitt.`:'Vinden per ben är den manuella vinden tills en prognos har hämtats.';
-  renderTrack();renderWxTable(c);renderHot(hc);renderAir(ac);renderNot(nc);renderUas(uc);renderRec(recs,home);renderSrc();
+  renderTrack();renderWxTable(c);renderHot(hc);renderAir(ac);renderNot(nc);renderUas(uc);renderSrc();
   // Bara den viktigaste varningen får mallens varningsruta; övriga står som vanliga listrader.
   document.querySelectorAll('.danger').forEach(e=>e.classList.remove('danger'));const top=document.querySelector('#safe>li:not([hidden]) :is(.warns li.bad,.item.bad)')||document.querySelector('#warns li.bad');if(top)top.classList.add('danger');
   const wc=windyCenter();$('windyLink').href=`https://www.windy.com/?${wc.lat.toFixed(3)},${wc.lon.toFixed(3)},${wc.z}`;if(S.mapMode==='windy')setWindy();
@@ -713,20 +676,18 @@ function render(){
   $('undo').disabled=!hist.length;
   save();lastCalc=c;lastChecks={hc,ac,nc,uc,sts};if(menuIdx!=null)placeMenu();maybeWx();kk7Maybe();
 }
+// Källraderna är en rad var; detaljerna ligger i title.
 function renderSrc(){const AD=airData(),base=AIR_DEFAULT,U=uasData(),H=S.hot,t=x=>new Date(x).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
-  $('airSrc').innerHTML=`Luftrum: inbyggt underlag (Sverige 2026 rev 5, ${base.list.length} luftrum) · LFV DAIM (R/D-områden, AIP-supplement, NOTAM-områden): `+
-    (daim.st==='load'?'hämtar …':daim.st==='err'?`kunde inte hämtas (${esc(daim.err)}) – bara det inbyggda underlaget används`:`hämtat ${t(daim.at)}, ${daim.n} områden${AD.daimN?`, varav ${AD.daimN} nya utöver det inbyggda`:', alla finns redan i det inbyggda'}${daim.coverage==='aip+notam'?'':' – '+esc(daim.note||'')}`)+'. Frekvenser och öppettider visas från PIB/NOTAM när de finns.';
-  $('uasSrc').innerHTML=U?`Drönarzoner: ${esc(U.provider)} (ED-318)${U.issued?', utgivna '+esc(String(U.issued).slice(0,10)):''} · ${U.zones.length} zoner, inbyggda. Zonerna gäller drönare, inte skärmflyg, men visar var drönartrafik kan förekomma på låg höjd.`:'';
-  $('hotSrc').innerHTML=!H?'':(H.auto?`Termikpunkter: kk7 (thermal.kk7.ch), hämtade automatiskt för banans område · ${H.pts.length} punkter`:H.builtin?`Termikpunkter: inbyggt kk7-underlag för Jämtland (2026-12-06) · ${H.pts.length} punkter`+(kk7.st==='load'||kk7.st==='wait'?' · hämtar för banans område …':kk7.st==='err'?` · kk7-termikpunkter kunde inte hämtas (${esc(kk7.err)}) – visar inbyggt underlag för Jämtland`:''):'')+`, ${hotCover()} inom 10 km från banan${+S.minProb?`, ${hotPts().length} med sannolikhet ≥ ${S.minProb} %`:''}. Hotspots är statistik över tidigare flygningar, inte en prognos.`}
+  const air=$('airSrc');air.textContent=`Luftrum: inbyggt (rev 5, ${base.list.length} st) · LFV DAIM `+(daim.st==='load'?'hämtar …':daim.st==='err'?'kunde inte hämtas':`hämtat ${t(daim.at)}, ${AD.daimN?AD.daimN+' nya områden':'inga nya områden'}`);
+  air.title=`Inbyggt underlag: Sverige 2026 rev 5, ${base.list.length} luftrum. LFV DAIM (R/D-områden, AIP-supplement, NOTAM-områden): `+(daim.st==='load'?'hämtas.':daim.st==='err'?`kunde inte hämtas (${daim.err}) – bara det inbyggda underlaget används.`:`${daim.n} områden${AD.daimN?`, varav ${AD.daimN} nya utöver det inbyggda`:', alla finns redan i det inbyggda'}${daim.coverage==='aip+notam'?'':' – '+(daim.note||'')}.`)+' Frekvenser och öppettider visas från PIB/NOTAM när de finns. Höjdgränser i AGL jämförs som om marken låg på havsnivå.';
+  const uas=$('uasSrc');uas.textContent=U?`Drönarzoner: ${U.provider} (ED-318)${U.issued?', '+String(U.issued).slice(0,10):''} · ${U.zones.length} zoner`:'';
+  uas.title=U?'Inbyggda. Zonerna gäller drönare, inte skärmflyg, men visar var drönartrafik kan förekomma på låg höjd.':'';
+  const hot=$('hotSrc'),near=hotCover();hot.textContent=!H?'':(H.auto?'Termik: kk7, hämtad för banans område':'Termik: inbyggt kk7-underlag Jämtland 2026-12-06')+` · ${near} inom 10 km`+(!H.auto&&(kk7.st==='load'||kk7.st==='wait')?' · hämtar …':!H.auto&&kk7.st==='err'?' · kk7 nåddes inte':'');
+  hot.title=!H?'':`${H.pts.length} termikpunkter från thermal.kk7.ch, ${near} inom 10 km från banan${+S.minProb?`, ${hotPts().length} med sannolikhet ≥ ${S.minProb} %`:''}.`+(!H.auto&&kk7.st==='err'?` kk7 kunde inte nås (${kk7.err}) – visar inbyggt underlag för Jämtland.`:'')+' Hotspots är statistik över tidigare flygningar, inte en prognos.'}
 async function daimFetch(){try{const r=await fetch('/api/airspace',{signal:AbortSignal.timeout(45000)}),j=await r.json().catch(()=>null);if(!r.ok||!j||!Array.isArray(j.features))throw new Error((j&&j.coverageNote)||('HTTP '+r.status));
     daim={st:'ok',list:daimList(j),at:Date.parse(j.fetchedAt)||Date.now(),coverage:j.coverage,note:j.coverageNote,n:j.features.length}}
   catch(e){daim={st:'err',err:e.name==='TimeoutError'?'inget svar inom 45 s':e.message||'nätverksfel'}}
   airMerged.k=null;airCache.k='';adCache.k=null;render()}
-function renderRec(recs,home){const el=$('recRes');
-  el.innerHTML=(home?'':'<div class="item info">Startplatsen ligger utanför Sverige. Listan gäller rekord flugna i Sverige – utlandsrekord finns på flygsport.se.</div>')+recs.map(r=>{const rel=r.pct!=null,cls=!rel?'':r.pct>=1?'rec':r.pct>=0.75?'warn':'';
-    return `<div class="item ${cls}${rel?'':' off'}"><b>${esc(r.n)}: ${km(r.v)} ${r.u}</b> <span class="meta">${esc(r.who)}, ${esc(r.where)}, ${esc(r.when)}</span>
-    <div class="meta">${rel?`Din bana: ${km(r.mine)} ${r.u} (${Math.round(r.pct*100)} %)${r.pct>=1?' – över rekordet!':` – ${km(r.v-r.mine)} ${r.u} kvar`}`:'Gäller inte nuvarande bantyp.'}</div>${rel?`<div class="bar"><i style="width:${Math.min(100,r.pct*100)}%"></i></div>`:''}</div>`}).join('');
-  $('recNote').innerHTML=`Rekord flugna i Sverige enligt <a href="${REC_URL}" target="_blank" rel="noopener">Svenska Flygsportförbundets rekordlistor</a>, inbäddade 2026-11-29 – kontrollera att de inte har slagits sedan dess. Från 2026 gäller nya regler: anmälan via Flygsport, giltig FAI-licens, ingen deklaration via SMS och högst 4 km cylinder. Fri distans och deklarerad distans räknas här som rak linje start–mål; hastighet räknas på beräknad flygtid.`}
 // Svaret först: en rad per ben med vind, komponent och tid. Hela timtabellen ligger bakom "Visa timtabell".
 const legCmp=l=>{const cw=Math.abs(l.ws*Math.sin(((l.wd+180)%360-l.c)*R));return Math.abs(l.tw)>=cw?(l.tw>=0?['medvind',l.tw]:['motvind',-l.tw]):['sidvind',cw]};
 const hm=h=>{if(!isFinite(h))return '–';const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
@@ -755,7 +716,8 @@ function renderAir(ac){const el=$('airRes');if(!ac){el.innerHTML='';return}
     <div class="meta">${a.af?`Frekvens ${esc(a.af)}${a.ag?' ('+esc(a.ag)+')':''}`:'Frekvens anges inte i filen'} · ${act}</div>${(()=>{const H=hoursFor(a);return H.length?`<div class="meta"><b>Öppettider enligt PIB (UTC):</b> ${H.map(esc).join('<br>')}</div>`:(['CTR','TIZ','TIA'].includes(a.type)?'<div class="meta">Inga ändrade öppettider i PIB – se AIP AD 2 för ordinarie tider.</div>':'')})()}${a.type==='GSEC'?'<div class="meta">Segelflygsektor – aktiveras enligt överenskommelse; kontrollera aktivering och villkor innan du flyger in.</div>':''}${['TIZ','TIA'].includes(a.type)?'<div class="meta">TIZ/TIA: radiokontakt med AFIS normalt krävs när den är aktiv – kontrollera frekvens i AIP/VFG.</div>':''}</div>`}).join('')}
 function renderNot(nc){const el=$('notRes');if(!nc){el.innerHTML='';return}
   const f=t=>t==null?'?':new Date(t).toISOString().slice(0,16).replace('T',' ')+'Z',groups={bad:'Berör rutten',warn:'Nära rutten, eller område med okänd position',misc:'Utan position – läs vid behov',far:'Aktiva men långt från rutten',off:'Inte aktiva på flygdatum'};
-  const N=S.notam,BI=builtinInfo();let h=(pibErr?`<div class="item bad">${esc(pibErr)} Försök igen med Hämta dagens PIB igen under Inställningar, eller läs PIB direkt i AROWeb.</div>`:'')+(pibGap?'<div class="item bad">Ingen av de hämtade bulletinerna gäller flygdatumet – läs PIB för dagen i AROWeb.</div>':'')+(N.builtin?`<div class="item warn"><b>${esc(BI.src)}</b><div class="meta">${esc(BI.txt)}. Det här är en sammanfattning – inte ordagrann NOTAM-text. Hämta dagens PIB under Inställningar nedan för full kontroll. <a href="${BI.url}" target="_blank" rel="noopener">Öppna originalet</a>.</div></div>`:'');$('notSrc').innerHTML=N.builtin?`NOTAM: inbyggd sammanfattning av PIB (${esc(BI.src)}) · ${nc.items.length} poster`:`NOTAM: ${esc(N.src)} · hämtad ${new Date(N.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} · ${nc.items.length} tolkade. Bara hämtad text kontrolleras.${N.urls?' '+N.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(decodeURIComponent(u.split('/').pop()).replace(/_\d+\.pdf$/,''))}</a>`).join(' · '):''}`;
+  const N=S.notam,BI=builtinInfo();let h=(pibErr?`<div class="item bad">${esc(pibErr)} Försök igen med Hämta dagens PIB igen under Inställningar, eller läs PIB direkt i AROWeb.</div>`:'')+(pibGap?'<div class="item bad">Ingen av de hämtade bulletinerna gäller flygdatumet – läs PIB för dagen i AROWeb.</div>':'')+(N.builtin?`<div class="item warn"><b>${esc(BI.src)}</b><div class="meta">${esc(BI.txt)}. Det här är en sammanfattning – inte ordagrann NOTAM-text. Hämta dagens PIB under Inställningar nedan för full kontroll. <a href="${BI.url}" target="_blank" rel="noopener">Öppna originalet</a>.</div></div>`:'');const ns=$('notSrc');ns.innerHTML=N.builtin?`NOTAM: inbyggd PIB-sammanfattning 29 nov · ${nc.items.length} poster`:`NOTAM: ${esc(String(N.src||'PIB').replace(/\s*\(hämtad automatiskt\)/,''))} · hämtad ${new Date(N.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} · ${nc.items.length} tolkade${N.urls?' · PDF '+N.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${/VFR/.test(decodeURIComponent(u))?'24 h':'99 d'}</a>`).join(' · '):''}`;
+  ns.title=N.builtin?`${BI.src}. ${BI.txt}.`:`${decodeURIComponent((N.urls||[]).map(u=>u.split('/').pop()).join(', '))}. Bara hämtad text kontrolleras.`;
   for(const g of ['bad','warn','misc','far','off']){const it=nc.items.filter(n=>n.lvl===g);if(!it.length)continue;const body=it.map(n=>`<div class="item ${g==='far'||g==='off'||g==='misc'?'info':g}"${n.shape&&!n.shape.ad?` data-hl="not:${nc.items.indexOf(n)}"`:''}><b>${esc(n.id||'NOTAM')}</b> <span class="meta">${f(n.from)} → ${n.perm?'PERM':f(n.to)}${n.est?' EST':''}${n.lims?' · '+esc(n.lims):''}</span><div class="meta">${n.shape?`${n.d===0?'Rutten går igenom området':'Avstånd '+km(n.d)+' km'} (${esc(n.shape.src)})`:'Position kunde inte tolkas – läs texten.'}${n.sched?' · Tider: '+esc(n.sched):''}${n.nav&&n.d!=null&&n.d<=1?' · Påverkar GPS i instrument och livetracking – räkna med felaktig position.':''}</div><pre>${esc(n.txt)}</pre></div>`).join('');
     h+=g==='far'||g==='off'||g==='misc'?`<details><summary>${groups[g]} (${it.length})</summary>${body}</details>`:`<h4 style="font-size:17px;margin-top:6px">${groups[g]} (${it.length})</h4>${body}`}
   el.innerHTML=h}
@@ -788,7 +750,6 @@ function briefing(){const c=lastCalc,{hc,ac,nc,sts}=lastChecks,st=toMin(S.start)
   if(nc){L.push('NOTAM SOM BERÖR ELLER LIGGER NÄRA');nc.items.filter(n=>n.lvl==='bad'||n.lvl==='warn').forEach(n=>L.push('  '+(n.id||'NOTAM')+': '+n.txt.replace(/\s+/g,' ').slice(0,300)));L.push('')}
   wxWarn(c).msgs.forEach(m=>L.push('VÄDER: '+m[1]));
   if(c.fai)L.push('',`TRIANGEL: ${c.kind}, ${km(c.fai.P)} km, kortaste sida ${km(c.fai.min)} km (FAI kräver ${km(c.fai.need)} km)`);
-  const rr=recCheck(c).filter(r=>r.pct!=null&&r.pct>=0.75);if(rr.length){L.push('','SVENSKA REKORD NÄRA');rr.forEach(r=>L.push(`  ${r.n}: rekord ${km(r.v)} ${r.u} (${r.who}), banan ${km(r.mine)} ${r.u}`))}
   if(lastChecks.uc&&lastChecks.uc.hits.length){L.push('','DRÖNARZONER PÅ/NÄRA BANAN (gäller drönare)');lastChecks.uc.hits.forEach(h=>L.push(`  ${h.z.id} ${h.z.n}: ${h.inside?'banan passerar':'nära '+km(h.md)+' km'}, ${h.z.lo}-${h.z.hi} ${h.z.u} ${h.z.ur}, ${h.act.txt}`))}
   L.push('','Hjälpmedel – ersätter inte egen briefing. Kontrollera AIP, NOTAM och väder via LFV AROWeb före start.');return L.join('\r\n')}
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -832,7 +793,6 @@ for(const [id,k] of Object.entries(F)){$(id).value=S[k];$(id).addEventListener('
 $('fCls').value=S.cls;$('fCls').addEventListener('change',e=>{S.cls=e.target.value;if(+S.cls){S.v=+S.cls;$('fV').value=S.v}render()});
 $('base').innerHTML=Object.entries(BASES).map(([k,b])=>`<option value="${k}">${b.n}</option>`).join('');$('base').value=S.base;$('base').onchange=e=>{S.base=e.target.value;tErr.b=0;render()};
 $('kk7').value=S.kk7;$('kk7').onchange=e=>{S.kk7=e.target.value;tErr.k=0;render()};
-$('recCls').value=S.recCls;$('recCls').onchange=e=>{S.recCls=e.target.value;render()};
 $('wxLevel').value=S.wxLevel;$('wxLevel').onchange=e=>{S.wxLevel=e.target.value;render()};
 $('useWx').checked=S.useWx;$('useWx').onchange=e=>{S.useWx=e.target.checked;render()};
 $('autoWx').checked=S.autoWx;$('autoWx').onchange=e=>{S.autoWx=e.target.checked;render()};
@@ -953,18 +913,19 @@ $('shareGo').onclick=codeShare;
 $('shareCopy').onclick=async()=>{const b=$('shareCopy');try{await navigator.clipboard.writeText($('shareCode').textContent);b.textContent='Kopierad'}catch(e){getSelection().selectAllChildren($('shareCode'));b.textContent='Markerad – kopiera'}setTimeout(()=>{b.textContent='Kopiera'},2500)};
 $('qrScan').onclick=qrOpen;$('qrShot').onclick=()=>$('qrFile').click();
 $('snapAll').onclick=()=>{const hc=hotCheck();if(!hc){$('hotRes').innerHTML='<div class="item warn">Läs först in termikpunkter från kk7.</div>';return}snap();let n=0;hc.res.forEach(r=>{if(r.i>0&&r.ok&&!r.lock&&r.d>0.02){Object.assign(S.pts[r.i],{lat:r.h.lat,lon:r.h.lon,alt:''});n++}});if(!n)hist.pop();render();fillAlt()};
-$('dlBtns').innerHTML=Object.entries(FMT).map(([k,f])=>`<button type="button" data-dl="${k}">${f[0]}</button>`).join('')+'<button type="button" data-dl="brief">Säkerhetsbriefing (.txt)</button><button type="button" class="pri" data-dl="zip">Alla format (.zip)</button>';
+// XCTrack, SeeYou, GPX och KML först; äldre instrumentformat, briefingen och zip-filen under Fler format.
+const dlB=k=>`<button type="button" data-dl="${k}">${FMT[k][0]}</button>`,DL_MAIN=['xctsk','cup','gpx','kml'].map(dlB).join(''),DL_MORE=['wpt','geo'].map(dlB).join('')+'<button type="button" data-dl="brief">Säkerhetsbriefing (.txt)</button><button type="button" data-dl="zip">Alla format (.zip)</button>';
+$('dlBtns').innerHTML=DL_MAIN;$('dlMoreBtns').innerHTML=DL_MORE;
 const EXT={cup:'.cup',xctsk:'.xctsk',wpt:'-compegps.wpt',geo:'-geo.wpt',gpx:'.gpx',kml:'.kml'};
-$('dlMenu').innerHTML='<div class="mhd">Hämta bana</div><button type="button" data-up="code">Med XCTrack-kod</button><button type="button" data-up="qr">Skanna QR-kod med kameran</button><button type="button" data-up="photo">Ta foto av QR-kod</button><div class="mhd">Exportera</div><button type="button" class="pri" data-dl="zip">Alla format (.zip)</button>'+Object.entries(FMT).map(([k,f])=>`<button type="button" data-dl="${k}">${f[0]}</button>`).join('')+'<button type="button" data-dl="brief">Säkerhetsbriefing (.txt)</button><button type="button" data-up="share">Dela som XCTrack-kod<span class="sub">Laddar upp banan till XContest</span></button>';
+$('dlMenu').innerHTML='<div class="mhd">Hämta bana</div><button type="button" data-up="code">Med XCTrack-kod</button><button type="button" data-up="qr">Skanna QR-kod med kameran</button><button type="button" data-up="photo">Ta foto av QR-kod</button><div class="mhd">Exportera</div>'+DL_MAIN+'<details class="more"><summary>Fler format</summary><div>'+DL_MORE+'<span class="sub">Äldre Skytraxx: CompeGPS · Flytec/Brauniger: FormatGEO</span></div></details><button type="button" data-up="share">Dela som XCTrack-kod<span class="sub">Laddar upp banan till XContest</span></button>';
 const onDl=e=>{const u=e.target.closest('[data-up]')?.dataset.up;if(u){$('dlMenu').hidden=true;if(u==='code'){showTab('import');$('codeIn').focus({preventScroll:true})}else if(u==='share')codeShare();else if(u==='qr')qrOpen();else $('qrFile').click();return}const k=e.target.closest('[data-dl]')?.dataset.dl;if(!k)return;$('dlMenu').hidden=true;const c=lastCalc,b='xc-'+S.date;
-  if(k==='brief')save2(b+'-briefing.txt',briefing());else if(k==='zip')save2(b+'.zip',zip([...Object.keys(FMT).map(f=>({name:b+EXT[f],data:FMT[f][1](c)})),{name:b+'-briefing.txt',data:briefing()}]));else save2(b+EXT[k],FMT[k][1](c))};$('dlBtns').addEventListener('click',onDl);$('dlMenu').addEventListener('click',onDl);
-const drawCheck=()=>{$('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-c="${i}" ${S.check[i]?'checked':''}>${t}</label></li>`).join('')};
-$('check').addEventListener('change',e=>{S.check[e.target.dataset.c]=e.target.checked;save()});
-$('ckReset').onclick=()=>{S.check={};drawCheck();save()};
-drawCheck();setHow();
+  if(k==='brief')save2(b+'-briefing.txt',briefing());else if(k==='zip')save2(b+'.zip',zip([...Object.keys(FMT).map(f=>({name:b+EXT[f],data:FMT[f][1](c)})),{name:b+'-briefing.txt',data:briefing()}]));else save2(b+EXT[k],FMT[k][1](c))};$('dlBtns').addEventListener('click',onDl);$('dlMoreBtns').addEventListener('click',onDl);$('dlMenu').addEventListener('click',onDl);
+setHow();
 const TABS=[...document.querySelectorAll('#tabs [data-tab]')];
 // De tidigare 13 flikarna är nu avsnitt i en sammanhängande panel. Gamla id:n (sparad S.tab, anrop i koden) scrollar dit och fäller ut raden.
-const HOME={oversikt:'brief',vind:'brief',termik:'brief',luftrum:'brief',notam:'brief',uas:'brief',check:'brief',safety:'brief',punkter:'bana',ben:'bana',rekord:'bana',villkor:'tid',export:'filer',import:'filer',spar:'filer'};
+const HOME={vind:'brief',termik:'brief',luftrum:'brief',notam:'brief',uas:'brief',safety:'brief',punkter:'bana',ben:'bana',villkor:'tid',export:'filer',import:'filer',spar:'filer'};
+// Borttagna avsnitt (Bedömning, Checklista, Rekord) kan ligga kvar som sparad S.tab.
+const GONE={oversikt:'brief',check:'safety',rekord:'punkter'};
 const ownScroll=()=>getComputedStyle($('side')).overflowY!=='visible';
 // Scrollar bara panelen, eller planerarens eget dokument på smal skärm – scrollIntoView skulle även scrolla värdsidan när planeraren är inbäddad.
 function reveal(el,onlyIfAbove,gap,instant){const side=$('side'),own=ownScroll(),sc=own?side:document.scrollingElement,T=$('tabs');
@@ -972,7 +933,7 @@ function reveal(el,onlyIfAbove,gap,instant){const side=$('side'),own=ownScroll()
   if(!onlyIfAbove||sc.scrollTop>y)sc.scrollTo({top:y,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 let spyHold=0;
 const setCur=tab=>TABS.forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-function showTab(id,quiet){const tab=TABS.some(b=>b.dataset.tab===id)?id:HOME[id]||'brief',sec=tab===id?null:$(id==='safety'?'safety':'p-'+id),row=sec?.closest('.srow'),el=row||sec||$('p-'+tab);
+function showTab(id,quiet){id=GONE[id]||id;const tab=TABS.some(b=>b.dataset.tab===id)?id:HOME[id]||'brief',sec=tab===id?null:$(id==='safety'?'safety':'p-'+id),row=sec?.closest('.srow'),el=row||sec||$('p-'+tab);
   S.tab=tab;setCur(tab);
   if(quiet){if(el!==$('p-brief')&&ownScroll()){if(row)row.open=true;const go=()=>reveal(el,false,sec?8:0,true),side=$('side'),stop=()=>{clearTimeout(t2);side.removeEventListener('wheel',stop);side.removeEventListener('pointerdown',stop)};let t2=0;go();
     // Prognos, PIB och luftrum laddas efteråt och flyttar innehållet; landa igen om piloten inte själv har börjat scrolla.
