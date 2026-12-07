@@ -28,6 +28,8 @@ Använd de faserna när du vill ha SIEM-loggning + WAF-regler.
 
 ## Full plan (Container Apps + Caddy + Coraza)
 
+> **Viktigt (2026-12-07):** sajten är beroende av två saker som bara finns på SWA och inte följer med en Caddy-container: SWA-funktionerna i `api/` (`wind`, `smhi`, `airspace`, `pib`) och headers i `public/staticwebapp.config.json` (CSP med hostar för kartor, Open-Meteo, kk7, XContest, Windy, samt `camera=(self)`). Innan den här planen körs måste funktionerna hostas någon annanstans (t.ex. Azure Functions) och Caddy få samma CSP/Permissions-Policy. `X-Frame-Options` måste vara `SAMEORIGIN` – XC-planeraren bäddas in i en iframe från samma origin.
+
 ## Scope
 
 Webben flyttas till Azure Container Apps. **Loopia behålls för domän, DNS, mail.** Front Door planeras senare; just nu sköts skyddet av en Caddy + Coraza-WAF inuti frontend-containern.

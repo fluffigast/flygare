@@ -1,5 +1,7 @@
 # Design Audit & Enhancement Spec — flygare.nu
 
+> **Status 2026-12-07.** Mallen i `docs/design-handoff/` är facit där den och den här specen säger olika (beslut 2026-12-06): bas 16 px, header 60 px, svart pill som CTA, sidrubriker via `PageHero` (serif-eyebrow + 96 px display), skarpa hörn utan kortskuggor. Specens backlog är i huvudsak genomförd eller ersatt – se `AGENTS.md` → "Design system" för hur sajten ser ut nu. Kvar: mörkt läge är ofärdigt (sajten startar ljus), riktiga klubbfoton saknas.
+
 Fullständig designaudit och prioriterad backlog. Agenten jobbar P0 → P1 → P2 → P3.
 
 ## Stack
